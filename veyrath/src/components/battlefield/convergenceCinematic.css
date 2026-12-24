@@ -1,0 +1,62 @@
+.cin-layer { position:fixed; inset:0; z-index:14; overflow:hidden; pointer-events:none; isolation:isolate; color:#f6edff; --cin-center:48%; }
+.cin-dim { position:absolute; inset:0; background:radial-gradient(ellipse at center, #12112499, #070812ed 79%); animation:cin-dim var(--cin-total) linear both; }
+.cin-progress { position:absolute; inset:0 0 auto; height:2px; background:#32283c; }
+.cin-progress i { display:block; height:100%; background:linear-gradient(90deg,var(--cin-a),var(--cin-b)); transform-origin:left; animation:cin-progress var(--cin-total) linear both; }
+.cin-skip { position:absolute; z-index:3; right:clamp(12px,3vw,46px); bottom:clamp(12px,3vh,34px); pointer-events:auto; background:#1b1729; border-color:#a493c7; box-shadow:0 4px 18px #080813; }
+.cin-skip:focus-visible { outline:2px solid #f4db99; outline-offset:3px; }
+.cin-skip kbd { margin-inline-start:.5em; color:#d7cde5; }
+.cin-stage { position:absolute; left:50%; top:7%; translate:-50% 0; z-index:1; color:#f4e3b9; text-align:center; letter-spacing:.14em; text-transform:uppercase; font-size:clamp(.72rem,1.4vw,.95rem); background:#121023db; padding:.3em .65em; border-radius:.25rem; }
+.cin-geometry { position:absolute; left:50%; top:var(--cin-center); width:min(57vh,62vw,520px); aspect-ratio:1; translate:-50% -50%; fill:none; opacity:calc(var(--cin-intensity) * .7); overflow:visible; animation:cin-orbit var(--cin-total) ease-in-out both; }
+.cin-outer { stroke:var(--cin-a); stroke-dasharray:1 2.8; }
+.cin-inner { stroke:var(--cin-b); stroke-dasharray:10 3 2 3; }
+.cin-pattern { stroke:var(--cin-a); stroke-width:1.6; opacity:.77; }
+.cin-rift { stroke:var(--cin-b); stroke-width:3; opacity:.9; }
+.cin-layer[data-stage="fracture"] .cin-geometry { animation:cin-fracture var(--cin-stage) ease-in-out both; }
+.cin-material { position:absolute; left:50%; top:var(--cin-center); width:min(19vh,140px); margin:0; translate:-50% -50%; text-align:center; color:var(--cin-tint); animation:cin-approach var(--cin-stage) ease-out both; }
+.cin-material .cin-art { aspect-ratio:2/3; border:1px solid var(--cin-tint); box-shadow:0 0 22px color-mix(in srgb,var(--cin-tint),transparent 42%); border-radius:6px; }
+.cin-material figcaption { margin-top:5px; font-weight:700; background:#131024e6; border-radius:.25rem; }
+.cin-layer[data-stage="fracture"] .cin-material { animation:cin-dissolve var(--cin-stage) ease-in both; }
+.cin-layer[data-stage="fracture"][data-dissolve="scan"] .cin-material { animation-name:cin-scan-away; }
+.cin-layer[data-stage="fracture"][data-dissolve="shards"] .cin-material { animation-name:cin-shards-away; }
+.cin-layer[data-stage="fracture"][data-dissolve="petals"] .cin-material { animation-name:cin-petals-away; }
+.cin-result { position:absolute; left:50%; top:var(--cin-center); translate:-50% -50%; display:block; animation:cin-reveal var(--cin-stage) ease-out both; }
+.cin-card { position:relative; height:min(49vh,430px); width:min(34vh,292px); display:grid; place-items:center; flex:none; }
+.cin-art { display:block; width:100%; height:100%; object-fit:contain; min-height:0; min-width:0; position:relative; }
+.cin-card .cin-art { width:82%; height:89%; }
+.cin-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:.9; }
+.cin-fallback { display:grid; place-items:center; color:var(--cin-b); font-size:clamp(2rem,12vh,6rem); background:radial-gradient(ellipse,#3b2959,#131323 66%); border:1px solid var(--cin-b); border-radius:5%; }
+.cin-info { position:absolute; left:calc(100% + clamp(12px,2.6vw,38px)); top:50%; translate:0 -50%; background:#121024e8; border:1px solid #a797ba; padding:clamp(10px,1.6vw,25px); width:clamp(170px,23vw,340px); border-radius:6px; }
+.cin-info small { color:#f3dca3; letter-spacing:.16em; }
+.cin-info h2 { margin:.32em 0; font:700 clamp(1.05rem,2.3vw,2.4rem)/1.1 Georgia,serif; }
+.cin-info p { margin:.45em 0 0; }
+.cin-stats { display:flex; gap:.7em; flex-wrap:wrap; }
+.cin-stats span { border:1px solid #746288; padding:.2em .45em; border-radius:.25em; }
+.cin-layer[data-stage="reveal"][data-reveal="scan"] .cin-result { animation-name:cin-scan-reveal; }
+.cin-layer[data-stage="reveal"][data-reveal="halo"] .cin-card { animation:cin-halo var(--cin-stage) both; }
+.cin-layer[data-stage="materialize"] .cin-result { animation:none; }
+.cin-layer[data-stage="materialize"] .cin-card { animation:cin-land var(--cin-stage) ease-in-out both; }
+.cin-layer[data-stage="materialize"] .cin-info { animation:cin-hide var(--cin-stage) ease-out both; }
+.cin-impact { position:absolute; top:calc(var(--cin-center) + var(--cin-final-y)); left:calc(50% + var(--cin-final-x)); width:76px; height:46px; translate:-50% -50%; border:2px solid var(--cin-b); border-radius:50%; animation:cin-impact var(--cin-stage) both; }
+.cin-particle { position:absolute; left:50%; top:var(--cin-center); color:var(--cin-particle-color); opacity:0; font-style:normal; animation:cin-particle var(--cin-total) ease-out both; }
+.field-card[data-cinematic-pending] { visibility:hidden; }
+.cin-layer[data-motion="reduced"] :is(.cin-geometry,.cin-material,.cin-card,.cin-result,.cin-impact) { animation-name:cin-still; }
+.cin-layer[data-motion="reduced"] .cin-material { left:calc(50% + var(--cin-side) * min(15vw,110px)); }
+.cin-layer[data-motion="reduced"] .cin-impact { display:none; }
+@media (max-width:690px) { .cin-card { height:min(40vh,320px); } .cin-info { left:50%; top:100%; translate:-50% 0; } }
+@keyframes cin-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes cin-dim { 0%,100% { opacity:0; } 13%,79% { opacity:var(--cin-intensity); } }
+@keyframes cin-orbit { from { transform:rotate(-13deg) scale(.78); } to { transform:rotate(21deg) scale(1.03); } }
+@keyframes cin-fracture { 0% { transform:scale(.76) rotate(-5deg); opacity:.35; } 78% { transform:scale(1.15) rotate(11deg); opacity:var(--cin-intensity); } }
+@keyframes cin-approach { from { transform:translate(var(--cin-from-x),var(--cin-from-y)) scale(.61); } to { transform:translateX(calc(var(--cin-side) * min(15vw,118px))); } }
+@keyframes cin-dissolve { from { transform:translateX(calc(var(--cin-side) * min(15vw,118px))); } to { transform:scale(.42); opacity:0; } }
+@keyframes cin-scan-away { from { transform:translateX(calc(var(--cin-side) * min(15vw,118px))); clip-path:inset(0); } to { transform:scale(.55); clip-path:inset(46% 5%); opacity:0; } }
+@keyframes cin-petals-away { from { transform:translateX(calc(var(--cin-side) * min(15vw,118px))); } to { transform:scale(.45) rotate(calc(var(--cin-side) * 20deg)); opacity:0; } }
+@keyframes cin-shards-away { from { transform:translateX(calc(var(--cin-side) * min(15vw,118px))); clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } to { transform:scale(.55); opacity:0; clip-path:polygon(45% 0,100% 45%,55% 100%,0 55%); } }
+@keyframes cin-reveal { from { opacity:0; scale:.94; } to { opacity:1; scale:1; } }
+@keyframes cin-scan-reveal { from { opacity:.1; clip-path:inset(45% 0); } 55%,100% { opacity:1; clip-path:inset(0); } }
+@keyframes cin-halo { from { box-shadow:0 0 72px color-mix(in srgb,var(--cin-a),transparent 63%); } }
+@keyframes cin-land { from { opacity:1; } to { transform:translate(var(--cin-final-x),var(--cin-final-y)) scale(var(--cin-final-scale)); opacity:.05; } }
+@keyframes cin-hide { to { opacity:0; } }
+@keyframes cin-impact { 0%,55%,100% { opacity:0; } 72% { opacity:.7; } to { scale:1.45; } }
+@keyframes cin-particle { 0%,18%,87%,100% { opacity:0; } 31% { opacity:.86; } 62% { opacity:.44; transform:rotate(var(--cin-angle)) translateX(calc(60px + var(--cin-index) * 21px)); } }
+@keyframes cin-still { from { opacity:.35; } to { opacity:1; } }

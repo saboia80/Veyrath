@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 1,
+  "originalAssetCount": 50,
+  "assets": [
+    {
+      "path": "src/art/Arenas/Sanctuary of the Great Fracture..webp",
+      "format": "WEBP",
+      "width": 1344,
+      "height": 756,
+      "hasAlphaChannel": false,
+      "hasTransparency": false,
+      "bytes": 163430,
+      "sha256": "c2f87952e9fc4aeaa264ec00ee05a906261b68059a9714c6df1b2c31a6eb060e"
+    },
+    {
+      "path": "src/art/Backgrounds/Portal of the Great Fracture..webp",
+      "format": "WEBP",
+      "width": 1344,
+      "height": 756,
+      "hasAlphaChannel": false,
+      "hasTransparency": false,
+      "bytes": 133256,
+      "sha256": "54bdac5c51813f86c3535b65cff8ccd0303cb95e55a4f1a4a3a0c767c2e6c59b"
+    },
+    {
+      "path": "src/art/Branding/VEYRATH.webp",
+      "format": "WEBP",
+      "width": 1600,
+      "height": 400,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 319724,
+      "sha256": "2eb796a545c779331cc1ec1d859650723ae3a802ae99a98a38c6ec3008cc0513"
+    },
+    {
+      "path": "src/art/Convergence/Aelgor, Guardião da Criação.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1733500,
+      "sha256": "bcdf4479eec36c35cf33c463239595d1662a318aa8838843b9674b140366f474"
+    },
+    {
+      "path": "src/art/Convergence/Aethyra, Deusa da Ressonância.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1722984,
+      "sha256": "7388b9861f8a8bf865037516f5900dd90287adb1f6f47c304250e2db4869e8ed"
+    },
+    {
+      "path": "src/art/Convergence/Azrael, Divindade Caída.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1698792,
+      "sha256": "43c50b67fde415b396ca5b44bacac2ca89424abd92b4b299feb1b1e2ee714541"
+    },
+    {
+      "path": "src/art/Convergence/Elytron, Serafim Mecânico.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1685184,
+      "sha256": "a73a1f4e920ae8f0b23217a511eacae7daac7e044be945c20d1af036ad6006a7"
+    },
+    {
+      "path": "src/art/Convergence/Morvath, Dragão Corrompido.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1753942,
+      "sha256": "8e1e6a57c5c918a384819419c004101dd9c304db7ac2792adcb6d355185f6801"
+    },
+    {
+      "path": "src/art/Convergence/Nexzhar, Inteligência Arcana.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1749398,
+      "sha256": "07311bf61067bc2e63b251bbffcf93cd155769928f57300e938e9b455be18568"
+    },
+    {
+      "path": "src/art/Convergence/Nhartron, Máquina Profana.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1696696,
+      "sha256": "028cea54709c09d24f0f7849f3b6c6770efd015fe399f001afd0e3288da911c8"
+    },
+    {
+      "path": "src/art/Convergence/Sylzhar, Dragão do Éter.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1726330,
+      "sha256": "0e85587b72caaf1f83f9d6ce7a3199a6ecb46d2e45b58462cf65b5961b8cc390"
+    },
+    {
+      "path": "src/art/Convergence/Vaeltron, Titã Biomecânico.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1702468,
+      "sha256": "8d50542f949544b11f4d0bd354b413b601303f44dcf152635970a8d7ff0710ad"
+    },
+    {
+      "path": "src/art/Convergence/Vhorzeth, Feiticeiro Proibido.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1676382,
+      "sha256": "600453f04bc6e25f8e828df35eac23a15756ce66b72cfe17ff658a04a441b32b"
+    },
+    {
+      "path": "src/art/creatures/Aelion, Mensageiro Astral.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1700340,
+      "sha256": "3057d3ce0bff534489dc8e0f3beaecff4b36e328312bdae997fa728171b66a1e"
+    },
+    {
+      "path": "src/art/creatures/Elyzhar, Juiz Celestial.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1734684,
+      "sha256": "6c3f621665b5c7105152b3e62b3b6f9a765079beb0c6d9e9b497b85dda8a27e6"
+    },
+    {
+      "path": "src/art/creatures/KRX-01, Unidade Exploradora.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1662078,
+      "sha256": "8bfe4ca876bf60d538b0de1f9582c8f46539bc187683f660a5b9ef34eef299fd"
+    },
+    {
+      "path": "src/art/creatures/Malzeth, Ceifador do Vazio.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1751698,
+      "sha256": "d64da39db2be9002f3e2b3a8934dfe682c5d12841ee3447ef52c198ea0b83a24"
+    },
+    {
+      "path": "src/art/creatures/Nharvok, Soberano da Ruína.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1810464,
+      "sha256": "662def686448d7873c43fee80279312902d9047b07558cf39469b0cb5770a85f"
+    },
+    {
+      "path": "src/art/creatures/Nyxara, Tecelã Dimensional.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1836588,
+      "sha256": "3e20242927374c041e2d6db922febebc4b190a4345ceb99440d007b66390ea33"
+    },
+    {
+      "path": "src/art/creatures/Omega Kryon, Titã Mecânico.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1699254,
+      "sha256": "b2994fe2b4925a93b62d44dec54fbfb0b251c69572f906de3c14f44c6fd2a87a"
+    },
+    {
+      "path": "src/art/creatures/Seraphys, Guardião da Luz.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1744936,
+      "sha256": "271873909d7596569bebaebbf20a0ee4fea87c93a3a8bcebf501f49de0877c49"
+    },
+    {
+      "path": "src/art/creatures/Sylvara, Guardiã Ancestral.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1870442,
+      "sha256": "ccf2e93371006a59d9d03fb12f3ca70a7f5cfbe9f9cba2bfeebcec1f9bfb359b"
+    },
+    {
+      "path": "src/art/creatures/Tharok, Presa Selvagem.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1877528,
+      "sha256": "a7ea437ea14b8eb83f3f94917efd17bd6fa3b66b6da6d0b9821337bb613d3372"
+    },
+    {
+      "path": "src/art/creatures/Vaelthar, Dragão das Origens.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1862762,
+      "sha256": "65ea835b440a7173e3b4c936ba306e50789146e5ddecd1efa9c1637e4e64431e"
+    },
+    {
+      "path": "src/art/creatures/Vektor-7, Sentinela Neural.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1689054,
+      "sha256": "dd91d3bf09e8229d49e4d471c92fd2ce84349e22f2f83eed6704508458df4e97"
+    },
+    {
+      "path": "src/art/creatures/Vornek, Devorador de Almas.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1776118,
+      "sha256": "e5bd8eff7bb6a17bbd9875975593b45181697b887a321ed9d842905843cdb2be"
+    },
+    {
+      "path": "src/art/creatures/Zhaevor, Arquimago do Caos.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1831546,
+      "sha256": "7a5c8a9c235aace87b6551a239b5f02b7d501f16b5ab34c5ebf62258fce93c4c"
+    },
+    {
+      "path": "src/art/creatures/Zyren, Aprendiz do Éter.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1826188,
+      "sha256": "c3b82097b6dc2ea6abe22024be0c1c47200012fb11781e256a94b4d2d0c9cb96"
+    },
+    {
+      "path": "src/art/Icons/Convergence..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1031078,
+      "sha256": "1ec4c11364194ea86eaa6cd58923775b1108a336cde71ed09bf42f6ccfadb614"
+    },
+    {
+      "path": "src/art/Icons/Essence..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1061106,
+      "sha256": "1379e2607877ba8cea887c14a55a82053005229f3c8235a5e7465e255f336c1f"
+    },
+    {
+      "path": "src/art/Icons/Resonance..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1012850,
+      "sha256": "74bd1a42154b3745b6e72767e1be86d8a9e0dfdc9b391ccf3736c142eb171319"
+    },
+    {
+      "path": "src/art/Icons/Ruins..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 882166,
+      "sha256": "4e5d419d3e7177636f94f1ed0368e8bf5cf45147a171c0e2cabb3d19faf11227"
+    },
+    {
+      "path": "src/art/Icons/Vital Core..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 780620,
+      "sha256": "edf27cfac659f54452b243ca0bd904359ef71eb4a33f3862d0a1c3fcf02969a9"
+    },
+    {
+      "path": "src/art/Icons/Void..webp",
+      "format": "WEBP",
+      "width": 1024,
+      "height": 1024,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1607858,
+      "sha256": "946cf6f209274475c3524b0c197581f157a134939626f9ef6821a69591d41dac"
+    },
+    {
+      "path": "src/art/molduras/Moldura Arcana Roxa com Cristais.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1536,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 2168844,
+      "sha256": "b26d8ac0302bf0af5360f58004b8c6694cc8557ee9017e3f10e4a37dc92fd089"
+    },
+    {
+      "path": "src/art/molduras/Moldura Celestial Dourada com Asas.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1536,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 2016297,
+      "sha256": "45774005210f5e012e82a7c4831f9bde1f14807c6d9aa5c6ed4da40e538dfc4d"
+    },
+    {
+      "path": "src/art/molduras/Moldura Convergente.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 883032,
+      "sha256": "5a54e26e832c1c4b9b063edbb8da4b162b87cd373fb94ebd4a752f8dec5ff9e8"
+    },
+    {
+      "path": "src/art/molduras/Moldura Fantástica de Floresta Encantada.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1536,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 2135083,
+      "sha256": "6a44714408539911d9295c76edd8ca473baa401845b41976b286435f584d340d"
+    },
+    {
+      "path": "src/art/molduras/Moldura Gótica com Energia Magenta.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1536,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 2321939,
+      "sha256": "c6afc98b6f91038ab27f2c209f5e561477eda046ca6eb981d33202612b549df5"
+    },
+    {
+      "path": "src/art/molduras/Moldura Mecânica Sci-Fi Azul Neon.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1536,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1870232,
+      "sha256": "740f1b6688d4a796326f4f9f58540a065b84ae2027e24e1eb8dd4dd164285b36"
+    },
+    {
+      "path": "src/art/Spells/Fluxo Dimensional.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1814526,
+      "sha256": "ee61971f4aaf663ad6ed530ace52136a1b3164895cb22d0e9c4bfb6a6b00896f"
+    },
+    {
+      "path": "src/art/Spells/Fúria da Floresta.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1846772,
+      "sha256": "95222ef52c8c1382371370611a0622c670da37b67a1e0bf163de198a6dd79a57"
+    },
+    {
+      "path": "src/art/Spells/Intervenção Astral.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1727776,
+      "sha256": "c9346aecbcee101862a65d5460bd1ec0453c3a6f6606358e056f7cdafc5e3cbf"
+    },
+    {
+      "path": "src/art/Spells/Pacto da Escuridão.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1784368,
+      "sha256": "2f79b3ef62089e5ea1c5b435f87a3a3f09551a2491b049b84f7eeab34714f651"
+    },
+    {
+      "path": "src/art/Spells/Protocolo de Emergência.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1657794,
+      "sha256": "101a7ba22ad6004c084a8b40f07278a3701366b92ecb1b7152c8d26a9675220c"
+    },
+    {
+      "path": "src/art/Spells/Purificação Divina.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1716502,
+      "sha256": "83bc0f53419e5dfad0364a1fc7df4a0f344a190ac05d65b0d406efdbc34a6675"
+    },
+    {
+      "path": "src/art/Spells/Renascimento Selvagem.webp",
+      "format": "WEBP",
+      "width": 832,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1904988,
+      "sha256": "2daf396e864ee5c01d6e2ab463e8e849a818176347b26f1ae54f5aee06d83fab"
+    },
+    {
+      "path": "src/art/Spells/Selo da Anulação.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1771006,
+      "sha256": "ca9ddd7e8779d467ee615b1f242a877a4f96b0885cb6525a316d55b31694203d"
+    },
+    {
+      "path": "src/art/Spells/Sobrecarga Neural.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1703586,
+      "sha256": "35e2c8e5f80f236f4b2f695c4f32e7f994e4b93166dca9f5e35daf6f9c682b70"
+    },
+    {
+      "path": "src/art/Spells/Último Suspiro.webp",
+      "format": "WEBP",
+      "width": 831,
+      "height": 1248,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 1768422,
+      "sha256": "1aed698482b3b348f75634b24c40582c255ae97b1b4012ea3d123713b89203ca"
+    }
+  ],
+  "derivedIcons": [
+    {
+      "name": "convergence",
+      "source": "src/art/Icons/Convergence..webp",
+      "path": "src/assets/official-icons/convergence.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 54964,
+      "sha256": "f501bfb01aebdd38dc4723e573fa0a312192f3e5571b4b49c95f87b004966215"
+    },
+    {
+      "name": "essence",
+      "source": "src/art/Icons/Essence..webp",
+      "path": "src/assets/official-icons/essence.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 44712,
+      "sha256": "2b9bd6e2775624f8def68dba92ff98f3ce3e0c89283940705b2148e781be341a"
+    },
+    {
+      "name": "resonance",
+      "source": "src/art/Icons/Resonance..webp",
+      "path": "src/assets/official-icons/resonance.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 59324,
+      "sha256": "9d35cf45c3dae63b3197090dc601c1d1d4f3a01c99328a3021fecde46036bc1c"
+    },
+    {
+      "name": "ruins",
+      "source": "src/art/Icons/Ruins..webp",
+      "path": "src/assets/official-icons/ruins.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 51648,
+      "sha256": "9fce354dc6fecdb2ebaa58550549b2c4ad289eaae759ebc16d3873e83b739d3c"
+    },
+    {
+      "name": "vital-core",
+      "source": "src/art/Icons/Vital Core..webp",
+      "path": "src/assets/official-icons/vital-core.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 49072,
+      "sha256": "6969e904baa4f0ac92d8585f65354223f8d20fa415c21d7516a28e9bd6dfa142"
+    },
+    {
+      "name": "void",
+      "source": "src/art/Icons/Void..webp",
+      "path": "src/assets/official-icons/void.webp",
+      "format": "WEBP",
+      "width": 256,
+      "height": 256,
+      "hasAlphaChannel": true,
+      "hasTransparency": true,
+      "bytes": 78668,
+      "sha256": "1638bb19e1e18961e8a516960b53aa9fd96c718e1f0c6bf567abb65759680620"
+    }
+  ]
+}

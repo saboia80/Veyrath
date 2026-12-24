@@ -1,0 +1,111 @@
+import { alpha } from './alpha'
+import { alpha002 } from './alpha002'
+import type { CardDefinition, Faction } from '../types/game'
+
+export const factionArtwork: Record<Faction, string> = {
+  Primordial: '/assets/cards/artwork/primordial.jpg',
+  Abissal: '/assets/cards/artwork/abissal.jpg',
+  Tecnológica: '/assets/cards/artwork/tecnologica.jpg',
+  Celestial: '/assets/cards/artwork/celestial.jpg',
+  Arcana: '/assets/cards/artwork/arcana.jpg',
+}
+
+// Exact source paths, bound to stable IDs independently of display names.
+export const officialCardFiles = {
+  'alpha-001': 'creatures/Tharok, Presa Selvagem.webp',
+  'alpha-002': 'creatures/Sylvara, Guardiã Ancestral.webp',
+  'alpha-003': 'creatures/Vaelthar, Dragão das Origens.webp',
+  'alpha-004': 'creatures/Vornek, Devorador de Almas.webp',
+  'alpha-005': 'creatures/Malzeth, Ceifador do Vazio.webp',
+  'alpha-006': 'creatures/Nharvok, Soberano da Ruína.webp',
+  'alpha-007': 'creatures/KRX-01, Unidade Exploradora.webp',
+  'alpha-008': 'creatures/Vektor-7, Sentinela Neural.webp',
+  'alpha-009': 'creatures/Omega Kryon, Titã Mecânico.webp',
+  'alpha-010': 'creatures/Aelion, Mensageiro Astral.webp',
+  'alpha-011': 'creatures/Seraphys, Guardião da Luz.webp',
+  'alpha-012': 'creatures/Elyzhar, Juiz Celestial.webp',
+  'alpha-013': 'creatures/Zyren, Aprendiz do Éter.webp',
+  'alpha-014': 'creatures/Nyxara, Tecelã Dimensional.webp',
+  'alpha-015': 'creatures/Zhaevor, Arquimago do Caos.webp',
+  'alpha-016': 'Spells/Renascimento Selvagem.webp',
+  'alpha-017': 'Spells/Pacto da Escuridão.webp',
+  'alpha-018': 'Spells/Sobrecarga Neural.webp',
+  'alpha-019': 'Spells/Purificação Divina.webp',
+  'alpha-020': 'Spells/Fluxo Dimensional.webp',
+  'alpha-021': 'Spells/Fúria da Floresta.webp',
+  'alpha-022': 'Spells/Último Suspiro.webp',
+  'alpha-023': 'Spells/Protocolo de Emergência.webp',
+  'alpha-024': 'Spells/Intervenção Astral.webp',
+  'alpha-025': 'Spells/Selo da Anulação.webp',
+  'alpha-026': 'Convergence/Morvath, Dragão Corrompido.webp',
+  'alpha-027': 'Convergence/Vaeltron, Titã Biomecânico.webp',
+  'alpha-028': 'Convergence/Aelgor, Guardião da Criação.webp',
+  'alpha-029': 'Convergence/Sylzhar, Dragão do Éter.webp',
+  'alpha-030': 'Convergence/Nhartron, Máquina Profana.webp',
+  'alpha-031': 'Convergence/Azrael, Divindade Caída.webp',
+  'alpha-032': 'Convergence/Vhorzeth, Feiticeiro Proibido.webp',
+  'alpha-033': 'Convergence/Elytron, Serafim Mecânico.webp',
+  'alpha-034': 'Convergence/Nexzhar, Inteligência Arcana.webp',
+  'alpha-035': 'Convergence/Aethyra, Deusa da Ressonância.webp',
+} as const
+
+export const officialFrameFiles = {
+  Primordial: 'molduras/Moldura Fantástica de Floresta Encantada.png',
+  Abissal: 'molduras/Moldura Gótica com Energia Magenta.png',
+  Tecnológica: 'molduras/Moldura Mecânica Sci-Fi Azul Neon.png',
+  Celestial: 'molduras/Moldura Celestial Dourada com Asas.png',
+  Arcana: 'molduras/Moldura Arcana Roxa com Cristais.png',
+} as const satisfies Record<Faction, string>
+
+const assetModules = import.meta.glob<string>([
+  '../art/**/*.{webp,png}',
+  '!../art/Arenas/**',
+  '!../art/Backgrounds/**',
+  '!../art/Branding/**',
+  '!../art/Icons/**',
+], {
+  eager: true, query: '?url', import: 'default',
+})
+
+export function resolveAssetRegistry(
+  files: Readonly<Record<string, string>>,
+  modules: Readonly<Record<string, string>>,
+  expectedKeys: readonly string[],
+) {
+  const urls: Partial<Record<string, string>> = {}
+  const errors: string[] = []
+  const counts = new Map<string, number>()
+  for (const file of Object.values(files)) counts.set(file, (counts.get(file) ?? 0) + 1)
+  for (const key of expectedKeys) {
+    const file = files[key]
+    if (!file) { errors.push('Sem associação: ' + key); continue }
+    if ((counts.get(file) ?? 0) > 1) { errors.push('Associação duplicada: ' + key + ' → ' + file); continue }
+    const url = modules['../art/' + file]
+    if (!url) { errors.push('Arquivo ausente: ' + key + ' → ' + file); continue }
+    urls[key] = url
+  }
+  for (const key of Object.keys(files)) if (!expectedKeys.includes(key)) errors.push('Identificador desconhecido: ' + key)
+  return { urls, errors }
+}
+// Both official collections are complete.
+const expectedCardArt = [...alpha, ...alpha002].map(card => card.id)
+const cards = resolveAssetRegistry(officialCardFiles, assetModules, expectedCardArt)
+const frames = resolveAssetRegistry(officialFrameFiles, assetModules, Object.keys(officialFrameFiles))
+export const officialArtByCard: Readonly<Partial<Record<string, string>>> = Object.freeze(cards.urls)
+export const officialFrameByFaction: Readonly<Partial<Record<Faction, string>>> = Object.freeze(frames.urls)
+export const officialConvergenceFrameFile = 'molduras/Moldura Convergente.webp'
+const convergenceFrame = resolveAssetRegistry({ convergence: officialConvergenceFrameFile }, assetModules, ['convergence'])
+export const officialConvergenceFrame = convergenceFrame.urls.convergence
+export const assetRegistryErrors = Object.freeze([...cards.errors, ...frames.errors, ...convergenceFrame.errors])
+
+if (assetRegistryErrors.length) console.warn('Veyrath: assets oficiais com pendências', assetRegistryErrors)
+
+// Optional standalone illustrations for fallback/template cards.
+export const artworkByCard: Readonly<Partial<Record<string, string>>> = {}
+export function artworkSources(card: CardDefinition, originals = artworkByCard): string[] {
+  if (card.convergence) return originals[card.id] ? [originals[card.id]!] : []
+  const fallback = factionArtwork[card.faction]
+  const original = originals[card.id]
+  return original && original !== fallback ? [original, fallback] : [fallback]
+}
+

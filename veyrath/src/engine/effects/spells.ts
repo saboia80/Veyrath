@@ -1,0 +1,41 @@
+import { delta, emit, playerAnchor } from '../events'
+import { definition } from '../../cards/alpha'
+import type { Command, GameState, PlayerId, CardDefinition } from '../../types/game'
+import { locateCreature } from './creatures'
+import { resumeResolution, type TriggerEvent } from './resolution'
+import { resolveTraps } from './traps'
+export function effectiveCost(state: GameState, owner: PlayerId, card: CardDefinition): number {
+  if (card.convergence) throw new Error("Criatura híbrida possui custo próprio de Fusão.")
+  if (card.kind !== 'spell' || card.dimensional || owner !== state.active || state.players[owner].spellsActivated !== 0 || !state.dimension) return card.cost
+  const dimension = definition(state.dimension.definitionId)
+  return dimension.kind === 'spell' ? Math.max(0, card.cost - (dimension.spellDiscount ?? 0)) : card.cost
+}
+export function castSpell(state: GameState, command: Extract<Command, { type: 'cast' }>): string | undefined {
+  if (state.phase !== 'Preparação') return 'Ative magias durante a Preparação.'
+  const p = state.players[state.active]
+  const index = p.hand.findIndex(c => c.id === command.cardId)
+  if (index < 0) return 'Carta indisponível na mão.'
+  const source = p.hand[index]
+  const card = definition(source.definitionId)
+  if (card.kind !== 'spell') return 'Esta carta não é uma magia.'
+  if (card.target === 'ally' && locateCreature(state, command.targetId)?.player.id !== p.id) return 'Escolha uma criatura aliada válida.'
+  if (card.target === 'none' && command.targetId !== undefined) return 'Esta magia não possui alvo.'
+  const cost = effectiveCost(state, p.id, card)
+  if (p.essence < cost) return 'Essência insuficiente.'
+  p.essence -= cost
+  delta(state, playerAnchor('essence', p.id), -cost, 'ESSÊNCIA')
+  p.spellsActivated++
+  p.hand.splice(index, 1)
+  state.history.push('Jogador ' + (p.id + 1) + ' ativou ' + card.name + ' por ' + cost + ' de Essência.')
+  const event: TriggerEvent = { type: 'spellActivated', actor: p.id, damage: 0, cancelled: false }
+  resolveTraps(state, event)
+  if (event.cancelled) {
+    p.ruins.push(source)
+    emit(state, { kind: 'effect', at: 'phase', category: 'cancel', label: 'Magia anulada · ' + card.name })
+    state.history.push(card.name + ' foi anulada.')
+    return
+  }
+  state.pendingResolution = { owner: p.id, source, targetId: command.targetId, effects: [...card.effects] }
+  resumeResolution(state)
+}
+

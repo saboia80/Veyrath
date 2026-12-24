@@ -1,0 +1,14 @@
+@import './styles/tokens.css';
+:root { font-family: var(--vx-font-body); color: var(--vx-text); background: var(--vx-obsidian); font-synthesis: none; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; overflow: hidden; }
+body { margin: 0; min-width: 320px; }
+button { font: inherit; cursor: pointer; color: inherit; background: var(--vx-metal); border: 1px solid var(--vx-border); border-radius: var(--vx-radius); padding: 10px 13px; }
+button:hover:not(:disabled), button:focus-visible { border-color: var(--vx-energy); background: var(--vx-raised); }
+button:disabled { cursor: default; opacity: .62; }
+h1,h2,p { margin: 0; }
+
+
+
+button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--vx-energy); outline-offset:2px; }
+button:active:not(:disabled){filter:brightness(.93)}

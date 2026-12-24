@@ -1,0 +1,35 @@
+.vfx-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vfx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; --vx-glow: .68; }
+.vfx-layer[data-intensity="low"] { --vx-glow: .38; }
+.vfx-layer[data-intensity="high"] { --vx-glow: .9; }
+.vfx-object { position: absolute; left: var(--vx-x); top: var(--vx-y); width: var(--vx-width); height: var(--vx-height); transform: translate(-50%, -50%); opacity: 0; animation: vfx-pulse var(--vx-duration) ease-out var(--vx-delay) both; }
+.vfx-object > .vc-card, .vfx-object > .vc-back-control { width: 100%; height: 100%; }
+.vfx-object .vc-back { height: 100%; }
+.vfx-object :is(.vc-live-panel, .vc-stats, .vc-state, .vc-effect) { visibility: hidden; }
+.vfx-ring { position: absolute; inset: 15%; border: 1px solid var(--vx-color); border-radius: 50%; box-shadow: 0 0 16px var(--vx-color), inset 0 0 11px var(--vx-color); opacity: var(--vx-glow); }
+.vfx-caption { position: absolute; width: max-content; max-width: 218px; padding: .2rem .45rem; transform: translate(-50%, -50%); border: 1px solid color-mix(in srgb, var(--vx-color), transparent 45%); border-radius: .3rem; background: #141023; color: var(--vx-color); font: 700 .8rem/1.15 system-ui; text-align: center; opacity: 0; animation: vfx-caption var(--vx-duration) linear var(--vx-delay) both; }
+.vfx-cue[data-kind="draw"] .vfx-object { animation-name: vfx-travel; }
+.vfx-cue[data-effect="attack"] .vfx-object { animation-name: vfx-attack; }
+.vfx-cue[data-effect="attack-lost"] .vfx-object, .vfx-cue[data-effect="return"] .vfx-object { animation-name: vfx-strike; }
+.vfx-cue[data-kind="remove"] .vfx-object { animation-name: vfx-dissolve; }
+.vfx-cue[data-effect="void"] .vfx-object, .vfx-cue[data-effect="convergenceMaterial"] .vfx-object,
+.vfx-cue[data-effect="voluntarySacrifice"] .vfx-object, .vfx-cue[data-effect="forcedSacrifice"] .vfx-object { animation-name: vfx-travel; }
+.vfx-cue[data-effect="cancel"] .vfx-ring { border-style: dashed; --vx-color: #ffac8e; }
+.vfx-cue[data-effect="Tecnológica"] .vfx-ring { border-radius: 4px; background: repeating-linear-gradient(0deg, transparent 0 9px, #61dcef39 10px 11px); }
+.vfx-cue[data-effect="Primordial"] .vfx-ring { border-radius: 34% 67% 35% 66%; }
+.vfx-cue[data-effect="Abissal"] .vfx-ring { background: radial-gradient(ellipse, #111020 10%, #7b26476e 64%, transparent); }
+.vfx-cue[data-effect="Celestial"] .vfx-ring { background: conic-gradient(from 20deg, transparent, #ffe2a348, transparent, #ffe2a348, transparent); }
+.vfx-cue[data-effect="Arcana"] .vfx-ring { border-style: double; border-width: 4px; }
+.vfx-cue[data-effect="hybrid"] .vfx-ring { border-radius: 10%; transform: rotate(18deg); border-style: dashed; }
+.vfx-particle { position: absolute; top: 50%; left: 50%; color: var(--vx-color); animation: vfx-particle var(--vx-duration) ease-out var(--vx-delay) both; }
+@keyframes vfx-particle { 0%,100% { opacity: 0; } 30% { opacity: .85; } to { transform: rotate(var(--vfx-angle)) translateX(39px); } }
+@keyframes vfx-caption { 0%,100% { opacity: 0; } 12%,82% { opacity: 1; } }
+@keyframes vfx-pulse { 0%,100% { opacity: 0; } 32% { opacity: .9; transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes vfx-travel { from { opacity: 0; } 20% { opacity: .92; } to { opacity: 0; transform: translate(calc(-50% + var(--vx-dx)), calc(-50% + var(--vx-dy))) scale(.88); } }
+@keyframes vfx-attack { 0%,100% { opacity: 0; } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 48%,55% { opacity: 1; transform: translate(calc(-50% + var(--vx-dx)), calc(-50% + var(--vx-dy))) scale(.87); } }
+@keyframes vfx-strike { 0%,100% { opacity: 0; } 15% { opacity: 1; } 62% { opacity: .9; transform: translate(calc(-50% + var(--vx-dx)), calc(-50% + var(--vx-dy))) scale(.82); } }
+@keyframes vfx-dissolve { 0%,18% { opacity: .96; } to { opacity: 0; transform: translate(-50%, -50%) scale(.72); } }
+.vfx-layer[data-motion="reduced"] .vfx-cue .vfx-object { animation-name: vfx-fade; }
+@keyframes vfx-fade { 0%,100% { opacity: 0; } 35% { opacity: .5; } }
+.vx-duel-settings { display: flex; flex-wrap: wrap; gap: .65rem 1rem; border: 1px solid var(--vx-border, #4b4265); border-radius: .4rem; padding: .65rem; }
+.vx-duel-settings label { display: inline-flex; align-items: center; gap: .35rem; }

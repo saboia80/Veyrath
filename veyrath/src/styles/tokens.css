@@ -1,0 +1,38 @@
+/* Dimensional Fantasy — shared presentation tokens. Card faction colors retain their own registry. */
+:root {
+  --vx-obsidian:#0B0D14;
+  --vx-metal:#1B2030;
+  --vx-violet:#542C91;
+  --vx-energy:#A66CFF;
+  --vx-gold:#C6A56B;
+  --vx-silver:#DCE2F0;
+  --vx-primordial:#4D9A57;
+  --vx-abissal:#962B50;
+  --vx-tecnologica:#29B9E5;
+  --vx-celestial:#E6CE89;
+  --vx-arcana:#AE54DB;
+  --vx-surface:#141927;
+  --vx-raised:#22283b;
+  --vx-border:#48445d;
+  --vx-text:var(--vx-silver);
+  --vx-muted:#a9afc5;
+  --vx-success:#a8efbb;
+  --vx-warning:#f1c18e;
+  --vx-error:#ffbdac;
+  --vx-font-body:Barlow,system-ui,sans-serif;
+  --vx-font-display:Georgia,'Times New Roman',serif;
+  --vx-space-1:4px;
+  --vx-space-2:8px;
+  --vx-space-3:12px;
+  --vx-space-4:16px;
+  --vx-space-5:24px;
+  --vx-radius:7px;
+  --vx-radius-panel:10px;
+  --vx-shadow:0 12px 35px #04050b80;
+  --vx-glow:0 0 20px #a66cff2e;
+  --vx-fast:140ms;
+  --vx-transition:220ms;
+  --vx-layer-menu:1;
+  --vx-layer-modal:100;
+  --vx-layer-preview:90;
+}

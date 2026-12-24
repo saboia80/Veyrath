@@ -1,0 +1,18 @@
+.ost-credits { margin-block-start:1.3rem; padding-top:1rem; border-top:1px solid var(--vx-border); }
+.ost-credits ol { list-style:decimal inside; line-height:1.65; margin: .6rem auto 0; text-align:left; width:fit-content; color:#e0d6ea; }
+.ost-credits li::marker { color:#dbc896; }
+.audio-options { margin-block: 1.6rem 2rem; }
+.audio-checks, .audio-actions { display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+.audio-checks label { display:inline-flex; align-items:center; gap:.4rem; }
+.audio-options input { accent-color:#bba1fb; }
+.audio-sliders { margin-block:1rem; display:grid; gap:.9rem 2rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+.audio-sliders label { display:grid; grid-template-columns:8rem minmax(70px,1fr) 3rem; gap:.6rem; align-items:center; }
+.audio-sliders input { width:100%; padding:0; cursor:pointer; }
+.audio-sliders output { text-align:right; color:var(--vx-gold); font-variant-numeric:tabular-nums; }
+.audio-options :is(select,button,input):focus-visible { outline:2px solid #f0db95; outline-offset:3px; }
+.audio-options .vx-setting-row { flex-wrap:wrap; }
+.audio-options .db-muted { margin:1rem 0; }
+.audio-retry { position:fixed; bottom:12px; right:12px; z-index:18; padding:.38rem .7rem; font-size:.8rem; }
+
+/* Keep the recovery control clear of modal actions and the cinematic skip target. */
+body:has(.cin-layer, [aria-modal="true"]) .audio-retry { display:none; }

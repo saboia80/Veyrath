@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "src/audio/music/music-battle-01.mp3",
+      "bytes": 1109721,
+      "sha256": "79c96d0a0b1de6d5b34a185e8963f8fd33221c26c57db4cc82b811679295470b"
+    },
+    {
+      "path": "src/audio/music/music-battle-02.mp3",
+      "bytes": 872951,
+      "sha256": "fbb5be3706426b810eb0aa0bceb853f7dd4284512efa477acd42bc23540c02ec"
+    },
+    {
+      "path": "src/audio/music/music-defeat.mp3",
+      "bytes": 252700,
+      "sha256": "54b5ada4de7c9fb106889d21f6ffee6d4a4f915c07df5584d8655fb1b069940a"
+    },
+    {
+      "path": "src/audio/music/music-main-menu.mp3",
+      "bytes": 959051,
+      "sha256": "5d4cc3ca92e518122aaceaafb806e8993535fa24b73e9486f7edac4034bb29dc"
+    },
+    {
+      "path": "src/audio/music/music-preparation.mp3",
+      "bytes": 1109721,
+      "sha256": "46645ae8037361758956a4fce35ba23dadecf990bb0aed54fb5d1487efd23c16"
+    },
+    {
+      "path": "src/audio/music/music-victory.mp3",
+      "bytes": 213741,
+      "sha256": "c537e31da5acfa614dbba1bd8a8b38a4fa03d8ad92cf35869d3f087c12677f77"
+    }
+  ]
+}

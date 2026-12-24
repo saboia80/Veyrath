@@ -1,0 +1,62 @@
+import { delta, emit, playerAnchor } from '../events'
+import { definition } from '../../cards/alpha'
+import type { Command, GameState, PlayerId, SetTrap, TrapDefinition } from '../../types/game'
+import { rewardResonance } from '../resources/resonance'
+import { other } from '../rules/outcome'
+import { locateCreature } from './creatures'
+import { applyEffect, type TriggerEvent } from './resolution'
+import { processAbilityEvents, type Reaction } from './abilities'
+export function setTrap(state: GameState, command: Extract<Command, { type: 'setTrap' }>): string | undefined {
+  if (state.phase !== 'Preparação') return 'Posicione armadilhas durante a Preparação.'
+  const p = state.players[state.active]
+  const index = p.hand.findIndex(c => c.id === command.cardId)
+  if (index < 0) return 'Carta indisponível na mão.'
+  const instance = p.hand[index]
+  const card = definition(instance.definitionId)
+  if (card.kind !== 'trap') return 'Esta carta não é uma armadilha.'
+  const slot = command.slot ?? p.support.indexOf(null)
+  if (!Number.isInteger(slot) || slot < 0 || slot >= p.support.length || p.support[slot] !== null) return 'Espaço de suporte indisponível.'
+  if (p.essence < card.cost) return 'Essência insuficiente.'
+  p.essence -= card.cost
+  delta(state, playerAnchor('essence', p.id), -card.cost, 'ESSÊNCIA')
+  p.hand.splice(index, 1)
+  p.support[slot] = { ...instance, placedTurn: state.turn, order: state.nextTrapOrder++ }
+  state.history.push('Jogador ' + (p.id + 1) + ' posicionou uma armadilha.')
+}
+function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDefinition, event: TriggerEvent): boolean {
+  if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || owner !== other(event.actor)) return false
+  if (event.type === 'spellActivated') return true
+  const attacker = locateCreature(state, event.attackerId)
+  if (!attacker || attacker.player.id !== event.actor) return false
+  if (event.type === 'coreAttacked') return state.players[owner].creatures.every(c => !c)
+  if (event.type === 'creatureDestroyed') return true
+  const defender = locateCreature(state, event.defenderId)
+  if (!defender || defender.player.id !== owner) return false
+  return !card.effects.some(effect => effect.kind === 'reduceDamage') || event.damage > 0
+}
+export function trapReactions(state: GameState, event: TriggerEvent): Reaction[] {
+  return state.players.flatMap(p => p.support.flatMap(trap => {
+    if (!trap) return []
+    const card = definition(trap.definitionId)
+    if (card.kind !== 'trap' || card.trigger !== event.type) return []
+    return [{ owner: p.id, order: trap.order, resolve: () => {
+      const slot = p.support.findIndex(t => t?.id === trap.id)
+      if (slot < 0 || !eligible(state, p.id, trap, card, event)) return
+      p.support[slot] = null
+      emit(state, { kind: 'effect', at: 'support-' + p.id + '-' + slot, category: 'trap', label: card.name })
+      p.ruins.push({ id: trap.id, definitionId: trap.definitionId })
+      state.history.push('Armadilha ativada: ' + card.name + '.')
+      for (const effect of card.effects) applyEffect(state, effect, { owner: p.id, source: trap, event })
+      if (event.cancelled) state.history.push(card.name + ' anulou a ação.')
+      rewardResonance(state, p.id, 'trapResolved')
+    } }]
+  }))
+}
+export function resolveTraps(state: GameState, event: TriggerEvent): void {
+  const reactions = trapReactions(state, event).sort((a, b) =>
+    Number(a.owner !== state.active) - Number(b.owner !== state.active) || a.order - b.order)
+  for (const reaction of reactions) {
+    reaction.resolve()
+    processAbilityEvents(state)
+  }
+}

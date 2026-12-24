@@ -1,0 +1,173 @@
+import { delta, emit, fieldAnchor, playerAnchor } from '../events'
+import { hasFaction } from '../../cards/factions'
+import { RULES } from '../rules/config'
+import { definition, creatureDefinition } from '../../cards/alpha'
+import type { CardInstance, CreatureTarget, Effect, GameState, PlayerId, Trigger } from '../../types/game'
+import { other } from '../rules/outcome'
+import { gainResonance, rewardResonance } from '../resources/resonance'
+import { payTribute } from './tribute'
+import { drawOne } from '../turns/draw'
+import { currentAttack, currentShield, changeCore, damageCreature, healCreature, locateCreature, placeCreature, removeCreature } from './creatures'
+import { processAbilityEvents } from './abilities'
+export interface TriggerEvent {
+  type: Trigger
+  actor: PlayerId
+  attackerId?: string
+  defenderId?: string
+  damage: number
+  cancelled: boolean
+}
+interface Context {
+  owner: PlayerId
+  source: CardInstance
+  targetId?: string
+  event?: TriggerEvent
+  abilityId?: string
+}
+function creatureId(context: Context, target: CreatureTarget): string | undefined {
+  switch (target) {
+    case 'chosen': return context.targetId
+    case 'attacker': return context.event?.attackerId
+    case 'defender': return context.event?.defenderId
+    case 'self': return context.source.id
+  }
+}
+export function applyEffect(state: GameState, effect: Effect, context: Context): void {
+  const owner = state.players[context.owner]
+  switch (effect.kind) {
+    case 'draw':
+      if (effect.count > 0 && state.exhausted !== context.owner) drawOne(state, context.owner)
+      return
+    case 'gainEssence': {
+      const before = owner.essence
+      owner.essence = Math.min(owner.capacity, owner.essence + effect.amount)
+      delta(state, playerAnchor('essence', owner.id), owner.essence - before, 'ESSÊNCIA')
+      state.history.push('Essência do Jogador ' + (owner.id + 1) + ': ' + before + ' → ' + owner.essence + '.')
+      return
+    }
+    case 'gainResonance': {
+      gainResonance(state, owner.id, effect.amount, 'habilidade de ' + definition(context.source.definitionId).name)
+      return
+    }
+    case 'healAllies':
+      for (const c of owner.creatures) {
+        if (c && (!effect.excludeSource || c.id !== context.source.id) && (effect.faction === undefined || hasFaction(creatureDefinition(c.definitionId), effect.faction))) healCreature(state, c, effect.amount)
+      }
+      return
+    case 'resurrect': {
+      const slot = owner.creatures.indexOf(null)
+      const index = owner.ruins.findIndex(c => {
+        const card = definition(c.definitionId)
+        return c.id === context.targetId && card.kind === 'creature' && !card.convergence
+      })
+      if (slot >= 0 && index >= 0) {
+        const [instance] = owner.ruins.splice(index, 1)
+        placeCreature(state, context.owner, instance, slot, true)
+      }
+      return
+    }
+    case 'recoverInstantSpell': {
+      if (owner.hand.length >= RULES.handLimit) return
+      const index = owner.ruins.findIndex(c => {
+        const card = definition(c.definitionId)
+        return c.id === context.targetId && card.kind === 'spell' && !card.dimensional
+      })
+      if (index >= 0) {
+        const [instance] = owner.ruins.splice(index, 1)
+        owner.hand.push(instance)
+        state.history.push(definition(instance.definitionId).name + ' retornou das Ruínas à mão do Jogador ' + (owner.id + 1) + '.')
+      }
+      return
+    }
+    case 'cancel':
+      if (context.event) context.event.cancelled = true
+      return
+    case 'reduceDamage':
+      if (context.event) context.event.damage = Math.max(0, context.event.damage - effect.amount)
+      return
+    case 'dimension':
+      if (state.dimension) {
+        const { owner, id, definitionId } = state.dimension
+        state.players[owner].ruins.push({ id, definitionId })
+        state.history.push(definition(definitionId).name + ' foi substituída e enviada às Ruínas.')
+      }
+      state.dimension = { ...context.source, owner: context.owner }
+      state.history.push(definition(context.source.definitionId).name + ' ocupa a zona dimensional.')
+      return
+    case 'damageCore':
+    case 'healCore':
+      changeCore(state, effect.target === 'owner' ? context.owner : other(context.owner), effect.kind === 'damageCore' ? -effect.amount : effect.amount)
+      return
+    default: {
+      const id = creatureId(context, effect.target)
+      const located = locateCreature(state, id)
+      if (!located) return
+      const c = located.creature
+      const at = fieldAnchor({ owner: located.player.id, slot: located.slot })
+      switch (effect.kind) {
+        case 'damageCreature': {
+          const before = c.resistance
+          damageCreature(state, c.id, effect.amount, context.event && context.event.type !== 'spellActivated' ? {} : undefined)
+          if (context.event?.type === 'creatureDestroyed') {
+            state.history.push(definition(c.definitionId).name + ' · RES ' + before + ' → ' + c.resistance + '.')
+          }
+          break
+        }
+        case 'healCreature': healCreature(state, c, effect.amount); break
+        case 'sacrifice': payTribute(state, { actor: context.owner, owner: context.owner, purpose: 'voluntarySacrifice', ids: [c.id], count: 1, sourceId: context.source.id }); break
+        case 'banish': removeCreature(state, c.id, 'void'); break
+        case 'cleanse': {
+          const attack = currentAttack(c)
+          c.modifiers = (c.modifiers ?? []).filter(mod => !mod.negative || !mod.removable)
+          delta(state, at, currentAttack(c) - attack, 'ATQ')
+          state.history.push('Efeitos negativos removíveis purificados de ' + definition(c.definitionId).name + '.')
+          break
+        }
+        case 'blockAbilities':
+          c.modifiers ??= []
+          c.modifiers.push({ kind: 'abilityBlock', expiresTurn: state.turn + 1, negative: true, removable: true, sourceId: context.abilityId })
+          emit(state, { kind: 'effect', at, category: 'blocked', label: 'Habilidades bloqueadas' })
+          state.history.push(definition(c.definitionId).name + ' teve habilidades bloqueadas.')
+          break
+        case 'modifyAttack':
+        case 'shield': {
+          const kind = effect.kind === 'modifyAttack' ? 'attack' : 'shield'
+          const measure = kind === 'attack' ? currentAttack : currentShield
+          const before = measure(c)
+          c.modifiers ??= []
+          if (effect.replace) c.modifiers = c.modifiers.filter(mod => mod.kind !== kind || mod.sourceId !== context.abilityId)
+          c.modifiers.push({ kind, amount: effect.amount, expiresTurn: effect.duration === null ? null : state.turn + effect.duration,
+            negative: effect.negative, removable: effect.removable, sourceId: context.abilityId })
+          delta(state, at, measure(c) - before, kind === 'attack' ? 'ATQ' : 'ESCUDO')
+          state.history.push(definition(c.definitionId).name + ' recebeu um modificador de ' + effect.amount + '.')
+          break
+        }
+      }
+    }
+  }
+}
+export function resumeResolution(state: GameState): void {
+  const resolution = state.pendingResolution
+  if (!resolution) return
+  while (resolution.effects.length && !state.pendingDraw && !state.pendingAbility) {
+    const effect = resolution.effects.shift()!
+    if (effect.kind === 'draw' && effect.count > 1) resolution.effects.unshift({ ...effect, count: effect.count - 1 })
+    applyEffect(state, effect, resolution)
+    processAbilityEvents(state)
+  }
+  if (state.pendingDraw || state.pendingAbility) return
+  const dimensional = state.dimension?.id === resolution.source.id
+  emit(state, { kind: 'effect', at: dimensional ? 'dimension' : playerAnchor('core', resolution.owner),
+    category: dimensional ? 'dimension' : 'spell', label: definition(resolution.source.definitionId).name })
+  if (!dimensional) state.players[resolution.owner].ruins.push(resolution.source)
+  state.history.push(definition(resolution.source.definitionId).name + ' resolvida.')
+  state.pendingResolution = null
+  if (state.exhausted === null) rewardResonance(state, resolution.owner, 'spellResolved')
+  if (state.exhausted === null && ++state.players[resolution.owner].spellsResolved === 1) {
+    state.abilityEvents.push({ kind: 'firstSpellResolved', owner: resolution.owner })
+    processAbilityEvents(state)
+  }
+}
+
+
+

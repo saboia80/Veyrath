@@ -1,0 +1,36 @@
+{
+  "name": "veyrath",
+  "private": true,
+  "version": "0.8.4-alpha.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "audit:ost": "node scripts/audit-soundtrack.mjs",
+    "test:ost": "node scripts/test-soundtrack.mjs",
+    "bench:ost": "node scripts/measure-soundtrack.mjs --soak",
+    "test:audio": "node scripts/verify-cards.mjs --audio-only",
+    "test:visual": "node scripts/verify-cards.mjs --duel-only && node scripts/verify-cards.mjs --fusion-only && node scripts/verify-cards.mjs --deck-only && node scripts/verify-cards.mjs --identity-only && node scripts/verify-cards.mjs --animation-only"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/devtools": "^0.9.2",
+    "@vitejs/devtools-rolldown": "^0.9.2",
+    "@vitejs/devtools-vite": "^0.9.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

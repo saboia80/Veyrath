@@ -1,6 +1,10 @@
-# Contexto do projeto — Core Engine 0.8.4a
+# Contexto do projeto — Core Engine 0.8.4b
 
-Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.8.4a apresenta duelos locais com 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, com animações opcionais e Dano de Retorno formalizado.
+## Trilha, efeitos e roadmap
+
+A versão 0.8.4b integra [60 WAV oficiais](OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário.
+
+Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.8.4b apresenta duelos locais com 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, com animações opcionais e Dano de Retorno formalizado.
 
 Core 0.1 e 0.2 continuam funcionando: descarte obrigatório, compras retomáveis, efeitos das magias, armadilhas ocultas, ordem determinística e dimensão compartilhada. O catálogo de habilidades contém gatilhos, passivas, efeitos manuais, alvos, limites de ativação, modificadores e as primitivas de Ressonância específica. Não há alteração nos atributos das criaturas.
 

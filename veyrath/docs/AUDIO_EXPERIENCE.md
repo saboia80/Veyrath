@@ -1,4 +1,8 @@
-# Experiência sonora — Veyrath 0.8.4a
+# Experiência sonora — Veyrath 0.8.4b
+
+## Efeitos oficiais
+
+A versão 0.8.4b integra [60 WAV oficiais](OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário. O desbloqueio precede a carga sob demanda. Siga o [mapa de eventos](SOUND_EFFECTS_EVENT_MAPPING.md) para repetir os cenários.
 
 Hybrid Cinematic Fantasy. As seis músicas oficiais usam o mixer existente. A seleção de decks recebe o tema de preparação. Cada duelo mantém o tema escolhido entre turnos. O próximo passo do roadmap é o Playtest 016 para avaliar as emendas, a mixagem e os créditos. Consulte a [integração da trilha](OFFICIAL_SOUNDTRACK_INTEGRATION.md).
 

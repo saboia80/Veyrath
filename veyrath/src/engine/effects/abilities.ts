@@ -50,7 +50,7 @@ function perform(state: GameState, owner: PlayerId, creature: Creature, ability:
   if (!spendResonance(state, owner, ability.resonanceCost ?? 0, ability.name)) return
   if (ability.limit) p.abilityUses[usageKey(ability, creature)] = { turn: state.turn, count: abilityUses(state, owner, creature) + 1 }
   const location = locateCreature(state, creature.id)
-  emit(state, { kind: 'effect', at: location ? fieldAnchor({ owner, slot: location.slot }) : playerAnchor('core', owner), category: 'ability', label: ability.name })
+  emit(state, { kind: 'effect', at: location ? fieldAnchor({ owner, slot: location.slot }) : playerAnchor('core', owner), category: 'ability', label: ability.name, sourceDefinitionId: creature.definitionId })
   state.history.push('Habilidade ativada: ' + ability.name + ' (' + creatureDefinition(creature.definitionId).name + ').')
   for (const effect of ability.effects) applyEffect(state, effect, { owner, source: creature, targetId, event, abilityId: ability.id })
 }

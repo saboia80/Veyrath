@@ -1,3 +1,5 @@
+import { useAudio } from '../audio/session'
+import { hybrids } from '../audio/registry'
 import { useEffect, useRef, useState } from 'react'
 import { creatureDefinition } from '../cards/alpha'
 import { factionLabel } from '../cards/factions'
@@ -13,7 +15,11 @@ export function ConvergenceDialog({ game, onClose, onInspect, onConfirm }: {
   onInspect: (card: CardDefinition) => void
   onConfirm: (command: Extract<Command, { type: 'converge' }>) => void
 }) {
+  const audio = useAudio()
   const player = game.players[game.active]
+  useEffect(() => {
+    audio?.preload(['hybrid','fracture','reveal','materialize'])
+  }, [audio])
   const [chosen, setChosen] = useState<string | null>(null)
   const [first, setFirst] = useState<string | null>(null)
   const [second, setSecond] = useState<string | null>(null)
@@ -33,6 +39,8 @@ export function ConvergenceDialog({ game, onClose, onInspect, onConfirm }: {
   const destination = slot !== null && slots.includes(slot) ? slot : slots.length === 1 ? slots[0] : null
   const confirmationError = chosen && first && second && destination !== null ? fusionError(game, player.id, chosen, [first, second], destination) : 'Selecione os dois materiais e a posição.'
   function choose(id: string) {
+    const key = player.convergence.find(entry => entry.id === id)?.definitionId
+    if (key && Object.hasOwn(hybrids,key)) audio?.preload([key as keyof typeof hybrids])
     setChosen(id); setFirst(null); setSecond(null); setSlot(null)
   }
   return <div className="overlay fusion-overlay" onClick={event => { if (event.target === event.currentTarget) onClose() }}>

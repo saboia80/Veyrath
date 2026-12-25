@@ -22,7 +22,7 @@ describe('Identidade visual e navegação',()=>{
     const markup=renderToStaticMarkup(<MainMenu settings={DEFAULT_VISUAL_SETTINGS} onNavigate={()=>{}} backgroundUrl={OFFICIAL_VISUAL_ART.menu.background} brandUrl={OFFICIAL_VISUAL_ART.menu.brand}/>)
     expect(MENU_OPTIONS.map(x=>x.screen)).toEqual(['setup','library','catalog','settings','credits'])
     for(const option of MENU_OPTIONS)expect(markup).toContain(option.label)
-    expect(markup).toContain('0.8.4a')
+    expect(markup).toContain('0.8.4b')
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.background)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.brand)
     expect(markup.match(/class="vx-official-brand"/g)).toHaveLength(1)
@@ -70,7 +70,7 @@ describe('Identidade visual e navegação',()=>{
     const inspector=renderToStaticMarkup(<CardInspector info={cardInformation(definition('alpha-026'))} onClose={()=>{}}/>)
     expect(inspector).toContain('Fusão Dimensional');expect(inspector).toContain('vc-official-image')
     const credits=renderToStaticMarkup(<Credits/>)
-    expect(credits).toContain('Core Engine 0.8.4a');expect(credits).toContain('Grande Fratura')
+    expect(credits).toContain('Core Engine 0.8.4b');expect(credits).toContain('Grande Fratura')
   })
 })
 describe('Configurações',()=>{

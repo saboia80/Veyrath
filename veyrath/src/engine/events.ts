@@ -17,9 +17,9 @@ export type DuelEvent =
   | { kind: 'summon'; position: FieldPosition; card: CardInstance; returned: boolean }
   | { kind: 'remove'; position: FieldPosition; card: CardInstance; reason: CreatureRemoval; simultaneous?: boolean }
   | { kind: 'attack'; from: FieldPosition; to: FieldPosition | PlayerId; card: CardInstance; survives: boolean }
-  | { kind: 'hit'; at: VisualAnchor; amount: number; absorbed: number; mode: 'resistance' | 'return' | 'core'; from?: VisualAnchor }
+  | { kind: 'hit'; at: VisualAnchor; amount: number; absorbed: number; mode: 'resistance' | 'return' | 'core'; from?: VisualAnchor; shieldBroken?: true; rupture?: true }
   | { kind: 'delta'; at: VisualAnchor; amount: number; stat: 'RES' | 'NÚCLEO' | 'ATQ' | 'ESSÊNCIA' | 'RESSONÂNCIA' | 'ESCUDO' }
-  | { kind: 'effect'; at: VisualAnchor; category: 'spell' | 'dimension' | 'trap' | 'ability' | 'blocked' | 'cancel'; label: string }
+  | { kind: 'effect'; at: VisualAnchor; category: 'spell' | 'dimension' | 'trap' | 'ability' | 'blocked' | 'cancel'; label: string; sourceDefinitionId?: string }
   | { kind: 'phase'; owner: PlayerId; phase: Phase; turn: number }
 
 export const fieldAnchor = ({ owner, slot }: FieldPosition) => 'field-' + owner + '-' + slot

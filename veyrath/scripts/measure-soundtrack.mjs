@@ -149,7 +149,7 @@ export async function browser(run) {
     child.kill()
     await server.close()
     await sleep(300)
-    await rm(profile,{force:true,recursive:true,maxRetries:3})
+    await rm(profile,{force:true,recursive:true,maxRetries:12,retryDelay:240})
   }
 }
 

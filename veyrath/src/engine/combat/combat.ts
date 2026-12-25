@@ -91,7 +91,7 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   if (destroyed) rewardResonance(state, p.id, 'combatKill')
   if (attackerDestroyed) rewardResonance(state, enemy.id, 'combatKill')
   if (destroyed && !mutual && card.rupture && !abilitiesBlocked(attacker) && excess > 0) {
-    changeCore(state, enemy.id, -excess)
+    changeCore(state, enemy.id, -excess, 'rupture')
     state.history.push('Ruptura causou ' + excess + ' de dano ao Núcleo.')
   }
   processAbilityEvents(state)

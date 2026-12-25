@@ -81,7 +81,8 @@ export function damageCreature(state: GameState, id: string, amount: number, com
   if (combat?.returnFrom && (absorbed || before !== creature.resistance)) {
     state.history.push('Dano de Retorno: ' + (before - creature.resistance) + ' RES' + (absorbed ? ', ' + absorbed + ' absorvido pelo escudo' : '') + '.')
   }
-  if (absorbed || before !== creature.resistance) emit(state, { kind: 'hit', at: fieldAnchor({ owner: player.id, slot }), amount: before - creature.resistance, absorbed, mode: combat?.returnFrom ? 'return' : 'resistance', from: combat?.returnFrom })
+  if (absorbed || before !== creature.resistance) emit(state, { kind: 'hit', at: fieldAnchor({ owner: player.id, slot }), amount: before - creature.resistance, absorbed, mode: combat?.returnFrom ? 'return' : 'resistance', from: combat?.returnFrom,
+    ...(absorbed && !currentShield(creature) ? { shieldBroken: true as const } : {}) })
   const destroyed = remaining <= 0 && (combat?.deferRemoval || removeCreature(state, id, combat?.killerId ? 'combatDestruction' : 'effectDestruction', combat))
   return { destroyed, excess: Math.max(0, -remaining) }
 }
@@ -92,11 +93,11 @@ export function healCreature(state: GameState, creature: Creature, amount: numbe
   if (location) delta(state, fieldAnchor({ owner: location.player.id, slot: location.slot }), healed, 'RES')
   state.history.push(definition(creature.definitionId).name + ' recuperou ' + healed + ' de resistência.')
 }
-export function changeCore(state: GameState, id: PlayerId, change: number): void {
+export function changeCore(state: GameState, id: PlayerId, change: number, cause?: 'rupture'): void {
   const p = state.players[id]
   const before = p.core
   p.core = Math.max(0, Math.min(RULES.core, p.core + change))
-  if (p.core < before) emit(state, { kind: 'hit', at: playerAnchor('core', id), amount: before - p.core, absorbed: 0, mode: 'core' })
+  if (p.core < before) emit(state, { kind: 'hit', at: playerAnchor('core', id), amount: before - p.core, absorbed: 0, mode: 'core', ...(cause === 'rupture' ? { rupture:true as const } : {}) })
   else delta(state, playerAnchor('core', id), p.core - before, 'NÚCLEO')
   state.history.push('Núcleo do Jogador ' + (id + 1) + ': ' + before + ' → ' + p.core + '.')
 }

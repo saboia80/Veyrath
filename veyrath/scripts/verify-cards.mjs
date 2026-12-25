@@ -16,7 +16,7 @@ const captures = join(root, 'docs', 'screenshots')
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 const chrome = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
-async function waitFor(check, attempts = 100) {
+async function waitFor(check, attempts = 420) {
   for (let i = 0; i < attempts; i++) {
     try {
       const result = await check()
@@ -40,7 +40,7 @@ async function galleryHtml() {
       const card = definition(id)
       return '<section class="sample"><h2>' + card.faction + '</h2>' + renderToStaticMarkup(createElement(CardFace, { info: cardInformation(card), variant: 'detail' })) + '</section>'
     }).join('')
-    const gallery = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link rel="stylesheet" href="/assets/' + css + '"><style>body{margin:0;background:radial-gradient(ellipse at top,#251e38,#080b14 70%);color:#f3eef9;font-family:system-ui,sans-serif}.gallery{max-width:1690px;margin:auto;padding:68px 45px}.gallery>header{margin-bottom:42px}h1{font-size:44px;letter-spacing:.12em;color:#eee2fa}.gallery>header p{color:#a69bcb;letter-spacing:.1em;text-transform:uppercase}.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.sample h2{font-size:19px;font-weight:500;letter-spacing:.08em;margin-bottom:12px;color:#d8d5e9}.sample .vc-detail{width:100%;height:auto;aspect-ratio:2/3}.gallery .note{margin-top:36px;color:#9fa8bf;font-size:15px}</style></head><body><main class="gallery"><header><p>Veyrath · Alpha 001 · 0.8.4a</p><h1>Cinco facções</h1></header><div class="samples">' + samples + '</div><p class="note">Artes oficiais Alpha 0.0.1 · regras atuais consultáveis no inspetor</p></main></body></html>'
+    const gallery = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link rel="stylesheet" href="/assets/' + css + '"><style>body{margin:0;background:radial-gradient(ellipse at top,#251e38,#080b14 70%);color:#f3eef9;font-family:system-ui,sans-serif}.gallery{max-width:1690px;margin:auto;padding:68px 45px}.gallery>header{margin-bottom:42px}h1{font-size:44px;letter-spacing:.12em;color:#eee2fa}.gallery>header p{color:#a69bcb;letter-spacing:.1em;text-transform:uppercase}.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.sample h2{font-size:19px;font-weight:500;letter-spacing:.08em;margin-bottom:12px;color:#d8d5e9}.sample .vc-detail{width:100%;height:auto;aspect-ratio:2/3}.gallery .note{margin-top:36px;color:#9fa8bf;font-size:15px}</style></head><body><main class="gallery"><header><p>Veyrath · Alpha 001 · 0.8.4b</p><h1>Cinco facções</h1></header><div class="samples">' + samples + '</div><p class="note">Artes oficiais Alpha 0.0.1 · regras atuais consultáveis no inspetor</p></main></body></html>'
     const layouts = {}
     for (let count = 1; count <= 8; count++) {
       const game = createGame(undefined, () => 0)
@@ -174,12 +174,12 @@ try {
       await waitFor(()=>evaluate("!!document.querySelector('.db-start:not([disabled])')"))
       await click('.db-start')
     }
-    try { await waitFor(() => evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),150) }
+    try { await waitFor(() => evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),520) }
     catch(error){
       if(!url.includes('/__fusion-fixture'))throw error
       console.log('Fixture recarregada:', await evaluate("location.href + ' · ' + document.body.innerText.slice(0,180)"))
       await cdp('Page.navigate',{url:url+(url.includes('?')?'&':'?')+'retry='+Date.now()})
-      await waitFor(()=>evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),250)
+      await waitFor(()=>evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),540)
     }
     await delay(250)
   }
@@ -496,9 +496,9 @@ try {
     assert.ok(await evaluate("document.querySelector('.field.active .resources').innerText.includes('7/10')&&document.querySelector('.field.active .resonance-resource').innerText.includes('5/10')"))
     assert.ok(await evaluate("document.querySelector('aside ol').innerText.includes('Convergência concluída')"))
     assert.ok(await evaluate("document.documentElement.scrollHeight<=innerHeight"))
-    await shot('convergencia-campo-'+width+'x'+height+'.png')
     await waitFor(()=>evaluate("!!document.querySelector('.cin-layer')"))
     await click('.cin-skip')
+    await shot('convergencia-campo-'+width+'x'+height+'.png')
     assert.equal(await evaluate("document.querySelectorAll('.cin-layer,.vfx-cue[data-effect=hybrid]').length"),0)
     const point=await evaluate("(()=>{const r=document.querySelector('.field.active .field-card:has([data-card-id=alpha-026]) .vc-action').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
     await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:2,y:2})

@@ -1,4 +1,4 @@
-# VEYRATH — GDD 0.8.4a
+# VEYRATH — GDD 0.8.4b
 
 TCG digital 2D de fantasia dimensional e ficção científica. Objetivo futuro: duelos estratégicos de 5 a 15 minutos, construção flexível de baralhos e várias condições de vitória.
 
@@ -42,3 +42,7 @@ O motor publica eventos tipados para a apresentação e resolve o Dano de Retorn
 ## Santuário da Grande Fratura — 0.8.1a
 
 Menu e arena responsivos usam imagens oficiais locais, com fallbacks visuais. A imagem da arena fica apenas atrás dos dois campos e da dimensão; mão, histórico e comandos permanecem separados. Regras, cartas, atributos e privacidade não mudam. Consulte [integração](OFFICIAL_ART_INTEGRATION.md), [auditoria](OFFICIAL_ART_AUDIT.md), [redesign da arena](BATTLEFIELD_REDESIGN.md), [layout](ARENA_LAYOUT.md), [interface](BATTLEFIELD_UI.md), [identidade visual](VISUAL_IDENTITY.md), [Design System](DESIGN_SYSTEM.md) e [configurações](VISUAL_SETTINGS.md).
+
+## Efeitos de apresentação — 0.8.4b
+
+A versão 0.8.4b integra [60 WAV oficiais](OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário.

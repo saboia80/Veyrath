@@ -109,9 +109,9 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
         audio?.changeScene(resultScene(result.state.outcome))
         audio?.schedule(combatSignals(result.events, [], command.type, game.turn))
       }
-      if (command.type === 'setTrap' || command.type === 'converge') audio?.play('confirm')
-      else if (command.type === 'attack' || ('targetId' in command && command.targetId)) audio?.play('target')
-      else if (!result.events.length) audio?.play('click')
+      if (!result.state.outcome && command.type === 'setTrap') audio?.play('confirm')
+      else if (command.type === 'converge' && visualSettings.cinematic !== 'off') audio?.preload(['hybrid','fracture','reveal','materialize'])
+      else if (!result.events.length && !result.state.outcome) audio?.play('click')
       if (visualSettings.duel?.enabled === false && !result.state.outcome && !document.hidden) {
         audio?.schedule(combatSignals(result.events, [], command.type, game.turn))
       }

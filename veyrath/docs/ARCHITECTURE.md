@@ -1,4 +1,4 @@
-# Arquitetura — Core Engine 0.8.4a
+# Arquitetura — Core Engine 0.8.4b
 
 - src/types/game.ts — definições, instâncias, estado, alvos, efeitos, modificadores, gatilhos, limites e comandos.
 - src/cards/alpha.ts e src/cards/abilities.ts — catálogo declarativo, atributos originais das criaturas, habilidades e baralhos mistos.
@@ -82,3 +82,7 @@ O motor publica eventos tipados para a apresentação e resolve o Dano de Retorn
 ## Santuário da Grande Fratura — 0.8.1a
 
 Menu e arena usam imagens locais oficiais, com fallback SVG e marca textual. O fundo da arena fica apenas atrás dos campos e da dimensão; mão e histórico permanecem fora dessa camada. Ícones decorativos mantêm texto e acessibilidade. A interface lê o estado existente e encaminha as mesmas ações para a engine. Preferências continuam controlando intensidade, animações e movimento reduzido; a privacidade das zonas permanece inalterada. Consulte [integração de arte](OFFICIAL_ART_INTEGRATION.md), [redesign da arena](BATTLEFIELD_REDESIGN.md), [layout](ARENA_LAYOUT.md), [interface](BATTLEFIELD_UI.md) e [configurações](VISUAL_SETTINGS.md).
+
+## Efeitos de apresentação — 0.8.4b
+
+A versão 0.8.4b integra [60 WAV oficiais](OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário.

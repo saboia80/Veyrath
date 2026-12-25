@@ -6,7 +6,7 @@ import { rewardResonance } from '../resources/resonance'
 import { other } from '../rules/outcome'
 import { abilitiesBlocked, changeCore, currentAttack, damageCreature, locateCreature, placeCreature, removeCreature } from '../effects/creatures'
 import { resolveTraps } from '../effects/traps'
-import { processAbilityEvents, resolveDirectAttackAbilities } from '../effects/abilities'
+import { processAbilityEvents, resolveCreatureAttackProtections, resolveDirectAttackAbilities } from '../effects/abilities'
 import type { TriggerEvent } from '../effects/resolution'
 import { calculateReturnDamage, creatureAttackDamage } from './preview'
 export function summon(state: GameState, command: Extract<Command, { type: 'summon' }>): string | undefined {
@@ -73,9 +73,8 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
     state.history.push('Vantagem ' + factionLabel(card) + ' sobre ' + factionLabel(definition(defender.creature.definitionId)) +
       '. ATQ ' + affinity.attack + ' · bônus +' + affinity.bonus + ' · dano antes das reduções ' + affinity.damage + '.')
   }
-  if (affinity && event.damage < affinity.damage) {
-    state.history.push('Reduções de ataque: ' + affinity.damage + ' → ' + event.damage + '.')
-  }
+  resolveCreatureAttackProtections(state, enemy.id, event)
+  if (affinity && event.damage < affinity.damage) state.history.push('Reduções de ataque: ' + affinity.damage + ' → ' + event.damage + '.')
   emit(state, attackEvent)
   const attackerAttack = currentAttack(attacker)
   const defenderAttack = currentAttack(defender.creature)

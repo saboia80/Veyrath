@@ -4,12 +4,12 @@ Recurso individual, inicial e mínimo 0, máximo 10. A Renovação preserva o sa
 
 | Categoria universal | Condição | Recompensa |
 |---|---|---|
-| Destruição em combate | Ataque de criatura elimina criatura inimiga após reduções e escudos | +1 |
+| Destruição em combate | Uma criatura elimina uma inimiga por ataque, inclusive por Dano de Retorno, após reduções e escudos | +1 para o jogador da criatura que eliminou |
 | Sacrifício voluntário | Tributo de aliada autorizado concluído | +1 |
 | Magia resolvida | Fila concluída, sem anulação, escolhas pendentes ou esgotamento | +1 |
 | Armadilha resolvida | Reação elegível consumida e seus efeitos resolvidos | +1 |
 
-Cada categoria pode ser utilizada uma vez por jogador por turno global, inclusive no turno adversário. A primeira ocorrência elegível utiliza a categoria mesmo com saldo máximo; o histórico registra o ganho efetivo de zero nesse caso. Os controles são reiniciados para os dois jogadores na passagem do turno. Categorias e habilidades específicas são independentes.
+Cada categoria pode ser utilizada uma vez por jogador por turno global, inclusive no turno adversário. Em destruição mútua, cada jogador pode receber a categoria universal de combate; habilidades de combate das criaturas destruídas são suprimidas. A primeira ocorrência elegível utiliza a categoria mesmo com saldo máximo; o histórico registra o ganho efetivo de zero nesse caso. Os controles são reiniciados para os dois jogadores na passagem do turno. Categorias e habilidades específicas são independentes.
 
 ## Interações e ordem de resolução
 
@@ -19,6 +19,7 @@ Cada categoria pode ser utilizada uma vez por jogador por turno global, inclusiv
 - Pacto da Escuridão sacrifica a aliada durante a resolução e gera +1 pelo sacrifício. A habilidade de Vornek pode ser ativada nesse momento. A categoria de magia e Nyxara aguardam todas as compras e escolhas obrigatórias. Com ambas as habilidades em campo, Pacto pode totalizar +3 de Ressonância.
 - Selo da Anulação gera +1 para quem controla a armadilha e impede a resolução da magia, inclusive o sacrifício do Pacto. Fluxo Dimensional gera apenas na ativação inicial resolvida.
 - Afinidade, reduções, escudos e Ruptura mantêm sua resolução; a recompensa de combate decorre da destruição confirmada por dano de ataque. A Fúria da Floresta pode cancelar o ataque por destruição do atacante e gerar apenas a categoria de armadilha.
+- Uma eliminação por Dano de Retorno recompensa o jogador da criatura sobrevivente que causou o retorno. O Dano de Retorno não recebe proteções de Seraphys/Elytron.
 - Posicionamento de armadilha, ataque direto, descarte, Vazio e dano independente não concedem recompensa de combate ou sacrifício.
 
 ## Integridade

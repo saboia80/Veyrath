@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { alpha, creatureDefinition, definition, experimentalDecks } from '../src/cards/alpha'
 import { createGame, execute } from '../src/engine'
 import { abilitiesBlocked, currentAttack, currentShield } from '../src/engine/effects/creatures'
-import { abilityTargets, abilityUses, processAbilityEvents, resolveDirectAttackAbilities } from '../src/engine/effects/abilities'
-import { applyEffect, type TriggerEvent } from '../src/engine/effects/resolution'
+import { abilityTargets, abilityUses, processAbilityEvents, resolveCreatureAttackProtections } from '../src/engine/effects/abilities'
+import { applyEffect } from '../src/engine/effects/resolution'
 import type { Command, Creature, GameState, PlayerId } from '../src/types/game'
 
 function fresh(): GameState {
@@ -295,21 +295,144 @@ describe('Core Engine 0.3 — habilidades Celestiais', () => {
     s = summon(s, 'alpha-010', 'aelion-2')
     expect(s.players[0].core).toBe(5000)
   })
-  it('Seraphys reduz ataques diretos no resolvedor, sem liberar ataque direto protegido', () => {
+  it.each([['alpha-011', 200], ['alpha-033', 300]] as const)(
+    '%s reduz o dano de ataque a outra criatura aliada em até %i',
+    (definitionId, reduction) => {
+      const s = fresh()
+      field(s, 0, 0, 'alpha-013', 'attacker')
+      const source = field(s, 1, 0, definitionId, 'protector')
+      const target = field(s, 1, 1, 'alpha-002', 'target')
+      const n = attack(s, 'attacker', 'target')
+      expect(n.players[1].creatures[1]?.resistance).toBe(target.resistance - Math.max(0, 400 - reduction))
+      expect(abilityUses(n, 1, source)).toBe(1)
+    },
+  )
+  it('acumula fontes de tipos diferentes e permite que uma fonte proteja outra', () => {
     const s = fresh()
-    const angel = field(s, 1, 0, 'alpha-011', 'seraphys')
-    field(s, 0, 0, 'alpha-005', 'attacker')
-    s.phase = 'Combate'
-    invalid(s, { type: 'attack', attackerId: 'attacker', target: { type: 'core' } })
-    const event: TriggerEvent = { type: 'coreAttacked', actor: 0, damage: 500, cancelled: false }
-    resolveDirectAttackAbilities(s, event)
-    expect(event.damage).toBe(300)
-    block(angel, 4)
-    const blocked: TriggerEvent = { ...event, damage: 500 }
-    resolveDirectAttackAbilities(s, blocked)
-    expect(blocked.damage).toBe(500)
-    applyEffect(s, { kind: 'damageCore', target: 'opponent', amount: 500 }, { owner: 0, source: { id: 'effect', definitionId: 'alpha-005' } })
-    expect(s.players[1].core).toBe(4500)
+    field(s, 0, 0, 'alpha-013', 'attacker')
+    const seraphys = field(s, 1, 0, 'alpha-011', 'seraphys')
+    const elytron = field(s, 1, 1, 'alpha-033', 'elytron')
+    const target = field(s, 1, 2, 'alpha-009', 'target')
+    const n = attack(s, 'attacker', 'target')
+    expect(n.players[1].creatures[2]?.resistance).toBe(target.resistance)
+    expect(abilityUses(n, 1, seraphys)).toBe(1)
+    expect(abilityUses(n, 1, elytron)).toBe(1)
+
+    const mutual = fresh()
+    field(mutual, 0, 0, 'alpha-013', 'attacker')
+    const source = field(mutual, 1, 0, 'alpha-011', 'seraphys')
+    const protectedSource = field(mutual, 1, 1, 'alpha-033', 'elytron')
+    const result = attack(mutual, 'attacker', 'elytron')
+    expect(result.players[1].creatures[1]?.resistance).toBe(protectedSource.resistance - 200)
+    expect(abilityUses(result, 1, source)).toBe(1)
+    expect(abilityUses(result, 1, protectedSource)).toBe(0)
+  })
+  it('acumula proteções de múltiplas instâncias da mesma habilidade', () => {
+    const s = fresh()
+    field(s, 0, 0, 'alpha-003', 'attacker')
+    const first = field(s, 1, 0, 'alpha-011', 'seraphys-1')
+    const second = field(s, 1, 1, 'alpha-011', 'seraphys-2')
+    field(s, 1, 2, 'alpha-002', 'target', 3000)
+    const n = attack(s, 'attacker', 'target')
+    expect(n.players[1].creatures[2]?.resistance).toBe(1000)
+    expect(abilityUses(n, 1, first)).toBe(1)
+    expect(abilityUses(n, 1, second)).toBe(1)
+  })
+  it('limita cada instância por turno global e renova o limite no turno seguinte', () => {
+    let s = fresh()
+    field(s, 0, 0, 'alpha-013', 'attacker-1')
+    field(s, 0, 1, 'alpha-013', 'attacker-2')
+    field(s, 0, 2, 'alpha-013', 'attacker-3')
+    const source = field(s, 1, 0, 'alpha-011', 'seraphys')
+    const target1 = field(s, 1, 1, 'alpha-002', 'target-1')
+    const target2 = field(s, 1, 2, 'alpha-002', 'target-2')
+    const target3 = field(s, 1, 3, 'alpha-002', 'target-3')
+    s = attack(s, 'attacker-1', 'target-1')
+    s = attack(s, 'attacker-2', 'target-2')
+    expect(s.players[1].creatures[1]?.resistance).toBe(target1.resistance - 200)
+    expect(s.players[1].creatures[2]?.resistance).toBe(target2.resistance - 400)
+    expect(abilityUses(s, 1, s.players[1].creatures[0]!)).toBe(1)
+    s.turn++
+    s = attack(s, 'attacker-3', 'target-3')
+    expect(s.players[1].creatures[3]?.resistance).toBe(target3.resistance - 200)
+    expect(abilityUses(s, 1, s.players[1].creatures[0]!)).toBe(1)
+    expect(source.id).toBe('seraphys')
+  })
+  it.each(['alpha-011', 'alpha-033'] as const)('%s não protege a si mesma', definitionId => {
+    const s = fresh()
+    field(s, 0, 0, 'alpha-013', 'attacker')
+    const target = field(s, 1, 0, definitionId, 'target')
+    const n = attack(s, 'attacker', 'target')
+    expect(n.players[1].creatures[0]?.resistance).toBe(target.resistance - 400)
+    expect(abilityUses(n, 1, target)).toBe(0)
+  })
+  it('ignora fontes bloqueadas e não consome proteções além do dano necessário', () => {
+    const s = fresh()
+    field(s, 0, 0, 'alpha-013', 'attacker')
+    const blocked = field(s, 1, 0, 'alpha-011', 'blocked')
+    const active = field(s, 1, 1, 'alpha-033', 'active')
+    const target = field(s, 1, 2, 'alpha-002', 'target')
+    block(blocked, s.turn + 1)
+    const n = attack(s, 'attacker', 'target')
+    expect(n.players[1].creatures[2]?.resistance).toBe(target.resistance - 100)
+    expect(abilityUses(n, 1, blocked)).toBe(0)
+    expect(abilityUses(n, 1, active)).toBe(1)
+
+    const short = fresh()
+    const first = field(short, 1, 0, 'alpha-011', 'first')
+    const second = field(short, 1, 1, 'alpha-033', 'second')
+    const third = field(short, 1, 2, 'alpha-011', 'third')
+    const event = { type: 'creatureAttacked', actor: 0, defenderId: 'target', damage: 100, cancelled: false } as const
+    resolveCreatureAttackProtections(short, 1, event)
+    expect(event.damage).toBe(0)
+    expect(abilityUses(short, 1, first)).toBe(1)
+    expect(abilityUses(short, 1, second)).toBe(0)
+    expect(abilityUses(short, 1, third)).toBe(0)
+  })
+  it('não consome proteção após cancelamento, destruição prévia do atacante ou dano independente', () => {
+    const cancelled = fresh()
+    const source = field(cancelled, 1, 0, 'alpha-011', 'seraphys')
+    const event = { type: 'creatureAttacked', actor: 0, defenderId: 'target', damage: 500, cancelled: true } as const
+    resolveCreatureAttackProtections(cancelled, 1, event)
+    expect(abilityUses(cancelled, 1, source)).toBe(0)
+
+    const trapped = fresh()
+    field(trapped, 0, 0, 'alpha-013', 'attacker').resistance = 500
+    const protector = field(trapped, 1, 0, 'alpha-011', 'protector')
+    const target = field(trapped, 1, 1, 'alpha-002', 'target')
+    trap(trapped, 1, 0, 'alpha-021')
+    const afterTrap = attack(trapped, 'attacker', 'target')
+    expect(afterTrap.players[0].creatures[0]).toBeNull()
+    expect(afterTrap.players[1].creatures[1]?.resistance).toBe(target.resistance)
+    expect(abilityUses(afterTrap, 1, protector)).toBe(0)
+
+    const independent = fresh()
+    const guardian = field(independent, 1, 0, 'alpha-011', 'guardian')
+    const victim = field(independent, 1, 1, 'alpha-002', 'victim')
+    const victimResistance = victim.resistance
+    applyEffect(independent, { kind: 'damageCreature', target: 'chosen', amount: 500 },
+      { owner: 0, source: { id: 'spell', definitionId: 'alpha-015' }, targetId: victim.id })
+    expect(independent.players[1].creatures[1]?.resistance).toBe(victimResistance - 500)
+    expect(abilityUses(independent, 1, guardian)).toBe(0)
+  })
+  it('não protege contra ataques diretos nem contra Dano de Retorno', () => {
+    const direct = fresh()
+    field(direct, 0, 0, 'alpha-003', 'attacker')
+    const seraphys = field(direct, 1, 0, 'alpha-011', 'seraphys')
+    direct.phase = 'Combate'
+    invalid(direct, { type: 'attack', attackerId: 'attacker', target: { type: 'core' } })
+    direct.players[1].creatures[0] = null
+    const coreHit = command(direct, { type: 'attack', attackerId: 'attacker', target: { type: 'core' } })
+    expect(coreHit.players[1].core).toBe(2600)
+    expect(abilityUses(coreHit, 1, seraphys)).toBe(0)
+
+    const returned = fresh()
+    const attacker = field(returned, 0, 0, 'alpha-013', 'attacker')
+    const guardian = field(returned, 0, 1, 'alpha-011', 'guardian')
+    field(returned, 1, 0, 'alpha-003', 'defender')
+    const afterReturn = attack(returned, attacker.id, 'defender')
+    expect(afterReturn.players[0].creatures[0]).toBeNull()
+    expect(abilityUses(afterReturn, 0, guardian)).toBe(0)
   })
   it('Elyzhar remove criatura com até 1000 RES ao Vazio, sem Legado ou Fome de Almas', () => {
     let s = fresh()

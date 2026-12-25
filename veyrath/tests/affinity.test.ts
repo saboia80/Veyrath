@@ -61,7 +61,7 @@ describe('Afinidades 0.4.0', () => {
     const attacker = game.players[0].creatures[0]!
     attacker.resistance = 2500
     attacker.modifiers = [modifier('shield', 500)]
-    const preview = previewCreatureAttack(attacker, game.players[1].creatures[0]!)
+    const preview = previewCreatureAttack(game, attacker, game.players[1].creatures[0]!)
     expect(preview).toMatchObject({
       counterDamage: 1500, attackerShield: 500, attackerEffectiveDamage: 1000,
       attackerResistance: 2500, attackerRemainingResistance: 1500, attackerDestroyed: false,
@@ -76,27 +76,30 @@ describe('Afinidades 0.4.0', () => {
     const game = battle('alpha-001', 'alpha-013')
     const attacker = game.players[0].creatures[0]!
     const defender = game.players[1].creatures[0]!
-    expect(previewCreatureAttack(attacker, defender)).toMatchObject({ counterDamage: 400, attackerRemainingResistance: 200 })
+    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ counterDamage: 400, attackerRemainingResistance: 200 })
     defender.resistance = 400
-    expect(previewCreatureAttack(attacker, defender)).toMatchObject({ destroyed: true, counterDamage: 0 })
+    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ destroyed: true, counterDamage: 0 })
 
     const strongerAttacker = battle('alpha-003', 'alpha-003')
     strongerAttacker.players[0].creatures[0]!.modifiers = [modifier('attack', 1)]
-    expect(previewCreatureAttack(strongerAttacker.players[0].creatures[0]!, strongerAttacker.players[1].creatures[0]!))
+    expect(previewCreatureAttack(strongerAttacker, strongerAttacker.players[0].creatures[0]!, strongerAttacker.players[1].creatures[0]!))
       .toMatchObject({ counterDamage: 0 })
   })
   it('usa Protocolo, escudo e Ruptura sem multiplicar novamente o excedente', () => {
     const game = battle()
     game.players[1].creatures[0]!.resistance = 1000
     game.players[1].creatures[0]!.modifiers = [modifier('shield', 400)]
+    game.players[1].creatures[1] = creature('elytron', 'alpha-033')
     trap(game, 'alpha-023')
     const next = strike(game)
     expect(next.players[1].creatures[0]).toBeNull()
-    expect(next.players[1].core).toBe(4440)
-    expect(next.history).toContain('Reduções de ataque: 2760 → 1960.')
+    expect(next.players[1].creatures[1]?.resistance).toBe(2800)
+    expect(next.players[1].core).toBe(4740)
+    expect(next.history.some(line => line.startsWith('Vantagem '))).toBe(true)
+    expect(next.history).toContain('Reduções de ataque: 2760 → 1660.')
     expect(next.history).toContain('Escudo absorveu 400 de dano.')
-    expect(next.history).toContain('Omega Kryon, Titã Mecânico recebeu 1560 de dano.')
-    expect(next.history).toContain('Ruptura causou 560 de dano ao Núcleo.')
+    expect(next.history).toContain('Omega Kryon, Titã Mecânico recebeu 1260 de dano.')
+    expect(next.history).toContain('Ruptura causou 260 de dano ao Núcleo.')
   })
   it('revalida redução sucessiva usando o dano ampliado', () => {
     const game = battle('alpha-002','alpha-009')
@@ -152,18 +155,18 @@ describe('Afinidades 0.4.0', () => {
     const result = execute(game,{type:'cast',cardId:'boost',targetId:'attacker'})
     if (!result.ok) throw new Error(result.error)
     expect(currentAttack(result.state.players[0].creatures[0]!)).toBe(3000)
-    expect(previewCreatureAttack(result.state.players[0].creatures[0]!,game.players[1].creatures[0]!).damage).toBe(3450)
+    expect(previewCreatureAttack(result.state,result.state.players[0].creatures[0]!,result.state.players[1].creatures[0]!).damage).toBe(3450)
   })
   it('prévia usa apenas dados visíveis, prevê escudo e não modifica o estado', () => {
     const game = battle()
     const attacker = game.players[0].creatures[0]!
     const defender = game.players[1].creatures[0]!
     defender.modifiers = [modifier('shield', 500)]
-    const preview = previewCreatureAttack(attacker, defender)
+    const preview = previewCreatureAttack(game, attacker, defender)
     trap(game, 'alpha-023')
     const before = JSON.stringify(game)
-    expect(previewCreatureAttack(attacker, defender)).toEqual(preview)
-    expect(preview).toMatchObject({attack:2400,bonus:360,damage:2760,shield:500,effectiveDamage:2260,resistance:2300,remainingResistance:40,destroyed:false})
+    expect(previewCreatureAttack(game, attacker, defender)).toEqual(preview)
+    expect(preview).toMatchObject({attack:2400,bonus:360,damage:2760,protection:0,shield:500,effectiveDamage:2260,resistance:2300,remainingResistance:40,destroyed:false})
     expect(JSON.stringify(game)).toBe(before)
     expect(JSON.stringify(preview)).not.toContain('hidden')
     const next = strike(game)

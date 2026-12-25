@@ -10,7 +10,8 @@ import { trapReactions } from './traps'
 
 export class AbilityCycleError extends Error {}
 export interface Reaction { owner: PlayerId; order: number; resolve: () => void }
-function ordered(state: GameState, reactions: Reaction[]) {
+interface FieldAbilitySource { owner: PlayerId; order: number; creature: Creature; ability: AbilityDefinition }
+function ordered<T extends { owner: PlayerId; order: number }>(state: GameState, reactions: T[]): T[] {
   return reactions.sort((a, b) => Number(a.owner !== state.active) - Number(b.owner !== state.active) || a.order - b.order)
 }
 function usageKey(ability: AbilityDefinition, creature: Creature): string {
@@ -72,10 +73,16 @@ function reaction(state: GameState, owner: PlayerId, creature: Creature, trigger
     perform(state, owner, current, ability, undefined, event)
   } }
 }
+function fieldAbilitySources(state: GameState, owner: PlayerId, trigger: AbilityDefinition['trigger'], excludeId?: string): FieldAbilitySource[] {
+  return state.players[owner].creatures.flatMap(creature => {
+    if (!creature || creature.id === excludeId) return []
+    const ability = creatureDefinition(creature.definitionId).ability
+    return ability.trigger === trigger ? [{ owner, order: creature.order ?? creature.summonedTurn, creature, ability }] : []
+  })
+}
 function fieldReactions(state: GameState, owner: PlayerId, trigger: AbilityDefinition['trigger'], excludeId?: string, event?: TriggerEvent): Reaction[] {
-  return state.players[owner].creatures.flatMap(c => {
-    if (!c || c.id === excludeId) return []
-    const result = reaction(state, owner, c, trigger, false, event)
+  return fieldAbilitySources(state, owner, trigger, excludeId).flatMap(({ creature }) => {
+    const result = reaction(state, owner, creature, trigger, false, event)
     return result ? [result] : []
   })
 }
@@ -114,6 +121,25 @@ export function processAbilityEvents(state: GameState): void {
 export function resolveDirectAttackAbilities(state: GameState, event: TriggerEvent): void {
   if (event.type !== 'coreAttacked' || event.cancelled) return
   for (const candidate of ordered(state, fieldReactions(state, other(event.actor), 'directAttack', undefined, event))) candidate.resolve()
+}
+export function resolveCreatureAttackProtections(state: GameState, owner: PlayerId, event: TriggerEvent): void {
+  if (event.type !== 'creatureAttacked' || event.cancelled || event.damage <= 0 || !event.defenderId) return
+  const reactions = ordered(state, fieldReactions(state, owner, 'creatureAttacked', event.defenderId, event))
+  for (const candidate of reactions) {
+    if (event.cancelled || event.damage <= 0) break
+    candidate.resolve()
+  }
+}
+export function previewCreatureAttackProtection(state: GameState, owner: PlayerId, targetId: string, damage: number): number {
+  let remaining = Math.max(0, damage)
+  const sources = ordered(state, fieldAbilitySources(state, owner, 'creatureAttacked', targetId))
+  for (const { creature, ability } of sources) {
+    if (remaining <= 0) break
+    if (abilitiesBlocked(creature) || limitReached(state, owner, creature, ability)) continue
+    const reduction = ability.effects.reduce((total, effect) => total + (effect.kind === 'reduceDamage' ? effect.amount : 0), 0)
+    remaining = Math.max(0, remaining - reduction)
+  }
+  return Math.max(0, damage) - remaining
 }
 export function activeAbilityError(state: GameState, sourceId: string): string | undefined {
   if (state.outcome || state.pendingDraw || state.pendingResolution || state.pendingAbility) return 'Conclua a resolução ou escolha pendente.'

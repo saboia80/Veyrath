@@ -84,7 +84,7 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
   const dimension = game.dimension ? definition(game.dimension.definitionId) : null
   const inspectedEntry = locateCreature(game, inspectedCreature ?? undefined)
   const inspectedCombat = attacker && inspectedEntry?.player.id === enemy.id
-    ? previewCreatureAttack(attacker, inspectedEntry.creature) : undefined
+    ? previewCreatureAttack(game, attacker, inspectedEntry.creature) : undefined
   const detailInfo = detail ? cardInformation(detail.card, { game, owner: detail.owner,
     creature: locateCreature(game, detail.creatureId)?.creature, useEffectiveCost: detail.effective }) : null
   function openCard(card: CardDefinition, owner?: PlayerId, creatureId?: string, effective = false) {
@@ -102,6 +102,7 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
     setError('')
   }
   function send(command: Command) {
+    if (game.outcome) return
     const result = execute(game, command)
     if (result.ok) {
       if (result.state.outcome) {
@@ -136,6 +137,12 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
     setGame(fresh)
     setNotice('')
     clearSelection()
+  }
+  function exitToMenu() {
+    if (!onExit) return
+    cancelBatches()
+    clearSelection()
+    onExit()
   }
   function selectHand(cardId: string, card: CardDefinition) {
     if (pendingCard) return send({ type: 'discard', cardId })
@@ -178,7 +185,7 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
         if (!c) return <CreatureZone playerId={player.id} slot={i} state="empty" key={i}/>
         const card = creatureDefinition(c.definitionId)
         const info = cardInformation(card, { game, owner: player.id, creature: c })
-        if (!isActive && attacker) info.combat = previewCreatureAttack(attacker, c)
+        if (!isActive && attacker) info.combat = previewCreatureAttack(game, attacker, c)
         const spellTarget = isActive && !!spell && game.phase === 'Preparação' && !locked
         const abilityTarget = !!abilityDefinition && (abilityDefinition.target?.kind === 'enemy' || abilityDefinition.target?.kind === 'allyOther') && targets.some(target => target.id === c.id)
         const canActivate = isActive && card.ability.trigger === 'activated' && !locked && !activeAbilityError(game, c.id)
@@ -228,7 +235,7 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
   return <main className="app bf-app" ref={arena}>
       <DuelAnimations batch={batch} root={arena} settings={visualSettings} onComplete={completeBatch} onCancel={cancelBatches}/>
       <header className="bf-masthead"><div className="bf-brand"><span className="bf-brand-mark" aria-hidden="true"><span>✧</span></span><div className="bf-brand-copy"><p className="eyebrow">SANTUÁRIO DA GRANDE FRATURA</p><h1>VEYRATH <span>/ DUELO</span></h1></div></div>
-        <div className="masthead-controls bf-masthead-controls"><button onClick={() => setGuide(true)}>Afinidades</button><button onClick={() => setResonanceGuide(true)}>Ressonância</button><button onClick={reset}>Reiniciar</button>{onExit && <button onClick={() => { if (game.outcome || window.confirm("Encerrar esta partida e voltar ao menu?")) onExit() }}>Menu</button>}</div>
+        <div className="masthead-controls bf-masthead-controls"><button onClick={() => setGuide(true)}>Afinidades</button><button onClick={() => setResonanceGuide(true)}>Ressonância</button><button onClick={reset}>Reiniciar</button>{onExit && <button onClick={() => { if (game.outcome || window.confirm("Encerrar esta partida e voltar ao menu?")) exitToMenu() }}>Menu</button>}</div>
       </header>
       <PhaseBar game={game} locked={locked} pendingMessage={pendingMessage}
         onAdvance={() => send({ type: 'advance' })} onEndTurn={() => send({ type: 'endTurn' })}/>
@@ -279,7 +286,7 @@ function App({ initialGame, restartGame, onExit, visualSettings = DEFAULT_VISUAL
           onActivate={eligible ? () => selectAbilityTarget(instance.id) : undefined} onInspect={() => openCard(card, zone.owner)} actionLabel={eligible ? (abilityDefinition?.target?.kind === 'instantSpellRuins' ? 'Recuperar magia' : 'Ressuscitar') : 'Visualizar'}/>
       })}{game.players[zone.owner][zone.kind].length === 0 && <p>Zona vazia.</p>}</div>
     </section></div>}
-    {game.outcome && <div className="overlay"><section role="dialog" aria-modal="true" aria-label="Resultado da partida"><p className="eyebrow">{game.outcome.kind}</p><h2>{game.outcome.kind === 'Empate' ? 'Empate' : 'Vitória do Jogador ' + (game.outcome.winner + 1)}</h2>{game.outcome.kind !== 'Empate' && <p>Derrota do Jogador {game.outcome.winner === 0 ? 2 : 1}</p>}<button className="primary" onClick={reset}>Jogar novamente</button></section></div>}
+    {game.outcome && <div className="overlay"><section role="dialog" aria-modal="true" aria-label="Resultado da partida"><p className="eyebrow">{game.outcome.kind}</p><h2>{game.outcome.kind === 'Empate' ? 'Empate' : 'Vitória do Jogador ' + (game.outcome.winner + 1)}</h2>{game.outcome.kind !== 'Empate' && <p>Derrota do Jogador {game.outcome.winner === 0 ? 2 : 1}</p>}<div className="result-actions"><button className="primary" onClick={reset}>Jogar novamente</button>{onExit && <button onClick={exitToMenu}>Voltar ao menu</button>}</div></section></div>}
     {convergenceOpen && <ConvergenceDialog game={game} onClose={() => setConvergenceOpen(false)} onInspect={card => openCard(card, active.id)} onConfirm={send}/>}
     {resonanceGuide && <ResonanceGuide game={game} onClose={() => setResonanceGuide(false)}/>}
     {guide && <AffinityGuide onClose={() => setGuide(false)}/>}

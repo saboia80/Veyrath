@@ -85,7 +85,7 @@ export class AudioController {
         this.mixer = new Mixer(context, this.settings)
         this.music = new MusicPlayer(this.mixer, undefined, () => this.report('blocked'))
         this.cache = new BufferCache(context)
-        if (context.state === 'running') this.preload()
+        this.preload()
         if (this.ducked) this.mixer.attenuate(true)
         context.onstatechange = () => {
           if (context !== this.context || this.hidden) return
@@ -282,7 +282,7 @@ export class AudioController {
   private readonly deadlines = new Map<ReturnType<typeof setTimeout>, string>()
 
   preload(ids?: readonly EffectId[]) {
-    if (!this.running || this.hidden || this.settings.muted || !this.settings.master || !this.settings.effectsEnabled) return
+    if (!this.cache || this.hidden || this.settings.muted || !this.settings.master || !this.settings.effectsEnabled) return
     const assets = ids ? ids.map(id => effectAsset(id).official) :
       Object.values(officialEffects).filter(asset => asset.loading === 'preload')
     for (const asset of assets) {

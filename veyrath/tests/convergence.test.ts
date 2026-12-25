@@ -3,7 +3,7 @@ import { alpha, catalog, creatureDefinition, experimentalDecks } from '../src/ca
 import { alpha002 } from '../src/cards/alpha002'
 import { createGame, execute } from '../src/engine'
 import { currentAttack, currentShield } from '../src/engine/effects/creatures'
-import { abilityTargets, resolveDirectAttackAbilities } from '../src/engine/effects/abilities'
+import { abilityTargets, abilityUses } from '../src/engine/effects/abilities'
 import { applyEffect } from '../src/engine/effects/resolution'
 import { previewCreatureAttack } from '../src/engine/combat/preview'
 import { fusionError, fusionMaterials, fusionSlots, validateConvergenceDeck } from '../src/engine/convergence/validation'
@@ -140,13 +140,52 @@ describe('Deck de Convergência e Fusão',()=>{
   })
 })
 describe('Habilidades híbridas',()=>{
-  it('Morvath recupera 600 ao destruir com ataque e respeita RES máxima',()=>{
+  it('Morvath recupera 600 ao eliminar por ataque ou Dano de Retorno e respeita RES máxima',()=>{
     const s=battle('alpha-026',1000)
     expect(run(s,attack).players[0].creatures[0]?.resistance).toBe(1600)
     s.players[0].creatures[0]!.resistance=2100
     expect(run(s,attack).players[0].creatures[0]?.resistance).toBe(2200)
     s.players[0].creatures[0]!.modifiers=[{kind:'abilityBlock',expiresTurn:10,negative:true,removable:true}]
     expect(run(s,attack).players[0].creatures[0]?.resistance).toBe(2100)
+  })
+  it('Morvath recupera RES quando o Dano de Retorno elimina a atacante',()=>{
+    const s=game()
+    s.phase='Combate'
+    s.players[0].creatures[0]=field(s,0,0,'alpha-001','attacker')
+    field(s,1,0,'alpha-026','defender',1000)
+    const next=run(s,{type:'attack',attackerId:'attacker',target:{type:'creature',id:'defender'}})
+    expect(next.players[0].creatures[0]).toBeNull()
+    expect(next.players[1].creatures[0]?.resistance).toBe(1200)
+  })
+  it('Sylzhar ganha Ressonância quando o Dano de Retorno elimina a atacante',()=>{
+    const s=game()
+    s.phase='Combate'
+    field(s,0,0,'alpha-013','attacker')
+    field(s,1,0,'alpha-029','defender')
+    s.players[1].resonance=0
+    const next=run(s,{type:'attack',attackerId:'attacker',target:{type:'creature',id:'defender'}})
+    expect(next.players[0].creatures[0]).toBeNull()
+    expect(next.players[1].resonance).toBe(2)
+  })
+  it('Azrael cura o Núcleo quando o Dano de Retorno elimina a atacante',()=>{
+    const s=game()
+    s.phase='Combate'
+    field(s,0,0,'alpha-013','attacker')
+    field(s,1,0,'alpha-031','defender')
+    s.players[1].core=4500
+    const next=run(s,{type:'attack',attackerId:'attacker',target:{type:'creature',id:'defender'}})
+    expect(next.players[0].creatures[0]).toBeNull()
+    expect(next.players[1].core).toBe(4900)
+  })
+  it('suprime Predação Etérea na destruição mútua',()=>{
+    const s=game()
+    s.phase='Combate'
+    const attacker=field(s,0,0,'alpha-013','attacker',100)
+    const defender=field(s,1,0,'alpha-029','sylzhar',300)
+    const next=run(s,{type:'attack',attackerId:attacker.id,target:{type:'creature',id:defender.id}})
+    expect(next.players[0].creatures[0]).toBeNull()
+    expect(next.players[1].creatures[0]).toBeNull()
+    expect(next.players[1].resonance).toBe(1)
   })
   it('Vaeltron substitui escudo próprio e mantém escudo de outra origem',()=>{
     let s=game();s.phase='Encerramento';s.active=1
@@ -205,13 +244,18 @@ describe('Habilidades híbridas',()=>{
     s.players[0].hand.push(...s.players[0].deck.splice(0,3))
     invalid(s,activate('spell'))
   })
-  it('Elytron reduz 300 em contexto elegível, campo ocupado ainda protege o Núcleo',()=>{
+  it('Elytron reduz 300 de ataque a outra criatura aliada',()=>{
     const s=battle('alpha-026')
-    field(s,1,0,'alpha-033','barrier')
-    const event={type:'coreAttacked',actor:0,attackerId:'hybrid',damage:1000,cancelled:false} as const
-    resolveDirectAttackAbilities(s,event)
-    expect(event.damage).toBe(700)
-    invalid(s,{type:'attack',attackerId:'hybrid',target:{type:'core'}})
+    const target=s.players[1].creatures[0]!
+    target.definitionId='alpha-009'
+    target.resistance=3000
+    target.maxResistance=3000
+    const barrier=field(s,1,1,'alpha-033','barrier')
+    const preview=previewCreatureAttack(s,s.players[0].creatures[0]!,target)
+    expect(preview).toMatchObject({protection:300,effectiveDamage:2460,remainingResistance:540})
+    const next=run(s,attack)
+    expect(next.players[1].creatures[0]?.resistance).toBe(540)
+    expect(abilityUses(next,1,barrier)).toBe(1)
   })
   it('Nexzhar gera ambos recursos na primeira magia concluída, mas não por magia anulada',()=>{
     let s=manual('alpha-034');s.players[0].essence=10;s.players[0].resonance=0
@@ -253,16 +297,16 @@ describe('Afinidade híbrida',()=>{
   it('convencional contra híbrida e híbrida contra convencional aplicam uma vantagem',()=>{
     const s=battle('alpha-026')
     const a=s.players[0].creatures[0]!,d=s.players[1].creatures[0]!
-    expect(previewCreatureAttack(a,d).damage).toBe(2760)
+    expect(previewCreatureAttack(s,a,d).damage).toBe(2760)
     d.definitionId='alpha-010'
-    expect(previewCreatureAttack(a,d).damage).toBe(2760)
-    expect(previewCreatureAttack(d,a)).toMatchObject({relation:'advantage',damage:345,vulnerable:true})
+    expect(previewCreatureAttack(s,a,d).damage).toBe(2760)
+    expect(previewCreatureAttack(s,d,a)).toMatchObject({relation:'advantage',damage:345,vulnerable:true})
   })
   it('vantagens simultâneas concedem só 15% e vulnerabilidade mista não reduz dano',()=>{
     const s=battle('alpha-026')
     const d=field(s,1,0,'alpha-033','enemy')
     d.modifiers=[{kind:'shield',amount:400,expiresTurn:null,negative:false,removable:true}]
-    expect(previewCreatureAttack(s.players[0].creatures[0]!,d)).toMatchObject({relation:'advantage',damage:2760,bonus:360,vulnerable:true,effectiveDamage:2360})
+    expect(previewCreatureAttack(s,s.players[0].creatures[0]!,d)).toMatchObject({relation:'advantage',damage:2760,bonus:360,vulnerable:true,effectiveDamage:2360})
   })
 })
 

@@ -63,7 +63,7 @@ Todas as criaturas mantêm Essência, ATQ e RES originais. Omega Kryon e Elyzhar
 | Vektor-7 | Escudo Neural | Invoque e aguarde sua próxima Renovação. Escudo 400 absorve dano. Na Renovação seguinte, remanescente é substituído por 400. |
 | Omega Kryon | Interferência Neural | Invoque com inimiga em campo e selecione alvo. Confira o indicador de bloqueio e tente ativar sua habilidade no turno adversário. Expiração no Encerramento ou remoção imediata por Purificação. |
 | Aelion | Luz Restauradora | Invoque com seu Núcleo ferido. Recupera 300, limitado a 5.000. |
-| Seraphys | Proteção Celestial | Observe a descrição e confirme que o Núcleo protegido não pode receber ataque direto. A redução de 200 é testada no resolvedor com npm test. |
+| Seraphys | Proteção Celestial | Uma vez por turno, reduz até 200 do dano de um ataque inimigo contra outra criatura aliada. Verifique acumulação, bloqueio e limite por instância; a arte impressa ainda contém o texto anterior. |
 | Elyzhar | Julgamento Divino | Invoque com inimiga de RES restante até 1.000 e escolha-a. Abra Vazio e confirme sua presença. A criatura não aparece nas Ruínas. |
 | Zyren | Canalização Arcana | Invoque Zyren e confira +1 Ressonância, limitada a 10. |
 | Nyxara | Sintonia Dimensional | Controle Nyxara e resolva uma magia. Confira +1 Ressonância apenas na primeira resolução bem-sucedida do turno. Selo não ativa Sintonia. |

@@ -20,7 +20,7 @@ Os nomes abaixo são também os nomes dos arquivos com extensão .webp, exatamen
 | alpha-008 | creatures/Vektor-7, Sentinela Neural.webp | Tecnológica | Criatura | 3 | 900 / 1300 | Escudo 400 na Renovação própria, substitui anterior. |
 | alpha-009 | creatures/Omega Kryon, Titã Mecânico.webp | Tecnológica | Criatura | 7 | 2500 / 2300 | Bloqueio opcional até encerramento do próximo turno inimigo. |
 | alpha-010 | creatures/Aelion, Mensageiro Astral.webp | Celestial | Criatura | 1 | 300 / 700 | Cura 300 do Núcleo ao invocar. Arte não explicita teto 5.000. |
-| alpha-011 | creatures/Seraphys, Guardião da Luz.webp | Celestial | Criatura | 3 | 800 / 1500 | Redução 200 de ataque direto enquanto ativa. |
+| alpha-011 | creatures/Seraphys, Guardião da Luz.webp | Celestial | Criatura | 3 | 800 / 1500 | Texto impresso histórico: redução 200 de ataque direto. A regra oficial 0.8.5d protege outra criatura aliada contra ataque inimigo. |
 | alpha-012 | creatures/Elyzhar, Juiz Celestial.webp | Celestial | Criatura | 7 | 2200 / 2800 | Remoção opcional ao Vazio de inimiga com até 1.000 RES restante. |
 | alpha-013 | creatures/Zyren, Aprendiz do Éter.webp | Arcana | Criatura | 1 | 400 / 500 | +1 Ressonância ao invocar. Limite geral de 10 permanece. |
 | alpha-014 | creatures/Nyxara, Tecelã Dimensional.webp | Arcana | Criatura | 3 | 1000 / 1000 | +1 Ressonância na primeira magia resolvida com sucesso do turno. |
@@ -49,6 +49,10 @@ As artes de armadilhas não incluem a regra geral de posicionamento na Preparaç
 | Arcana | Moldura Arcana Roxa com Cristais.png |
 
 O registro usa os nomes exatos e IDs estáveis. A verificação compara os SHA-256 dos arquivos originais com o manifesto e com os assets correspondentes emitidos pelo Vite. Consulte [auditoria completa de arte oficial](OFFICIAL_ART_AUDIT.md) para os 50 arquivos, metadados e limites de build.
+
+## Divergências de texto — 0.8.5d
+
+A arte original de Seraphys ainda descreve redução de ataque direto ao Núcleo. A habilidade oficial agora reduz até 200 do dano de um ataque inimigo contra outra criatura aliada. A imagem não foi editada; atualizar a arte é uma pendência editorial.
 
 
 ## Artes Alpha 002 — 0.6.1

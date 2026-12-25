@@ -70,6 +70,8 @@ li { color:#a6b0cc; padding:7px 3px; border-bottom:1px solid #28324b; font-size:
 .overlay section { background:#161c32; border:1px solid #a494e2; border-radius:12px; padding:42px; text-align:center; }
 .overlay h2 { font-size:30px; margin:12px 0; }
 .overlay button { margin-top:20px; }
+.result-actions { display:grid; justify-items:center; gap:10px; margin-top:20px; }
+.result-actions button { margin-top:0; }
 .zone-dialog { width:min(820px,95vw); max-height:86dvh; display:flex; flex-direction:column; gap:12px; padding:20px !important; text-align:left !important; }
 .zone-dialog .zone-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .zone-dialog .zone-heading h2 { font-size:20px; margin:0; }

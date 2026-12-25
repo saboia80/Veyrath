@@ -1,10 +1,28 @@
-# Contexto do projeto — Core Engine 0.8.4b
+# Contexto do projeto — Core Engine 0.8.5e
 
 ## Trilha, efeitos e roadmap
 
-A versão 0.8.4b integra [60 WAV oficiais](OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário.
+A versão 0.8.5a aquece seis efeitos frequentes sem bloquear a interface nem carregar toda a biblioteca. Os loops de menu, preparação e batalha usam sobreposição com fallback nativo; vitória e derrota continuam sem loop. Os 60 WAV, seis MP3 e 116 assets originais permanecem preservados.
 
-Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.8.4b apresenta duelos locais com 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, com animações opcionais e Dano de Retorno formalizado.
+A versão 0.8.5b compartilha os listeners globais da prévia de cartas e os ativa somente enquanto há interação. A fila visual permanece limitada; timers, frames, animações Web e listeners de batalha/cinemática são limpos no encerramento. Baseline informada: Playtest 018 com 20/20 e 67/67 testes focados de áudio. Não houve benchmark de navegador nesta etapa.
+
+A versão 0.8.5c melhora a legibilidade dos controles de zona no campo de batalha. Menu, catálogo, configurações, Deck Builder, batalha e Card Inspector foram verificados nos tamanhos 1920×1080, 1600×900, 1366×768 e 1280×720, sem sobreposições ou overflow horizontal.
+
+A versão 0.8.5d implementa Proteção Celestial (Seraphys, 200) e Barreira Celestial (Elytron, 300) contra dano de ataques inimigos a outras criaturas aliadas, com limites por instância/turno global e aplicação após armadilhas/afinidade e antes dos escudos. Morvath, Sylzhar e Azrael mantêm o comportamento e agora documentam eliminações por Dano de Retorno; habilidades de combate permanecem suprimidas em destruição mútua. As cinco artes atualizadas pelo usuário estão registradas no manifesto de integridade. Nharvok, Nyxara, Sobrecarga Neural, Sylzhar e Nhartron seguem em monitoramento de balanceamento, sem ajuste de cartas nesta etapa.
+
+## Estabilização para 0.8.5e — encerramento
+
+A suíte completa inicial registrou 339/342. As correções atualizaram as expectativas de versão e somente os hashes das cinco artes autorizadas, mantendo a verificação dos demais assets. Os testes focados passaram 12/12; após as correções, a suíte completa passou 342/342 em 18 arquivos. Typecheck, lint, build de produção e `git diff --check` também passaram. Os metadados estão alinhados em 0.8.5e.
+
+Na validação integrada em navegador (1260×588, DPR 1), foram verificados seleção de decks, combate, magia, armadilhas, Ressonância, descarte obrigatório, catálogo, Card Inspector e persistência de decks/configurações. Nesta etapa, Aelgor foi fundido com Seraphys e Sylvara; a cinematográfica completa terminou e uma vitória real exibiu a tela de resultado. O retorno ao menu após o resultado não pôde ser validado: o diálogo oferece apenas “Jogar novamente” e bloqueia o botão “Menu” ao fundo; Escape também não o fecha. Não houve alteração de produção fora do escopo. O monitoramento de console não foi repetido nesta etapa.
+
+O hotfix 0.8.5e acrescenta “Voltar ao menu” à tela de resultado, reutilizando a saída do duelo para cancelar animações pendentes, limpar seleções e desmontar a sessão sem afetar decks ou configurações; comandos também são ignorados após o resultado. “Jogar novamente” permanece disponível. A navegação real foi verificada no navegador: resultado de vitória → menu → novo duelo, com decks e intensidade visual persistidos e sem erros de console. A suíte atual passou 345/345; typecheck, lint, build e `git diff --check` passaram. Versão e assets não foram alterados.
+
+Medições de 2 s via `requestAnimationFrame`: combate, 288 quadros, média 6,94 ms e p95 7 ms; modal de Convergência, 289 quadros, média 6,94 ms e p95 7 ms. Heap observado: 19,75 MB no início, 20,41 MB após o primeiro retorno ao menu, 20,91 MB no segundo duelo e 19,51 MB após o segundo retorno e recarga. São amostras curtas, sem controle de GC, não evidência de ausência de vazamento.
+
+Para a futura IA, `execute(GameState, Command): Result` é a entrada do motor, com comandos discriminados e validações nos handlers. Não há enumerador de ações legais; `GameState` contém também mãos, decks e suportes ocultos, sem projeção pública própria. `GameShell`/`App` chama o motor, que não depende de React e publica eventos tipados. Uma IA deve receber uma observação filtrada e obedecer às mesmas validações.
+
+Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.8.5e mantém duelos locais com 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, com animações opcionais e Dano de Retorno formalizado.
 
 Core 0.1 e 0.2 continuam funcionando: descarte obrigatório, compras retomáveis, efeitos das magias, armadilhas ocultas, ordem determinística e dimensão compartilhada. O catálogo de habilidades contém gatilhos, passivas, efeitos manuais, alvos, limites de ativação, modificadores e as primitivas de Ressonância específica. Não há alteração nos atributos das criaturas.
 
@@ -13,9 +31,6 @@ Consulte RULES.md para decisões experimentais, CARDS.md para catálogo e roteir
 Comandos: npm install, npm run dev, npm test, npm run typecheck, npm run lint e npm run build.
 
 A afinidade entre facções, a geração universal de Ressonância e a infraestrutura de Tributos estão implementadas. Continuam pendentes Despertar, Transcendência, IA, identidade audiovisual definitiva, multiplayer, monetização e banco de dados externo. A Fusão está implementada na fase de Convergência; Despertar e Transcendência permanecem reservados.
-
-Seraphys já reduz dano direto no resolvedor, mas a regra atual exige o campo adversário vazio para permitir ataques diretos. Sua utilidade prática depende de futuras mecânicas aprovadas pelo proprietário.
-
 
 A versão 0.3.1 é visual e informativa. As 25 cartas utilizam componentes reutilizáveis, ilustrações originais provisórias de cinco facções, molduras, verso neutro, indicadores de estado e inspeção ampliada por botão direito ou lupa. O motor continua com as regras da versão 0.3.0. Consulte CARD_DESIGN.md para arquitetura visual, inclusão de ilustrações originais individuais e capturas.
 

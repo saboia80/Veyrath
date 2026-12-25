@@ -31,7 +31,7 @@ function fileMatches(record: AssetRecord, path = record.path) {
 }
 
 describe('Integração de arte oficial', () => {
-  it('fixa os 50 arquivos originais sem renomeá-los ou alterar seus bytes', () => {
+  it('fixa os 50 assets oficiais sem renomeá-los ou alterar seus bytes', () => {
     expect(manifest.schemaVersion).toBe(1)
     expect(manifest.originalAssetCount).toBe(50)
     expect(manifest.assets).toHaveLength(50)

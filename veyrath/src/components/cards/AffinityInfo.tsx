@@ -18,7 +18,7 @@ export function CombatEstimate({ preview }: { preview: CombatPreview }) {
     <strong>{relationLabel[preview.relation]}{preview.percent > 0 ? ' +' + preview.percent + '%' : ''}</strong>
     {preview.relation === 'advantage' && preview.vulnerable && <span>Vulnerabilidade simultânea · sem penalidade</span>}
     <span>ATQ {preview.attack} · bônus +{preview.bonus}</span>
-    <span>Dano {preview.damage} · escudo {preview.shield}</span>
+    <span>Dano {preview.damage} · proteção {preview.protection} · escudo {preview.shield}</span>
     <span>Dano efetivo estimado {preview.effectiveDamage}</span>
     <span>RES {preview.resistance} → {preview.remainingResistance}</span>
     <span>{preview.destroyed ? 'Destruição estimada' : 'Sobrevivência estimada'}</span>

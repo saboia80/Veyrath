@@ -173,6 +173,17 @@ describe('Inicialização, mixer e recursos', () => {
     expect(cache.size).toBe(0)
   })
 
+  it('inicia o preload seletivo durante a retomada, sem aguardar o contexto', async () => {
+    const {engine,api} = fakeContext('suspended')
+    api.resume.mockImplementation(() => new Promise<void>(() => {}))
+    const request = vi.fn(() => new Promise<Response>(() => {}))
+    vi.stubGlobal('fetch', request)
+    engine.unlock()
+    await gesture()
+    expect(request).toHaveBeenCalledTimes(6)
+    engine.dispose()
+  })
+
   it.each(['rede','decodificação'])('trata falha de %s e permite nova tentativa explícita', async failure => {
     const {context,api} = fakeContext()
     const cache = new BufferCache(context)
@@ -333,7 +344,7 @@ describe('Marcadores da Convergência', () => {
   })
 })
 
-describe('Efeitos oficiais 0.8.4b', () => {
+describe('Efeitos oficiais 0.8.5a', () => {
   afterEach(()=>vi.unstubAllGlobals())
   it('resolve os WAV locais com capitalização, duração e política completas',()=>{
     const actual = import.meta.glob('../src/audio/sfx/**/*.wav')
@@ -351,7 +362,8 @@ describe('Efeitos oficiais 0.8.4b', () => {
       expect(entry.channel).toBe(entry.category==='Convergence'?'convergence':entry.category==='UI'?'ui':'combat')
       expect(effectAsset(entry.fallback).duration).toBeGreaterThan(0)
     }
-    expect(rows.filter(s=>s.loading==='preload')).toHaveLength(4)
+    expect(Object.entries(officialEffects).filter(([,s])=>s.loading==='preload').map(([id])=>id).sort())
+      .toEqual(['cancel','card','click','confirm','impact','open'])
   })
 
   it('só aciona ruptura e quebra com confirmação do cálculo',()=>{
@@ -432,9 +444,9 @@ describe('Efeitos oficiais 0.8.4b', () => {
     engine.play('click')
     engine.play('click')
     await vi.waitFor(()=>expect(sources).toHaveLength(1))
-    expect(request.mock.calls).toHaveLength(4)
+    expect(request.mock.calls).toHaveLength(6)
     engine.begin('stage',[{id:'fracture',delay:0}])()
-    await vi.waitFor(()=>expect(request).toHaveBeenCalledTimes(5))
+    await vi.waitFor(()=>expect(request).toHaveBeenCalledTimes(7))
     expect(sources).toHaveLength(1)
     engine.dispose()
   })

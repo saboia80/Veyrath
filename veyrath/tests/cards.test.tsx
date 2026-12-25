@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -8,6 +8,7 @@ import { ConvergenceDialog } from '../src/components/ConvergenceDialog'
 import { alpha, definition } from '../src/cards/alpha'
 import { artworkSources, factionArtwork, officialArtByCard, officialFrameByFaction, assetRegistryErrors, officialCardFiles, officialFrameFiles, officialConvergenceFrame, officialConvergenceFrameFile, resolveAssetRegistry } from '../src/cards/artwork'
 import { CardBack, CardControl, CardFace } from '../src/components/cards/Card'
+import { subscribeCardPreviewDismiss } from '../src/components/cards/cardPreviewDismiss'
 import { CombatEstimate } from '../src/components/cards/AffinityInfo'
 import { previewCreatureAttack } from '../src/engine/combat/preview'
 import { ResonanceGuide } from '../src/components/ResonanceGuide'
@@ -125,6 +126,30 @@ describe('Veyrath Card Art Integration 0.3.2', () => {
   })
 })
 
+describe('Prévia da carta', () => {
+  it('compartilha listeners globais e os remove após a última prévia ativa', () => {
+    const target = new EventTarget()
+    const add = vi.spyOn(target, 'addEventListener')
+    const remove = vi.spyOn(target, 'removeEventListener')
+    const first = vi.fn()
+    const second = vi.fn()
+    const releaseFirst = subscribeCardPreviewDismiss(first, target)
+    const releaseSecond = subscribeCardPreviewDismiss(second, target)
+
+    expect(add).toHaveBeenCalledTimes(3)
+    target.dispatchEvent(new Event('scroll'))
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+    releaseFirst()
+    expect(remove).not.toHaveBeenCalled()
+    releaseSecond()
+    releaseSecond()
+    expect(remove).toHaveBeenCalledTimes(3)
+    target.dispatchEvent(new Event('scroll'))
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+  })
+})
 
 describe('Registro de artes oficiais', () => {
   it('associa os 35 IDs a arquivos únicos e as cinco molduras a facções', () => {
@@ -194,7 +219,9 @@ describe('Informação de afinidade', () => {
     const attacker: Creature = { id:'attack', definitionId:'alpha-003', resistance:2600,maxResistance:2600,summonedTurn:1,attacked:false }
     for (const [id,relation,label] of [['alpha-009','advantage','Vantagem de facção'],['alpha-004','neutral','Combate neutro'],['alpha-010','disadvantage','Vulnerabilidade natural']]) {
       const defender: Creature = { id:'defender', definitionId:id, resistance:1000,maxResistance:1000,summonedTurn:1,attacked:false }
-      const preview = previewCreatureAttack(attacker,defender)
+      const game=createGame()
+      game.players[1].creatures[0]=defender
+      const preview = previewCreatureAttack(game,attacker,defender)
       const info = cardInformation(definition(id),{ creature:defender })
       info.combat=preview
       const badge=renderToStaticMarkup(<CardControl info={info} variant="field" onInspect={()=>{}}/>)
@@ -204,6 +231,20 @@ describe('Informação de afinidade', () => {
       expect(text).toContain('Efeitos ocultos podem alterar o resultado.')
       expect(text).toContain('Destruição estimada')
       expect(text).toContain(relation==='advantage' ? '+15%' : 'bônus +0')
+    }
+  })
+
+  it('exibe as descrições oficiais atualizadas no catálogo e no Card Inspector', () => {
+    const expected = [
+      ['alpha-026', 'inclusive por Dano de Retorno'],
+      ['alpha-029', 'inclusive por Dano de Retorno'],
+      ['alpha-031', 'inclusive por Dano de Retorno'],
+      ['alpha-033', 'reduza esse dano em até 300 pontos'],
+    ] as const
+    for (const [id, text] of expected) {
+      const info = cardInformation(definition(id))
+      expect(info.description).toContain(text)
+      expect(renderToStaticMarkup(<CardInspector info={info} onClose={() => {}}/>)).toContain(text)
     }
   })
 })

@@ -5,7 +5,7 @@
 - Dois jogadores, Núcleo de 5.000, 20 cartas por baralho, máximo de três cópias por definição.
 - Mão inicial de cinco cartas, limite de oito. Quando uma compra exceder o limite, a carta comprada fica pendente. Uma carta anterior é escolhida para as Ruínas e a nova ocupa seu lugar. Cada compra é tratada individualmente.
 - Essência inicial 1, máximo 10. A capacidade equivale ao número de turnos próprios, limitada a 10. A Renovação restaura a Essência e libera ataques usados.
-- Ressonância começa em zero, máximo de dez. A geração universal tem quatro categorias independentes por jogador e turno global; habilidades específicas concedem pontos adicionais.
+- Ressonância começa em zero, máximo de dez. A geração universal tem quatro categorias independentes por jogador e turno global. A categoria de destruição em combate também recompensa o jogador cuja criatura elimina a atacante por Dano de Retorno; em destruição mútua, ambos podem receber a recompensa universal, mas as habilidades de combate das criaturas são suprimidas. Habilidades específicas concedem pontos adicionais.
 - Cinco espaços de criaturas, três de suporte, Ruínas, Vazio e Deck de Convergência independente (até dez criaturas híbridas). Uma zona dimensional compartilhada.
 - Fases: Renovação, Compra, Preparação, Convergência, Combate e Encerramento.
 - O iniciador é sorteado e não compra nem ataca no primeiro turno global. Compras causadas por efeitos são independentes da compra de fase.
@@ -60,7 +60,8 @@ Se um Núcleo chegar a zero durante um ataque com Ruptura, os gatilhos posterior
 - Núcleo Energético é limitado a uma ativação por jogador por turno, inclusive se o ganho alcançar o limite de capacidade. Luz Restauradora cura até o teto do Núcleo.
 - Interferência e Julgamento são escolhas opcionais do gatilho de invocação. Com alvos válidos, a resolução aguarda escolha ou dispensa. Sem alvos válidos, prossegue automaticamente.
 - Julgamento considera resistência restante sem contar o escudo. O alvo vai diretamente ao Vazio, sem gatilhos de destruição ou sacrifício.
-- Proteção Celestial reduz em 200 o dano de ataque direto ao Núcleo, independentemente de outras reduções. Seraphys em campo impede o ataque direto pela regra original. O efeito é testado no resolvedor e sua utilidade prática depende de futuras mecânicas.
+- Proteção Celestial de Seraphys reduz até 200, uma vez por turno global por instância, do dano de ataque inimigo recebido por outra criatura aliada. Barreira Celestial de Elytron aplica a mesma regra até 300. As proteções não são autoproteção, acumulam entre fontes elegíveis, respeitam bloqueios e não são consumidas quando não há dano positivo restante.
+- Proteções são aplicadas após armadilhas e afinidade e antes de escudos. A sequência segue a ordem estável das fontes no campo; o dano de Ruptura usa o dano efetivo após reduções e escudos. Ataques diretos, Dano de Retorno e dano independente de magia, armadilha ou habilidade não são protegidos. A prévia considera apenas fontes visíveis e não modifica o estado.
 - Canalização e Sintonia geram 1 Ressonância até o limite 10. Cada Nyxara presente e desbloqueada reage à primeira magia que conclui resolução com sucesso do proprietário no turno próprio. Magia anulada não consome esse primeiro sucesso.
 - Descarga do Caos exige Preparação própria, 2 Ressonâncias e uma criatura inimiga válida. Limite de uma vez por instância no turno global. Ações inválidas não consomem Ressonância nem registram uso.
 - O sistema geral de geração de Ressonância permanece pendente.

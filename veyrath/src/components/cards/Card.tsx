@@ -2,6 +2,7 @@ import { factionLabel } from '../../cards/factions'
 import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CardHoverPreview } from './CardHoverPreview'
+import { subscribeCardPreviewDismiss } from './cardPreviewDismiss'
 import { placeHoverPreview, type PreviewPosition } from './hoverPlacement'
 import { factionArtwork } from '../../cards/artwork'
 import type { Faction } from '../../types/game'
@@ -110,29 +111,32 @@ export function CardControl({ info, variant, onInspect, onActivate, onPreview, d
   const available = !!onActivate && !disabled
   const [hover, setHover] = useState<PreviewPosition | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const releaseDismiss = useRef<(() => void) | null>(null)
   const hidePreview = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current)
     timer.current = null
+    releaseDismiss.current?.()
+    releaseDismiss.current = null
     setHover(null)
   }, [])
   useEffect(() => {
-    function escape(event: KeyboardEvent) { if (event.key === 'Escape') hidePreview() }
-    window.addEventListener('resize', hidePreview)
-    window.addEventListener('scroll', hidePreview, true)
-    window.addEventListener('keydown', escape)
     return () => {
       if (timer.current !== null) clearTimeout(timer.current)
-      window.removeEventListener('resize', hidePreview)
-      window.removeEventListener('scroll', hidePreview, true)
-      window.removeEventListener('keydown', escape)
+      timer.current = null
+      releaseDismiss.current?.()
+      releaseDismiss.current = null
     }
-  }, [hidePreview])
+  }, [])
   return <div className={'vc-control ' + className}
     onPointerEnter={event => {
       if (event.pointerType !== 'mouse') return
       const anchor = event.currentTarget.getBoundingClientRect()
       hidePreview()
-      timer.current = setTimeout(() => setHover(placeHoverPreview(anchor, { width: innerWidth, height: innerHeight })), 280)
+      releaseDismiss.current = subscribeCardPreviewDismiss(hidePreview)
+      timer.current = setTimeout(() => {
+        timer.current = null
+        setHover(placeHoverPreview(anchor, { width: innerWidth, height: innerHeight }))
+      }, 280)
     }}
     onPointerLeave={hidePreview} onPointerDown={hidePreview}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); hidePreview(); onInspect() }}>

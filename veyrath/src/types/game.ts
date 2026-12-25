@@ -8,7 +8,7 @@ export type Phase = 'Renovação' | 'Compra' | 'Preparação' | 'Convergência' 
 export type CreatureTarget = 'chosen' | 'attacker' | 'defender' | 'self'
 export type CoreTarget = 'owner' | 'opponent'
 export type Trigger = 'spellActivated' | 'creatureAttacked' | 'coreAttacked' | 'creatureDestroyed'
-export type AbilityTrigger = 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'directAttack' | 'activated'
+export type AbilityTrigger = 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'directAttack' | 'creatureAttacked' | 'activated'
 export type AbilityTarget = { kind: 'enemy'; maxResistance?: number } | { kind: 'ruins'; maxCost: number } | { kind: 'allyOther' } | { kind: 'instantSpellRuins' }
 export interface AbilityDefinition {
   id: string

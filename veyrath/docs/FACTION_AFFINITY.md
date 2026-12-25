@@ -34,7 +34,7 @@ As armadilhas atuais de ataque não alteram o ATQ do atacante durante os gatilho
 
 `src/engine/rules/affinity.ts` contém a configuração tipada e funções puras de relação, perfil e dano. `src/engine/combat/preview.ts` compartilha a lógica entre combate e estimativas usando somente criaturas visíveis. O React exibe relação e dano nos alvos, estimativas detalhadas na prévia e histórico lateral, perfis na inspeção e na prévia. O guia é aberto pelo cabeçalho e não altera a partida. O resultado estimado pode mudar devido a reações ocultas; a prévia não acessa essas reações.
 
-O módulo aceita uma facção ou uma lista. Se duas vantagens coincidirem, o bônus ocorre uma vez. Em uma hipotética relação mista, vantagem ofensiva prevalece para o cálculo; vulnerabilidades múltiplas de híbridos serão formalizadas em versão posterior. O catálogo atual permanece com uma facção por carta.
+O módulo aceita uma facção ou uma lista. Se duas vantagens coincidirem, o bônus ocorre uma vez. Em uma hipotética relação mista, vantagem ofensiva prevalece para o cálculo; vulnerabilidades múltiplas de híbridos serão formalizadas em versão posterior. Na versão 0.4.0, o catálogo ainda tinha uma facção por carta; o suporte a híbridos foi acrescentado em 0.6.0.
 
 ## Playtest 005
 
@@ -59,3 +59,9 @@ Capturas: [vantagem 1920×1080](screenshots/afinidade-1920x1080.png), [1600×900
 ## Afinidades híbridas — 0.6.0
 
 Cada híbrido tem duas facções. Existe vantagem quando qualquer facção atacante tem vantagem sobre qualquer facção defensora; o multiplicador ocorre apenas uma vez, inclusive quando duas relações são favoráveis. A vulnerabilidade simultânea é exibida na estimativa sem penalidade. Morvath (Primordial/Abissal) tem vantagem contra Tecnológica/Celestial e vulnerabilidade a Celestial/Arcana. 2400 ATQ × 1,15 = 2760; nenhum bônus de ataque direto.
+
+## Proteções de criaturas — 0.8.5d
+
+Seraphys reduz até 200 e Elytron até 300 do dano de um ataque inimigo contra outra criatura aliada. Cada instância pode proteger uma vez por turno global; fontes distintas podem proteger umas às outras e suas reduções se acumulam. Habilidades bloqueadas não protegem. A ordem estável do campo decide a sequência; fontes desnecessárias não consomem o limite.
+
+Na resolução real, as proteções são aplicadas depois das armadilhas e do cálculo de afinidade, antes dos escudos. A Ruptura considera o dano efetivo depois de proteções, reduções e escudos. Não se aplicam a ataques diretos, Dano de Retorno nem dano independente. A prévia usa apenas criaturas visíveis e não altera o estado; armadilhas ocultas ainda podem mudar o resultado.

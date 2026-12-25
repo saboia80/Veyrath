@@ -29,6 +29,7 @@ const abilityTiming = {
   combatKill: 'Ao destruir uma inimiga em combate',
   firstSpellResolved: 'Primeira magia resolvida com sucesso',
   directAttack: 'Ataque direto contra o próprio Núcleo',
+  creatureAttacked: 'Ataque contra outra criatura aliada',
   activated: 'Preparação própria · ativação manual',
 }
 const trapTiming = {

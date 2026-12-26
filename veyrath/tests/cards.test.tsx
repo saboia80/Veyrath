@@ -234,6 +234,24 @@ describe('Informação de afinidade', () => {
     }
   })
 
+  it('mostra Choque de Forças e as perdas estimadas das duas criaturas sem revelar o suporte', () => {
+    const game = createGame()
+    const attacker: Creature = { id:'attack', definitionId:'alpha-003', resistance:1200, maxResistance:2600,
+      summonedTurn:1, attacked:false }
+    const defender: Creature = { ...attacker,id:'defender',resistance:1100 }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    game.players[1].support[0] = {id:'hidden',definitionId:'alpha-023',placedTurn:1,order:0}
+    const preview = previewCreatureAttack(game,attacker,defender)
+    const markup = renderToStaticMarkup(<CombatEstimate preview={preview}/>)
+    for (const text of ['Choque de Forças','Dano ofensivo 1200','Dano de Retorno 1200',
+      'RES da defensora: 1100 → 0','RES da atacante: 1200 → 0','Destruição mútua estimada']) {
+      expect(markup).toContain(text)
+    }
+    expect(markup).not.toContain(definition('alpha-023').name)
+    expect(markup).not.toContain('hidden')
+  })
+
   it('exibe as descrições oficiais atualizadas no catálogo e no Card Inspector', () => {
     const expected = [
       ['alpha-026', 'inclusive por Dano de Retorno'],

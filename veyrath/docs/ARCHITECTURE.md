@@ -1,4 +1,4 @@
-# Arquitetura — Core Engine 0.8.4b
+# Arquitetura — Core Engine 0.9.0d.1
 
 - src/types/game.ts — definições, instâncias, estado, alvos, efeitos, modificadores, gatilhos, limites e comandos.
 - src/cards/alpha.ts e src/cards/abilities.ts — catálogo declarativo, atributos originais das criaturas, habilidades e baralhos mistos.
@@ -12,6 +12,7 @@
 - src/engine/resources/resonance.ts — geração, limites por jogador e categoria, consumo e consulta de saldo.
 - src/engine/effects/tribute.ts — validação e movimentação de criaturas para ações autorizadas.
 - src/engine/rules/affinity.ts — ciclo tipado de vantagens e cálculo puro configurável de dano.
+- src/engine/combat/damage.ts — compara os ATQs atuais, determina ambas as parcelas e estima a perda imediata com os escudos públicos. A execução aplica os danos no estado e a IA observa apenas seus dados filtrados.
 - src/engine/combat/preview.ts — cálculo de ataque compartilhado e estimativa baseada em atributos públicos.
 - src/engine/effects/creatures.ts — localização, invocação/retorno, ATQ, resistência, escudos, bloqueio, cura, remoção e Núcleo.
 - src/engine/effects/resolution.ts — interpretação dos efeitos tipados e fila retomável de magias.
@@ -53,7 +54,7 @@ A mão usa a largura do contêiner, a quantidade real de cartas e um limite resp
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 

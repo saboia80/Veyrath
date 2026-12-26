@@ -14,6 +14,16 @@ import { castSpell } from './effects/spells'
 import { setTrap } from './effects/traps'
 import { AbilityCycleError, activateAbility, chooseAbilityTarget, processAbilityEvents } from './effects/abilities'
 import { validateDeck } from './validation/deck'
+export { createAiInput, enumerateLegalActions, observeGame } from './ai'
+export type { AiInput, AiObservation, LegalAction, ObservedCard, ObservedCreature, ObservedModifier, ObservedPendingChoice, ObservedPlayer, OwnHiddenCard } from './ai'
+export { drawInitiative } from './initiative'
+export type { InitiativeDraw } from './initiative'
+export { chooseAiAction, DEFAULT_AI_WEIGHTS } from './ai-decision'
+export type { ActionEvaluation, AiDecision, AiDecisionOptions, AiHeuristicWeights, DecisionFactor, EvaluationConfidence } from './ai-decision'
+export { AI_DIFFICULTY_OPTIONS, AI_DIFFICULTY_PROFILES, createAiRandom } from './ai-difficulty'
+export type { AiDifficulty, AiDifficultyProfile } from './ai-difficulty'
+export { AI_ACTION_DELAY_MS, AI_MAX_ACTIONS_PER_TURN, AI_MAX_CONSECUTIVE_FAILURES, AiTurnController, isAiTurn, pendingChoiceOwner } from './ai-turn-controller'
+export type { AiChooser, AiDispatchResult, AiTurnControllerOptions, AiTurnStatus } from './ai-turn-controller'
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items]
   for (let i = result.length - 1; i > 0; i--) {
@@ -24,7 +34,7 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   }
   return result
 }
-export function createGame(decks: readonly [readonly string[], readonly string[]] = experimentalDecks, random = Math.random, convergenceDecks: readonly [readonly string[], readonly string[]] = experimentalConvergenceDecks): GameState {
+export function createGame(decks: readonly [readonly string[], readonly string[]] = experimentalDecks, random = Math.random, convergenceDecks: readonly [readonly string[], readonly string[]] = experimentalConvergenceDecks, startingPlayer?: PlayerId): GameState {
   const errors = [...decks.flatMap(validateDeck), ...convergenceDecks.flatMap(validateConvergenceDeck)]
   if (errors.length) throw new Error(errors.join(' '))
   const makePlayer = (id: PlayerId): Player => {
@@ -36,7 +46,7 @@ export function createGame(decks: readonly [readonly string[], readonly string[]
       ruins: [], void: [], convergence: convergenceDecks[id].map((definitionId, i) => ({ id: 'p' + id + '-fusion-' + i, definitionId })),
     }
   }
-  const first = random() < 0.5 ? 0 : 1
+  const first = startingPlayer ?? (random() < 0.5 ? 0 : 1)
   const state: GameState = {
     players: [makePlayer(0), makePlayer(1)], active: first, first, turn: 1,
     phase: 'Renovação', pendingDraw: null, pendingResolution: null, pendingAbility: null, abilityEvents: [], dimension: null, nextTrapOrder: 0, exhausted: null, outcome: null, history: ['Jogador ' + (first + 1) + ' começa.'],

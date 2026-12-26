@@ -131,7 +131,8 @@ describe('Deck de Convergência e Fusão',()=>{
     const s=game(),cmd=recipe(s)
     let n=run(s,cmd)
     n.active=1;n.phase='Combate';n.turn++
-    field(n,1,0,'alpha-003','dragon')
+    // A tie now deals only half damage. The superior attacker still sends the hybrid to the ruins.
+    field(n,1,0,'alpha-003','dragon').modifiers!.push({kind:'attack',amount:100,expiresTurn:null,negative:false,removable:true})
     n=run(n,{type:'attack',attackerId:'dragon',target:{type:'creature',id:cmd.cardId}})
     expect(n.players[0].ruins.some(c=>c.id===cmd.cardId)).toBe(true)
     expect(n.players[0].convergence).toHaveLength(9)

@@ -1,4 +1,4 @@
-# VEYRATH — Core Engine 0.8.4b
+# VEYRATH — Core Engine 0.9.0d.1
 
 Duelo local experimental de TCG digital com 35 cartas únicas: 25 Alpha 001 e dez híbridos Alpha 002, invocados por Fusão Dimensional.
 
@@ -44,7 +44,7 @@ Passe o mouse sobre uma carta visível para ampliar a arte e consultar o efeito 
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](docs/FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](docs/RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](docs/FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 

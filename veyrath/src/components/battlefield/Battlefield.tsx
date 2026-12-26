@@ -118,12 +118,13 @@ export function SupportZone({ playerId, slot, occupied, children }: {
   </div>
 }
 
-export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence }: {
+export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence, convergenceDisabled = false }: {
   player: Player
   active: boolean
   onRuins: () => void
   onVoid: () => void
   onConvergence: () => void
+  convergenceDisabled?: boolean
 }) {
   return <div className="bf-auxiliary-zones" aria-label={`Zonas auxiliares do Jogador ${player.id + 1}`}>
     <span className="bf-deck-pile" data-duel-anchor={'deck-' + player.id} aria-label={`Baralho: ${player.deck.length} cartas`}>
@@ -132,7 +133,7 @@ export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence 
     <button className="bf-zone-action bf-ruins" data-duel-anchor={'ruins-' + player.id} onClick={onRuins}><OfficialIcon name="ruins"/> RUÍNAS <b>{player.ruins.length}</b></button>
     <button className="bf-zone-action bf-void" data-duel-anchor={'void-' + player.id} onClick={onVoid}><OfficialIcon name="void"/> VAZIO <b>{player.void.length}</b></button>
     {active
-      ? <button className="bf-zone-action bf-convergence convergence-button" onClick={onConvergence}><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>{player.convergence.length}/{RULES.convergence}</b></button>
+      ? <button className="bf-zone-action bf-convergence convergence-button" disabled={convergenceDisabled} onClick={onConvergence}><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>{player.convergence.length}/{RULES.convergence}</b></button>
       : <span className="bf-zone-action bf-hidden-zone convergence-hidden" aria-label="Deck de Convergência adversário oculto"><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>OCULTA</b></span>}
   </div>
 }

@@ -7,21 +7,31 @@ import { locateCreature } from './creatures'
 import { applyEffect, type TriggerEvent } from './resolution'
 import { processAbilityEvents, type Reaction } from './abilities'
 export function setTrap(state: GameState, command: Extract<Command, { type: 'setTrap' }>): string | undefined {
-  if (state.phase !== 'Preparação') return 'Posicione armadilhas durante a Preparação.'
+  const error = setTrapError(state, command)
+  if (error) return error
   const p = state.players[state.active]
   const index = p.hand.findIndex(c => c.id === command.cardId)
-  if (index < 0) return 'Carta indisponível na mão.'
   const instance = p.hand[index]
   const card = definition(instance.definitionId)
   if (card.kind !== 'trap') return 'Esta carta não é uma armadilha.'
   const slot = command.slot ?? p.support.indexOf(null)
-  if (!Number.isInteger(slot) || slot < 0 || slot >= p.support.length || p.support[slot] !== null) return 'Espaço de suporte indisponível.'
-  if (p.essence < card.cost) return 'Essência insuficiente.'
   p.essence -= card.cost
   delta(state, playerAnchor('essence', p.id), -card.cost, 'ESSÊNCIA')
   p.hand.splice(index, 1)
   p.support[slot] = { ...instance, placedTurn: state.turn, order: state.nextTrapOrder++ }
   state.history.push('Jogador ' + (p.id + 1) + ' posicionou uma armadilha.')
+}
+
+export function setTrapError(state: GameState, command: Extract<Command, { type: 'setTrap' }>): string | undefined {
+  if (state.phase !== 'Preparação') return 'Posicione armadilhas durante a Preparação.'
+  const p = state.players[state.active]
+  const instance = p.hand.find(c => c.id === command.cardId)
+  if (!instance) return 'Carta indisponível na mão.'
+  const card = definition(instance.definitionId)
+  if (card.kind !== 'trap') return 'Esta carta não é uma armadilha.'
+  const slot = command.slot ?? p.support.indexOf(null)
+  if (!Number.isInteger(slot) || slot < 0 || slot >= p.support.length || p.support[slot] !== null) return 'Espaço de suporte indisponível.'
+  if (p.essence < card.cost) return 'Essência insuficiente.'
 }
 function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDefinition, event: TriggerEvent): boolean {
   if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || owner !== other(event.actor)) return false

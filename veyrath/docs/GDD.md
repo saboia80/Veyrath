@@ -1,4 +1,4 @@
-# VEYRATH — GDD 0.8.4b
+# VEYRATH — GDD 0.9.0d.1
 
 TCG digital 2D de fantasia dimensional e ficção científica. Objetivo futuro: duelos estratégicos de 5 a 15 minutos, construção flexível de baralhos e várias condições de vitória.
 
@@ -13,7 +13,7 @@ A versão 0.3.2 integra as artes oficiais Alpha 0.0.1 sem alterar regras ou atri
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 

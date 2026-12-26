@@ -1,4 +1,4 @@
-# Regras experimentais 0.7.0
+# Regras experimentais 0.9.0d.1
 
 ## Regras gerais
 
@@ -11,7 +11,7 @@
 - O iniciador é sorteado e não compra nem ataca no primeiro turno global. Compras causadas por efeitos são independentes da compra de fase.
 - A invocação ocorre na Preparação, consome Essência e ocupa um espaço livre.
 - Durante Combate, cada criatura pode atacar uma vez por turno, após o turno em que foi invocada.
-- Dano permanece acumulado. Se o ATQ atual da defensora superar o da atacante, o retorno é a diferença e ocorre mesmo quando a defensora é destruída. Se os ATQs forem iguais, a defensora causa retorno igual ao próprio ATQ somente se sobreviver ao dano do ataque. O retorno independe de afinidade; escudos absorvem antes da RES. Ataques diretos e cancelados não geram retorno. Quando ambas morrem no mesmo combate, seguem às Ruínas com os gatilhos de combate das duas suprimidos. Quando só a atacante morre, a defensora mantém os gatilhos de eliminação existentes, conforme decisão do proprietário. Veja [Dano de Retorno](RETURN_DAMAGE.md).
+- Dano permanece acumulado. Compare os ATQs atuais com os modificadores antes da afinidade. ATQ superior causa o ataque inteiro sem retorno. ATQ inferior causa o ataque inteiro e recebe todo o ATQ da defensora. Em Choque de Forças, cada lado causa metade do próprio ATQ. A vantagem multiplica somente a base ofensiva por 1,15. Arredonde cada dano ao final e aplique proteções elegíveis e escudos. A morte da defensora não cancela o retorno. Ataques diretos e cancelados ficam fora da troca. Quando ambas morrem no mesmo combate, seguem às Ruínas com os gatilhos de combate das duas suprimidos. Quando só a atacante morre, a defensora mantém os gatilhos de eliminação existentes, conforme decisão do proprietário. Veja [Dano de Retorno](RETURN_DAMAGE.md).
 - Criaturas destruídas ou sacrificadas seguem às Ruínas. Remoção para o Vazio é distinta. Ataques diretos exigem campo inimigo sem criaturas.
 - Ruptura de Vaelthar, enquanto desbloqueada, transmite o dano excedente da destruição ao Núcleo, inclusive quando outras criaturas permanecem no campo. Reduções e escudos diminuem o excedente. Ruptura é suprimida na destruição mútua.
 - Dominação: Núcleo inimigo chega a zero. Empate: ambos chegam a zero na mesma resolução. Esgotamento: tentativa de compra com baralho vazio.
@@ -73,7 +73,7 @@ O sistema visual mantém integralmente estas regras da versão 0.3.0. A inspeç�
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 

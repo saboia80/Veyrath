@@ -1,4 +1,4 @@
-export type Screen='menu'|'library'|'editor'|'setup'|'duel'|'catalog'|'settings'|'credits'
+export type Screen='menu'|'library'|'editor'|'setup'|'initiative'|'duel'|'catalog'|'settings'|'credits'
 export const MENU_OPTIONS=[
   {screen:'setup',label:'Iniciar Duelo',icon:'duel'},
   {screen:'library',label:'Meus Decks',icon:'decks'},

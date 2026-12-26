@@ -3,6 +3,7 @@ import { MENU_OPTIONS, type Screen } from '../../visual/navigation'
 import { reducedMotion, type VisualSettings } from '../../visual/settings'
 import { CORE_ENGINE_VERSION } from '../../version'
 import { Brand } from './VisualPrimitives'
+import type { DuelMode } from '../../types/duel'
 
 const shapes = [
   'M5 20 15 4l10 16-10-5z M9 25h12M12 20v5M18 20v5',
@@ -12,7 +13,14 @@ const shapes = [
   'M15 3 27 9v12l-12 6-12-6V9z M15 10v1M15 14v7',
 ]
 const particles=Array.from({length:24},(_,i)=>({left:((i*37+11)%94)+3+'%',top:((i*61+7)%89)+4+'%',delay:-(i%13)+'s',duration:14+i%11+'s'}))
-function DimensionalScene({ambient,intensity,backgroundUrl}:{ambient:boolean;intensity:VisualSettings['intensity'];backgroundUrl?:string}){
+type MainMenuItem = {key:string;label:string;screen:Screen;iconIndex:number;mode?:DuelMode}
+const menuItems: MainMenuItem[] = MENU_OPTIONS.flatMap((option,index):MainMenuItem[]=>option.screen==='setup'
+  ? [
+    {key:'local-duel',label:'Duelo local',screen:option.screen,mode:'local' as const,iconIndex:index},
+    {key:'ai-duel',label:'Contra a IA',screen:option.screen,mode:'ai' as const,iconIndex:index},
+  ]
+  : [{key:option.screen,label:option.label,screen:option.screen,iconIndex:index}])
+export function DimensionalScene({ambient,intensity,backgroundUrl}:{ambient:boolean;intensity:VisualSettings['intensity'];backgroundUrl?:string}){
   const [failedBackground,setFailedBackground]=useState<string>()
   const [hidden,setHidden]=useState(()=>typeof document!=='undefined'&&document.hidden)
   const showOfficialBackground=!!backgroundUrl&&failedBackground!==backgroundUrl
@@ -67,7 +75,7 @@ function MenuBrand({brandUrl}:{brandUrl?:string}){
   ? <img className="vx-official-brand" src={brandUrl} alt="Veyrath — Ecos da Grande Fratura" onError={()=>setFailedBrand(brandUrl)}/>
   : <Brand/>
 }
-export function MainMenu({settings,onNavigate,backgroundUrl,brandUrl}:{settings:VisualSettings;onNavigate:(screen:Screen)=>void;backgroundUrl?:string;brandUrl?:string}){
+export function MainMenu({settings,onNavigate,onStartMode,backgroundUrl,brandUrl}:{settings:VisualSettings;onNavigate:(screen:Screen)=>void;onStartMode?:(mode:DuelMode)=>void;backgroundUrl?:string;brandUrl?:string}){
  const [systemReduced,setSystemReduced]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  useEffect(()=>{
    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -79,7 +87,7 @@ export function MainMenu({settings,onNavigate,backgroundUrl,brandUrl}:{settings:
   <DimensionalScene ambient={settings.ambient&&!reducedMotion(settings,systemReduced)} intensity={settings.intensity} backgroundUrl={backgroundUrl}/>
   <div className="vx-menu-content"><div className="vx-alpha"><i/> ALPHA · CORE ENGINE</div><MenuBrand brandUrl={brandUrl}/>
     <div className="vx-divider"><i/> <span>✧</span><i/></div>
-    <nav aria-label="Navegação principal" className="vx-menu-links">{MENU_OPTIONS.map((option,i)=><button className={'vx-menu-button menu-'+(option.screen==='setup'?'duel':option.screen)+(i===0?' primary':'')} key={option.screen} onClick={()=>onNavigate(option.screen)}><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[i]}/></svg><span>{option.label}</span><span aria-hidden="true" className="vx-menu-arrow">›</span></button>)}</nav>
+    <nav aria-label="Navegação principal" className="vx-menu-links">{menuItems.map((item,index)=><button className={'vx-menu-button menu-'+(item.screen==='setup'?'duel':item.screen)+(index===0?' primary':'')} key={item.key} onClick={()=>{if(item.mode){if(onStartMode)onStartMode(item.mode);else onNavigate('setup')}else onNavigate(item.screen)}}><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[item.iconIndex]}/></svg><span>{item.label}</span><span aria-hidden="true" className="vx-menu-arrow">›</span></button>)}</nav>
   </div>
   <footer className="vx-menu-footer"><span>VEYRATH <b> / </b> ALPHA</span><span>CORE ENGINE {CORE_ENGINE_VERSION}</span></footer>
  </section>

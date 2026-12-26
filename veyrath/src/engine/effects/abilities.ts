@@ -154,16 +154,22 @@ export function activeAbilityError(state: GameState, sourceId: string): string |
   if (ability.requiresDamagedCore && entry.player.core >= RULES.core) return 'O Núcleo Vital já está completo.'
   if (ability.target && !abilityTargets(state, entry.player.id, ability, sourceId).length) return 'Nenhum alvo válido ou espaço disponível.'
 }
+export function activeAbilityCommandError(state: GameState, sourceId: string, targetId?: string): string | undefined {
+  const error = activeAbilityError(state, sourceId)
+  if (error) return error
+  const entry = locateCreature(state, sourceId)!
+  const ability = creatureDefinition(entry.creature.definitionId).ability
+  if (ability.target ? !abilityTargets(state, entry.player.id, ability, sourceId).some(c => c.id === targetId) : targetId !== undefined) return 'Alvo inválido para a habilidade.'
+}
 export function activateAbility(state: GameState, command: Extract<Command, { type: 'activateAbility' }>): string | undefined {
-  const error = activeAbilityError(state, command.sourceId)
+  const error = activeAbilityCommandError(state, command.sourceId, command.targetId)
   if (error) return error
   const entry = locateCreature(state, command.sourceId)!
   const ability = creatureDefinition(entry.creature.definitionId).ability
-  if (ability.target ? !abilityTargets(state, entry.player.id, ability, command.sourceId).some(c => c.id === command.targetId) : command.targetId !== undefined) return 'Alvo inválido para a habilidade.'
   perform(state, entry.player.id, entry.creature, ability, command.targetId)
   processAbilityEvents(state)
 }
-export function chooseAbilityTarget(state: GameState, targetId?: string): string | undefined {
+export function abilityTargetChoiceError(state: GameState, targetId?: string): string | undefined {
   const pending = state.pendingAbility
   if (!pending) return 'Não há escolha de habilidade pendente.'
   const entry = locateCreature(state, pending.sourceId)
@@ -171,6 +177,13 @@ export function chooseAbilityTarget(state: GameState, targetId?: string): string
   const ability = creatureDefinition(entry.creature.definitionId).ability
   if (ability.id !== pending.abilityId) return 'Habilidade inválida.'
   if (targetId !== undefined && !abilityTargets(state, pending.owner, ability, pending.sourceId).some(c => c.id === targetId)) return 'Alvo inválido para a habilidade.'
+}
+export function chooseAbilityTarget(state: GameState, targetId?: string): string | undefined {
+  const error = abilityTargetChoiceError(state, targetId)
+  if (error) return error
+  const pending = state.pendingAbility!
+  const entry = locateCreature(state, pending.sourceId)!
+  const ability = creatureDefinition(entry.creature.definitionId).ability
   state.pendingAbility = null
   if (targetId !== undefined) perform(state, entry.player.id, entry.creature, ability, targetId)
   else state.history.push(ability.name + ': efeito opcional dispensado.')

@@ -5,6 +5,8 @@
 }
 .masthead,.turnbar,.player-header,.hand-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .masthead { flex:none; padding-bottom:10px; border-bottom:1px solid #34344b; }
+.ai-thinking { align-self:center; margin:5px 0; padding:4px 10px; border:1px solid #57486d; border-radius:999px; color:#d9c8f4; background:#171323; font-size:11px; }
+.ai-thinking.stalled { border-color:#9c624f; color:#ffd0bd; }
 h1 { font-family:'Space Grotesk',system-ui,sans-serif; letter-spacing:.16em; font-size:clamp(24px,3.6vh,34px); color:#e8dcf7; }
 h1 span { color:#8c87a9; font-size:15px; letter-spacing:.05em; }
 h2 { font-size:18px; }

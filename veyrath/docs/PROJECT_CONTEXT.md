@@ -1,4 +1,58 @@
-# Contexto do projeto — Core Engine 0.8.5e
+# Contexto do projeto — Core Engine 0.9.0f
+
+## Benchmark e estabilização — 0.9.0f
+
+O Playtest 027 terminou em 44/44. O simulador interno em `scripts/ai-benchmark.ts` executou uma única rodada reproduzível de 60 duelos, dez por confronto entre os quatro perfis. Usa decks iguais, alterna posições e iniciativa, separa RNG da partida e das IAs e entrega apenas `AiInput` filtrado a `chooseAiAction`. A rodada teve 38 Dominações, 22 Esgotamentos, 64 Convergências, zero ações ilegais, zero falhas de execução e zero interrupções. Guardião venceu 23/30, Arconte e Soberano 14/30 cada; a amostra não autoriza afirmar superioridade competitiva. Consulte [AI_BENCHMARK.md](AI_BENCHMARK.md) para a matriz, seeds, comando e métricas e [AI_BALANCING.md](AI_BALANCING.md) para limites de interpretação e próximos pontos de análise.
+
+A checagem curta no Brave confirmou menu, Soberano, sorteio, duelo, reinício, retorno, modo local, configurações preservadas e ausência de erros no console observado. A IA normal continua em 650 ms. Nenhuma regra, carta, asset ou peso estratégico foi alterado. A suíte completa passou 430/430, com o benchmark explícito ignorado nessa execução; typecheck e build passaram, lint terminou com sete avisos já presentes em `src/App.tsx` sobre acesso a refs durante renderização, e `git diff --check` passou. Não houve correção de código após a suíte completa. O Playtest 028 aguarda o proprietário.
+
+## Estratégia avançada — 0.9.0e
+
+Após o Playtest 026 (56/56), Arconte e Soberano usam um planejador puro sobre `AiInput`. O planejador parte das ações legais reais, projeta somente informação pública e cartas próprias conhecidas, e escolhe apenas a primeira ação legal. O controlador existente cria uma nova observação e reavalia a cada ação aplicada ou resposta inesperada. Aprendiz e Guardião preservam a escolha imediata anterior. Arconte limita a projeção a duas ações significativas; Soberano, a três. A busca considera no máximo 12 raízes, seis continuidades por camada e dois avanços de fase sem ação significativa. O desempate base continua determinístico.
+
+A projeção cobre buffs de ATQ, cura e escudos próprios, invocação, materiais compatíveis de Convergência e ataques com `calculateCreatureCombatDamage` e `estimateCombatLosses`. Ela pontua custo de oportunidade dos materiais, melhora da RES após Convergência, essência e Ressonância, trocas e abertura do Núcleo. Magias consideram o desconto dimensional público e o número público de magias já ativadas. Compras, reações ocultas, habilidades de invocação e gatilhos posteriores não são simulados; os fatores de combate continuam tratando suporte inimigo ocupado como risco incerto. Projeções não são comandos enviados ao motor e não alteram o estado real.
+
+Validação focada: 110 testes aprovados em oito arquivos de IA, controle de turno, combate e identidade da versão, incluindo os 13 cenários novos do planejador. Typecheck e `git diff --check` passaram. Não foi feita suíte completa, auditoria extensa ou teste visual. Playtest 027 aguarda o proprietário; a qualidade competitiva relativa dos níveis permanece uma hipótese para avaliação manual.
+
+## Combat System 2.0 — 0.9.0d.1
+
+Compare os ATQs atuais com os modificadores antes da afinidade. ATQ superior causa o ataque inteiro sem retorno. ATQ inferior causa o ataque inteiro e recebe todo o ATQ da defensora. Em Choque de Forças, cada lado causa metade do próprio ATQ. A vantagem multiplica somente a base ofensiva por 1,15. Arredonde cada dano ao final e aplique proteções elegíveis e escudos. A morte da defensora não cancela o retorno. O [guia de combate](RETURN_DAMAGE.md) documenta os três exemplos obrigatórios, reações e ordem.
+
+A UI, a previsão e o histórico distinguem Superioridade ofensiva, Contra-ataque integral e Choque de Forças. Os quatro perfis de IA usam as mesmas perdas imediatas a partir de `AiInput`. A pontuação limita a perda de RES ao que o alvo possui, penaliza ferimentos da sobrevivente e considera o valor da carta nas eliminações. A IA exclui Ruptura e gatilhos de eliminação na troca mútua. As informações privadas permanecem filtradas. A cadência continua em 650 ms.
+
+A resolução conserva o histórico da versão anterior. O evento de ataque expõe apenas a comparação opcional. Os marcadores de ataque, impacto, escudo, retorno e destruição reutilizam a apresentação existente. O cálculo público projeta a RES após os dois golpes e antes de curas e outras reações de eliminação. A IA usa a proteção pública potencial, com confiança menor caso o limite por turno seja desconhecido. O teste de privacidade compara as mesmas decisões para dois campos que diferem apenas na armadilha oculta.
+
+Validação focada da 0.9.0d.1: 283 testes aprovados em 13 arquivos. Os três exemplos oficiais foram conferidos contra a prévia e a resolução real. Os quatro perfis foram exercitados com alternativas legais, escudos, proteção visível, troca mútua, Ruptura e armadilhas ocultas de identidades diferentes. Typecheck e a verificação de espaços do Git passaram. A seleção focada não constitui uma contagem da suíte completa. A avaliação da interface usou marcação React e eventos, sem sessão visual no navegador.
+
+O Combat System 2.0 foi aprovado no Playtest 026 (56/56). A implementação não altera atributos, custos ou habilidades das 35 cartas.
+
+## Fundação e decisão de IA local — 0.9.0a / 0.9.0b
+
+O motor exporta `observeGame`, `enumerateLegalActions` e `createAiInput`. A observação copia os dados visíveis, inclui a mão e informações próprias privadas, representa o baralho próprio por contagens sem ordem, e limita a mão adversária a sua quantidade e suportes ocultos à ocupação. Históricos, eventos, RNG e identidades privadas adversárias não são incluídos. As ações reutilizam validadores puros do motor; compras continuam automáticas ao avançar da fase, escolhas pendentes restringem a saída e armadilhas desconhecidas não removem ações iniciáveis.
+
+Em 0.9.0b, `chooseAiAction` recebe somente `AiInput`, pontua apenas as ações fornecidas, desempata por chave estável e retorna fatores e alternativas tipados. As heurísticas cobrem fluxo de turno, invocação, combate com afinidade/Dano de Retorno/escudos/proteções/Ruptura, magias, habilidades, armadilhas, Convergência e escolhas pendentes. Resultados sujeitos a respostas ocultas são estimados com confiança reduzida; usos já consumidos por turno das proteções não estão na observação e são uma limitação explicitada no relatório de decisão. A estratégia não consulta estado completo, executa comandos nem consome RNG. Os testes focados de IA passaram 23/23; typecheck e `git diff --check` passaram.
+
+## Modo single-player — 0.9.0c
+
+O menu oferece duelo local e duelo contra IA, reutilizando a seleção de decks. No modo IA, o Jogador 1 é humano e o Jogador 2 usa a estratégia padrão; o sorteio do primeiro turno continua no motor. `AiTurnController` solicita entrada filtrada e estratégia atualizadas a cada ação e envia o comando pelo dispatcher comum, que continua validando com `execute`. O intervalo interno é 650 ms, limitado a 500–900 ms; processamento aguarda batches de animação, escolhas obrigatórias humanas suspendem a IA e limites/rejeições encerram ciclos sem progresso. Reset, retorno ao menu e desmontagem cancelam timers. Interface e zonas ocultas mantêm a privacidade; eventos de engine seguem pelos mesmos sistemas de animação e áudio.
+
+Os testes focados do modo single-player cobrem modos e setup, turno completo, primeiro jogador IA, escolhas de descarte/habilidade, bloqueio de escolhas humanas, animações, ações rejeitadas, limites, estado obsoleto, privacidade e resultado. Uma sessão curta em navegador sob React StrictMode confirmou a IA iniciando primeiro, invocando e atacando; também foi testado retorno ao menu, novo duelo e reinício durante o pensamento da IA. Nenhum erro de console foi observado nas janelas monitoradas. Ao fechar a etapa, os testes focados passaram 44/44, typecheck e `git diff --check` passaram.
+
+## Inteligência de combate e iniciativa — 0.9.0c.1
+
+O caso reproduzível de Combate tinha um atacante de 500 ATQ e uma zona inimiga ocupada: o ataque direto valia 10,8, mas o avanço de fase valia 18, então a IA passava a vez. Agora o avanço compara a melhor ação de ataque legal e só fica abaixo dela quando seu valor estimado líquido é positivo. O risco de armadilhas ocultas continua como estimativa: com duas zonas ocupadas, o ataque do cenário vale -7,2 e a IA preserva o avanço. Vitória letal, legais do motor e primeiro turno permanecem respeitados; nenhuma regra de combate foi alterada.
+
+`drawInitiative(random)` sorteia um valor de 1 a 100 para cada jogador por chamada; empate retorna sem vencedor e a interface oferece “Desempatar”. A confirmação cria o estado com o vencedor explicitamente informado, sem segundo sorteio oculto. O duelo só monta após “Iniciar duelo”; reiniciar ou jogar novamente retorna a um novo sorteio. O fluxo vale para duelo local e contra IA, reutiliza cenário dimensional/sons e respeita movimento reduzido. O intervalo da IA permanece 650 ms.
+
+Nesta etapa, 68/68 testes focados passaram, assim como typecheck e `git diff --check`. No navegador, o modo local sorteou 58/52 e iniciou o Jogador 1; no modo IA, empate 26/26 exigiu desempate 13/89, e o Jogador 2 só começou a agir após “Iniciar duelo”. Reinício e retorno ao menu voltaram à cerimônia. A janela monitorada após o início da partida não registrou erros de console.
+
+## Dificuldades da IA — 0.9.0d
+
+`AiDifficultyProfile` separa pesos heurísticos de critérios de ameaça, sobrevivência, avaliação de habilidades e custo de oportunidade. Guardião é o padrão e usa exatamente os pesos e desempate da estratégia anterior. Arconte e Soberano valorizam progressivamente eliminação de ameaças, defesa, efeitos úteis e materiais da Convergência; Soberano também prioriza letalidade. Aprendiz aplica pesos menos eficientes e, com RNG próprio, pode escolher outra ação legal do mesmo tipo se estiver até 24 pontos abaixo da melhor. Não randomiza combate, progresso de fase nem escolhas pendentes.
+
+A seleção aparece apenas na preparação contra IA e fica registrada no objeto da sessão de duelo, que permanece ao reiniciar/jogar novamente. `AiTurnController` transmite perfil e RNG à estratégia; o gerador da IA é separado do RNG de compras/embaralhamento. Todos os níveis recebem `AiInput` e escolhem de suas ações legais, sem alterar recursos, atributos ou regras.
+
+Exemplo comparativo testado: com 3 Essências e o Núcleo próprio atrás, Guardião escolhe Malzeth (custo 3), enquanto Arconte e Soberano preferem Tharok (custo 1); ambas as invocações são legais. Os testes focados passaram 38/38 em quatro arquivos; typecheck e `git diff --check` passaram. No navegador, selecionei Soberano, sorteei a iniciativa e iniciei o duelo contra IA; o setup local não exibe dificuldade. Após recarga, não foram observados erros de console. A qualidade competitiva comparativa ainda depende de playtest.
 
 ## Trilha, efeitos e roadmap
 
@@ -20,9 +74,9 @@ O hotfix 0.8.5e acrescenta “Voltar ao menu” à tela de resultado, reutilizan
 
 Medições de 2 s via `requestAnimationFrame`: combate, 288 quadros, média 6,94 ms e p95 7 ms; modal de Convergência, 289 quadros, média 6,94 ms e p95 7 ms. Heap observado: 19,75 MB no início, 20,41 MB após o primeiro retorno ao menu, 20,91 MB no segundo duelo e 19,51 MB após o segundo retorno e recarga. São amostras curtas, sem controle de GC, não evidência de ausência de vazamento.
 
-Para a futura IA, `execute(GameState, Command): Result` é a entrada do motor, com comandos discriminados e validações nos handlers. Não há enumerador de ações legais; `GameState` contém também mãos, decks e suportes ocultos, sem projeção pública própria. `GameShell`/`App` chama o motor, que não depende de React e publica eventos tipados. Uma IA deve receber uma observação filtrada e obedecer às mesmas validações.
+Na análise registrada em 0.8.5e, `execute(GameState, Command): Result` era o ponto de integração futuro e ainda não havia observação filtrada nem enumerador de ações. A fundação 0.9.0a, a estratégia 0.9.0b e o controlador single-player 0.9.0c agora compõem essa integração; 0.9.0c.1 acrescenta escolha explícita de iniciativa sem retirar de `execute` a autoridade final sobre comandos. O motor não depende de React e publica eventos tipados.
 
-Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.8.5e mantém duelos locais com 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, com animações opcionais e Dano de Retorno formalizado.
+Veyrath é o TCG digital em React, TypeScript e Vite descrito em GDD.md. A versão 0.9.0e mantém duelos locais e o modo contra Utility AI com quatro perfis de dificuldade, sorteio dimensional de iniciativa, 25 cartas Alpha 001 e dez híbridos Alpha 002 na arena Santuário da Grande Fratura, animações opcionais e Dano de Retorno formalizado. Arconte e Soberano usam projeções estratégicas limitadas.
 
 Core 0.1 e 0.2 continuam funcionando: descarte obrigatório, compras retomáveis, efeitos das magias, armadilhas ocultas, ordem determinística e dimensão compartilhada. O catálogo de habilidades contém gatilhos, passivas, efeitos manuais, alvos, limites de ativação, modificadores e as primitivas de Ressonância específica. Não há alteração nos atributos das criaturas.
 
@@ -30,7 +84,7 @@ Consulte RULES.md para decisões experimentais, CARDS.md para catálogo e roteir
 
 Comandos: npm install, npm run dev, npm test, npm run typecheck, npm run lint e npm run build.
 
-A afinidade entre facções, a geração universal de Ressonância e a infraestrutura de Tributos estão implementadas. Continuam pendentes Despertar, Transcendência, IA, identidade audiovisual definitiva, multiplayer, monetização e banco de dados externo. A Fusão está implementada na fase de Convergência; Despertar e Transcendência permanecem reservados.
+A afinidade entre facções, a geração universal de Ressonância, a infraestrutura de Tributos e a Utility AI em modo single-player estão implementadas. Continuam pendentes Despertar, Transcendência, identidade audiovisual definitiva, multiplayer, monetização e banco de dados externo. A Fusão está implementada na fase de Convergência; Despertar e Transcendência permanecem reservados.
 
 A versão 0.3.1 é visual e informativa. As 25 cartas utilizam componentes reutilizáveis, ilustrações originais provisórias de cinco facções, molduras, verso neutro, indicadores de estado e inspeção ampliada por botão direito ou lupa. O motor continua com as regras da versão 0.3.0. Consulte CARD_DESIGN.md para arquitetura visual, inclusão de ilustrações originais individuais e capturas.
 
@@ -45,7 +99,7 @@ A nova apresentação responsiva mantém o estado e as regras da engine: campos,
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 

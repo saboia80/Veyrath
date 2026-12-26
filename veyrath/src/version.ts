@@ -1,1 +1,1 @@
-export const CORE_ENGINE_VERSION = '0.8.5e'
+export const CORE_ENGINE_VERSION = '0.9.0f'

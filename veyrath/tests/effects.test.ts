@@ -144,6 +144,8 @@ describe('Core Engine 0.2 — magias e efeitos', () => {
     const s = state()
     s.players[0].creatures[0] = creature('attacker', 'alpha-005', 800, 800)
     s.players[1].creatures[0] = creature('defender', 'alpha-003', 2600, 2600)
+    // Keep the caster alive for the expiry check and prevent a combat-kill heal.
+    s.players[0].creatures[0]!.modifiers!.push({ kind:'shield', amount:1800, expiresTurn:null, negative:false, removable:true })
     let n = cast(s, ids.boost, 'attacker')
     expect(currentAttack(n.players[0].creatures[0]!)).toBe(1800)
     n = command(command(n, { type: 'advance' }), { type: 'advance' })

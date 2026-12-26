@@ -56,29 +56,29 @@ describe('Afinidades 0.4.0', () => {
     expect(next.history.filter(line => line.startsWith('Vantagem '))).toEqual(['Vantagem Primordial sobre Tecnológica. ATQ 3200 · bônus +480 · dano antes das reduções 3680.'])
     expect(next.players[1].core).toBe(3620)
   })
-  it('aplica a diferença de ATQ como dano de retorno, absorvido pelo escudo do atacante', () => {
+  it('aplica o ATQ integral da defensora antes do escudo da atacante', () => {
     const game = battle('alpha-008', 'alpha-003')
     const attacker = game.players[0].creatures[0]!
     attacker.resistance = 2500
     attacker.modifiers = [modifier('shield', 500)]
     const preview = previewCreatureAttack(game, attacker, game.players[1].creatures[0]!)
     expect(preview).toMatchObject({
-      counterDamage: 1500, attackerShield: 500, attackerEffectiveDamage: 1000,
-      attackerResistance: 2500, attackerRemainingResistance: 1500, attackerDestroyed: false,
+      counterDamage: 2400, attackerShield: 500, attackerEffectiveDamage: 1900,
+      attackerResistance: 2500, attackerRemainingResistance: 600, attackerDestroyed: false,
     })
     const next = strike(game)
-    expect(next.players[0].creatures[0]?.resistance).toBe(1500)
+    expect(next.players[0].creatures[0]?.resistance).toBe(600)
     expect(next.players[0].creatures[0]?.modifiers).toEqual([])
     expect(next.history).toContain('Escudo absorveu 500 de dano.')
-    expect(next.history).toContain('Vektor-7, Sentinela Neural recebeu 1000 de dano.')
+    expect(next.history).toContain('Vektor-7, Sentinela Neural recebeu 1900 de dano.')
   })
-  it('estima retorno de ATQ igual apenas se a defensora sobreviver', () => {
+  it('estima as duas metades independentemente da sobrevivência da defensora', () => {
     const game = battle('alpha-001', 'alpha-013')
     const attacker = game.players[0].creatures[0]!
     const defender = game.players[1].creatures[0]!
-    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ counterDamage: 400, attackerRemainingResistance: 200 })
-    defender.resistance = 400
-    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ destroyed: true, counterDamage: 0 })
+    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ counterDamage: 200, attackerRemainingResistance: 400 })
+    defender.resistance = 200
+    expect(previewCreatureAttack(game, attacker, defender)).toMatchObject({ destroyed: true, counterDamage: 200 })
 
     const strongerAttacker = battle('alpha-003', 'alpha-003')
     strongerAttacker.players[0].creatures[0]!.modifiers = [modifier('attack', 1)]

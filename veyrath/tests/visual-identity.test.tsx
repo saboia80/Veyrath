@@ -22,7 +22,8 @@ describe('Identidade visual e navegação',()=>{
   it('menu usa o background e a marca oficiais sem duplicar o título ou subtítulo',()=>{
     const markup=renderToStaticMarkup(<MainMenu settings={DEFAULT_VISUAL_SETTINGS} onNavigate={()=>{}} backgroundUrl={OFFICIAL_VISUAL_ART.menu.background} brandUrl={OFFICIAL_VISUAL_ART.menu.brand}/>)
     expect(MENU_OPTIONS.map(x=>x.screen)).toEqual(['setup','library','catalog','settings','credits'])
-    for(const option of MENU_OPTIONS)expect(markup).toContain(option.label)
+    expect(markup).toContain('Duelo local');expect(markup).toContain('Contra a IA')
+    for(const option of MENU_OPTIONS.filter(item=>item.screen!=='setup'))expect(markup).toContain(option.label)
     expect(markup).toContain(CORE_ENGINE_VERSION)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.background)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.brand)

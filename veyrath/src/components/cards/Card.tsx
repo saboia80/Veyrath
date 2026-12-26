@@ -1,3 +1,4 @@
+import { comparisonLabels } from '../../engine/combat/damage'
 import { factionLabel } from '../../cards/factions'
 import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -26,7 +27,9 @@ function CombatBadge({ info }: { info: CardInformation }) {
   if (!preview) return null
   return <span className="vc-combat-badge" data-relation={preview.relation}>
     <span>{relationLabel[preview.relation]}</span>
-    <span>{preview.percent > 0 ? '+' + preview.percent + '% · ' : ''}{preview.damage} dano</span>
+    <span>{comparisonLabels[preview.comparison]}</span>
+    <span>Golpe {preview.damage} · retorno {preview.returnDamage}</span>
+    {preview.mutual && <span>Risco de destruição mútua</span>}
   </span>
 }
 

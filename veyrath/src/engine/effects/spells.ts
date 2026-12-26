@@ -10,18 +10,28 @@ export function effectiveCost(state: GameState, owner: PlayerId, card: CardDefin
   const dimension = definition(state.dimension.definitionId)
   return dimension.kind === 'spell' ? Math.max(0, card.cost - (dimension.spellDiscount ?? 0)) : card.cost
 }
-export function castSpell(state: GameState, command: Extract<Command, { type: 'cast' }>): string | undefined {
+export function castSpellError(state: GameState, command: Extract<Command, { type: 'cast' }>): string | undefined {
   if (state.phase !== 'Preparação') return 'Ative magias durante a Preparação.'
   const p = state.players[state.active]
-  const index = p.hand.findIndex(c => c.id === command.cardId)
-  if (index < 0) return 'Carta indisponível na mão.'
-  const source = p.hand[index]
+  const source = p.hand.find(c => c.id === command.cardId)
+  if (!source) return 'Carta indisponível na mão.'
   const card = definition(source.definitionId)
   if (card.kind !== 'spell') return 'Esta carta não é uma magia.'
   if (card.target === 'ally' && locateCreature(state, command.targetId)?.player.id !== p.id) return 'Escolha uma criatura aliada válida.'
   if (card.target === 'none' && command.targetId !== undefined) return 'Esta magia não possui alvo.'
   const cost = effectiveCost(state, p.id, card)
   if (p.essence < cost) return 'Essência insuficiente.'
+}
+
+export function castSpell(state: GameState, command: Extract<Command, { type: 'cast' }>): string | undefined {
+  const error = castSpellError(state, command)
+  if (error) return error
+  const p = state.players[state.active]
+  const index = p.hand.findIndex(c => c.id === command.cardId)
+  const source = p.hand[index]
+  const card = definition(source.definitionId)
+  if (card.kind !== 'spell') return 'Esta carta não é uma magia.'
+  const cost = effectiveCost(state, p.id, card)
   p.essence -= cost
   delta(state, playerAnchor('essence', p.id), -cost, 'ESSÊNCIA')
   p.spellsActivated++

@@ -1,0 +1,1570 @@
+{
+  "seed": 889782287,
+  "limits": {
+    "turns": 60,
+    "actionsPerTurn": 80,
+    "actionsPerGame": 2400
+  },
+  "games": [
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 0,
+      "seed": 889782287,
+      "seats": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 249,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 4.946500000000128,
+        "guardiao": 2.4792999999999665,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 1,
+      "seed": 889786392,
+      "seats": [
+        "guardiao",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 27,
+      "actions": 221,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.891700000000128,
+        "guardiao": 1.992400000001112,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 2,
+      "seed": 889790497,
+      "seats": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 21,
+      "actions": 175,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.420500000000061,
+        "guardiao": 1.7437000000002172,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 3,
+      "seed": 889794602,
+      "seats": [
+        "guardiao",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "aprendiz",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 187,
+      "convergence": 3,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1950999999997975,
+        "guardiao": 0.9592999999996437,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 4,
+      "seed": 889798707,
+      "seats": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 26,
+      "actions": 206,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.986299999999801,
+        "guardiao": 1.3707000000002836,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 5,
+      "seed": 889802812,
+      "seats": [
+        "guardiao",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 188,
+      "convergence": 3,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.922299999998927,
+        "guardiao": 1.5772000000000617,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 6,
+      "seed": 889806917,
+      "seats": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 251,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.4047000000001617,
+        "guardiao": 1.7273000000011507,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 7,
+      "seed": 889811022,
+      "seats": [
+        "guardiao",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 26,
+      "actions": 208,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.2620000000002847,
+        "guardiao": 1.1837999999999056,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 8,
+      "seed": 889815127,
+      "seats": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 20,
+      "actions": 161,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.7638000000002876,
+        "guardiao": 1.3082000000002836,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "guardiao"
+      ],
+      "index": 9,
+      "seed": 889819232,
+      "seats": [
+        "guardiao",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 150,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.5754000000000588,
+        "guardiao": 1.010200000000168,
+        "arconte": 0,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 0,
+      "seed": 889847823,
+      "seats": [
+        "aprendiz",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 250,
+      "convergence": 3,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.815400000000409,
+        "guardiao": 0,
+        "arconte": 31.571300000000406,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 1,
+      "seed": 889851928,
+      "seats": [
+        "arconte",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Dominação",
+      "turns": 30,
+      "actions": 244,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 2.806799999999839,
+        "guardiao": 0,
+        "arconte": 19.41919999999982,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 2,
+      "seed": 889856033,
+      "seats": [
+        "aprendiz",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 27,
+      "actions": 215,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1829999999997654,
+        "guardiao": 0,
+        "arconte": 19.35609999999997,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 3,
+      "seed": 889860138,
+      "seats": [
+        "arconte",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "aprendiz",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 246,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1896000000002687,
+        "guardiao": 0,
+        "arconte": 8.813300000000709,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 4,
+      "seed": 889864243,
+      "seats": [
+        "aprendiz",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 26,
+      "actions": 210,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.040999999999599,
+        "guardiao": 0,
+        "arconte": 16.879199999999628,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 5,
+      "seed": 889868348,
+      "seats": [
+        "arconte",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 246,
+      "convergence": 3,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1737000000005082,
+        "guardiao": 0,
+        "arconte": 20.629599999999073,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 6,
+      "seed": 889872453,
+      "seats": [
+        "aprendiz",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 248,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1540000000007922,
+        "guardiao": 0,
+        "arconte": 16.068299999999795,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 7,
+      "seed": 889876558,
+      "seats": [
+        "arconte",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 173,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.5006000000006452,
+        "guardiao": 0,
+        "arconte": 5.8547000000000935,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 8,
+      "seed": 889880663,
+      "seats": [
+        "aprendiz",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Dominação",
+      "turns": 21,
+      "actions": 169,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.538499999999317,
+        "guardiao": 0,
+        "arconte": 3.9621000000001914,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "arconte"
+      ],
+      "index": 9,
+      "seed": 889884768,
+      "seats": [
+        "arconte",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 180,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.8220999999996366,
+        "guardiao": 0,
+        "arconte": 12.56840000000011,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 0,
+      "seed": 889913359,
+      "seats": [
+        "aprendiz",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 169,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.5405999999992446,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 10.579700000000003
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 1,
+      "seed": 889917464,
+      "seats": [
+        "soberano",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 255,
+      "convergence": 3,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.3060999999987644,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 14.421400000000745
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 2,
+      "seed": 889921569,
+      "seats": [
+        "aprendiz",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 245,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.0101000000001932,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 23.72490000000016
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 3,
+      "seed": 889925674,
+      "seats": [
+        "soberano",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "aprendiz",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 246,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.8309000000003834,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 19.054400000000328
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 4,
+      "seed": 889929779,
+      "seats": [
+        "aprendiz",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 255,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 1.1098000000001775,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 12.234199999999987
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 5,
+      "seed": 889933884,
+      "seats": [
+        "soberano",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 251,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.7571999999996706,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 19.97840000000076
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 6,
+      "seed": 889937989,
+      "seats": [
+        "aprendiz",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 29,
+      "actions": 231,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.5848000000009961,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 21.132399999999507
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 7,
+      "seed": 889942094,
+      "seats": [
+        "soberano",
+        "aprendiz"
+      ],
+      "first": 1,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 26,
+      "actions": 213,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.5387999999995827,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 11.605799999999931
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 8,
+      "seed": 889946199,
+      "seats": [
+        "aprendiz",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "aprendiz",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 190,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.7559000000009064,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 9.200900000000956
+      }
+    },
+    {
+      "pair": [
+        "aprendiz",
+        "soberano"
+      ],
+      "index": 9,
+      "seed": 889950304,
+      "seats": [
+        "soberano",
+        "aprendiz"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 252,
+      "convergence": 2,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0.7431000000001404,
+        "guardiao": 0,
+        "arconte": 0,
+        "soberano": 9.055599999999231
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 0,
+      "seed": 889978895,
+      "seats": [
+        "guardiao",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 154,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.4899000000000342,
+        "arconte": 2.697999999999638,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 1,
+      "seed": 889983000,
+      "seats": [
+        "arconte",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 242,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.9945000000002437,
+        "arconte": 7.554699999999457,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 2,
+      "seed": 889987105,
+      "seats": [
+        "guardiao",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 178,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.7217999999988933,
+        "arconte": 5.2312999999994645,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 3,
+      "seed": 889991210,
+      "seats": [
+        "arconte",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 243,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.907799999999952,
+        "arconte": 10.421799999999621,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 4,
+      "seed": 889995315,
+      "seats": [
+        "guardiao",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 148,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.49810000000024957,
+        "arconte": 2.808799999999792,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 5,
+      "seed": 889999420,
+      "seats": [
+        "arconte",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 239,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.7569000000012238,
+        "arconte": 9.487200000001167,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 6,
+      "seed": 890003525,
+      "seats": [
+        "guardiao",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 179,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.9014999999997144,
+        "arconte": 5.436400000000731,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 7,
+      "seed": 890007630,
+      "seats": [
+        "arconte",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 182,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.7244000000005144,
+        "arconte": 4.195799999998144,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 8,
+      "seed": 890011735,
+      "seats": [
+        "guardiao",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 174,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 1.0035999999986416,
+        "arconte": 7.599799999999959,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "arconte"
+      ],
+      "index": 9,
+      "seed": 890015840,
+      "seats": [
+        "arconte",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 177,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.7674999999996999,
+        "arconte": 5.569999999999936,
+        "soberano": 0
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 0,
+      "seed": 890044431,
+      "seats": [
+        "guardiao",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 165,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.4631000000010772,
+        "arconte": 0,
+        "soberano": 13.584199999999782
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 1,
+      "seed": 890048536,
+      "seats": [
+        "soberano",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 244,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.6707999999998719,
+        "arconte": 0,
+        "soberano": 25.896900000003825
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 2,
+      "seed": 890052641,
+      "seats": [
+        "guardiao",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 174,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.5973999999991975,
+        "arconte": 0,
+        "soberano": 8.303499999999303
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 3,
+      "seed": 890056746,
+      "seats": [
+        "soberano",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 26,
+      "actions": 201,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.4761000000016793,
+        "arconte": 0,
+        "soberano": 11.258399999997664
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 4,
+      "seed": 890060851,
+      "seats": [
+        "guardiao",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 23,
+      "actions": 182,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.5338000000006105,
+        "arconte": 0,
+        "soberano": 6.19410000000039
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 5,
+      "seed": 890064956,
+      "seats": [
+        "soberano",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 18,
+      "actions": 143,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.4183000000002721,
+        "arconte": 0,
+        "soberano": 1.569599999999582
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 6,
+      "seed": 890069061,
+      "seats": [
+        "guardiao",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 174,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.45330000000058135,
+        "arconte": 0,
+        "soberano": 5.198600000000397
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 7,
+      "seed": 890073166,
+      "seats": [
+        "soberano",
+        "guardiao"
+      ],
+      "first": 1,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 149,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.7824999999995725,
+        "arconte": 0,
+        "soberano": 4.440400000000864
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 8,
+      "seed": 890077271,
+      "seats": [
+        "guardiao",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 153,
+      "convergence": 1,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.4350000000008549,
+        "arconte": 0,
+        "soberano": 1.8279999999999745
+      }
+    },
+    {
+      "pair": [
+        "guardiao",
+        "soberano"
+      ],
+      "index": 9,
+      "seed": 890081376,
+      "seats": [
+        "soberano",
+        "guardiao"
+      ],
+      "first": 0,
+      "winner": "guardiao",
+      "outcome": "Dominação",
+      "turns": 22,
+      "actions": 174,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0.42540000000212785,
+        "arconte": 0,
+        "soberano": 8.375200000001541
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 0,
+      "seed": 890109967,
+      "seats": [
+        "arconte",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 245,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 7.044499999998834,
+        "soberano": 8.939699999998766
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 1,
+      "seed": 890114072,
+      "seats": [
+        "soberano",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 31,
+      "actions": 241,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 2.7649000000010346,
+        "soberano": 12.305200000000468
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 2,
+      "seed": 890118177,
+      "seats": [
+        "arconte",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 30,
+      "actions": 232,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 8.078499999999167,
+        "soberano": 6.054899999999407
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 3,
+      "seed": 890122282,
+      "seats": [
+        "soberano",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 244,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 5.68020000000115,
+        "soberano": 7.182900000001155
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 4,
+      "seed": 890126387,
+      "seats": [
+        "arconte",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 241,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 4.983399999999392,
+        "soberano": 6.811799999999948
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 5,
+      "seed": 890130492,
+      "seats": [
+        "soberano",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 238,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 5.0574999999996635,
+        "soberano": 6.680399999998826
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 6,
+      "seed": 890134597,
+      "seats": [
+        "arconte",
+        "soberano"
+      ],
+      "first": 1,
+      "winner": "soberano",
+      "outcome": "Dominação",
+      "turns": 19,
+      "actions": 140,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 1.9255999999993492,
+        "soberano": 2.682300000001078
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 7,
+      "seed": 890138702,
+      "seats": [
+        "soberano",
+        "arconte"
+      ],
+      "first": 1,
+      "winner": "arconte",
+      "outcome": "Dominação",
+      "turns": 27,
+      "actions": 213,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 6.584699999998975,
+        "soberano": 4.694300000000339
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 8,
+      "seed": 890142807,
+      "seats": [
+        "arconte",
+        "soberano"
+      ],
+      "first": 0,
+      "winner": "arconte",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 246,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 6.126399999998739,
+        "soberano": 5.646599999999353
+      }
+    },
+    {
+      "pair": [
+        "arconte",
+        "soberano"
+      ],
+      "index": 9,
+      "seed": 890146912,
+      "seats": [
+        "soberano",
+        "arconte"
+      ],
+      "first": 0,
+      "winner": "soberano",
+      "outcome": "Esgotamento",
+      "turns": 32,
+      "actions": 239,
+      "convergence": 0,
+      "illegalDecisions": 0,
+      "executionFailures": 0,
+      "processingMs": {
+        "aprendiz": 0,
+        "guardiao": 0,
+        "arconte": 2.8861000000008517,
+        "soberano": 7.563199999999597
+      }
+    }
+  ]
+}

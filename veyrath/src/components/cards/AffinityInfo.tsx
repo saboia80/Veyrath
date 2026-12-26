@@ -16,12 +16,18 @@ export function FactionAffinity({ info }: { info: CardInformation }) {
 
 export function CombatEstimate({ preview }: { preview: CombatPreview }) {
   return <div className="vc-combat-estimate" data-relation={preview.relation}>
+    <strong>Prévia de combate · estimativa</strong>
     <strong>{relationLabel[preview.relation]}{preview.percent > 0 ? ' +' + preview.percent + '%' : ''}</strong>
     {preview.relation === 'advantage' && preview.vulnerable && <span>Vulnerabilidade simultânea · sem penalidade</span>}
     <strong>{comparisonLabels[preview.comparison]} · ATQ {preview.attackerAttack} × {preview.defenderAttack}</strong>
+    <span className="vc-combat-explanation">{preview.comparison === 'attackerSuperior'
+      ? 'Seu ATQ é maior: a atacante não recebe Dano de Retorno.'
+      : preview.comparison === 'attackerInferior'
+        ? `Seu ATQ é menor: a atacante pode receber ${preview.returnDamage} de Dano de Retorno e ficar com ${preview.attackerRemainingResistance} de RES.`
+        : 'ATQs iguais: cada criatura causa metade do próprio ATQ antes da afinidade e das proteções.'}</span>
     <span>Base {preview.offensiveBase.toLocaleString('pt-BR')} · bônus +{preview.bonus}</span>
-    <span>Dano ofensivo {preview.damage} · proteção {preview.protection} · escudo {preview.shield}</span>
-    <span>Dano de Retorno {preview.returnDamage} · escudo {preview.attackerShield}</span>
+    <span>Dano ofensivo {preview.damage} · proteção da defensora {preview.protection} · escudo {preview.shield}</span>
+    <span>Dano de Retorno {preview.returnDamage} · escudo da atacante {preview.attackerShield}</span>
     <span>RES da defensora: {preview.resistance} → {preview.remainingResistance}</span>
     <span>RES da atacante: {preview.attackerResistance} → {preview.attackerRemainingResistance}</span>
     <strong>{preview.mutual ? 'Destruição mútua estimada' : preview.destroyed ? 'Destruição estimada da defensora'

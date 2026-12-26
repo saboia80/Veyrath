@@ -311,7 +311,7 @@ describe('Single-player e controlador de turno da IA', () => {
     state.pendingDraw = drawn
     state.pendingResolution = { owner: 0, source: card('human-source', 'alpha-017'), effects: [] }
     const markup = renderToStaticMarkup(<App initialGame={state} mode="ai" onExit={() => {}}/>)
-    expect(markup).toContain('Descarte obrigatório pendente.')
+    expect(markup).toContain('Escolha uma carta da sua mão para enviar às Ruínas e receber a nova carta.')
     expect(markup).toContain('Mão cheia — descarte obrigatório')
     expect(markup).toContain('data-card-id="alpha-001"')
     expect(markup).not.toContain('Adversário pensando...')

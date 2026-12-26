@@ -63,7 +63,7 @@ async function galleryHtml() {
   } finally { await vite.close() }
 }
 
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.svg':'image/svg+xml', '.webp':'image/webp' }
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.gif':'image/gif', '.mp4':'video/mp4', '.svg':'image/svg+xml', '.webp':'image/webp' }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const artManifest = JSON.parse(await readFile(join(root,'scripts','official-art-manifest.json'),'utf8'))
 assert.equal(artManifest.schemaVersion,1)
@@ -74,7 +74,7 @@ const artFolders = ['creatures','Spells','Convergence','molduras','Arenas','Back
 const actualOriginalPaths = []
 for (const folder of artFolders) {
   for (const name of await readdir(join(root,'src','art',folder))) {
-    if (/\.(webp|png)$/i.test(name)) actualOriginalPaths.push('src/art/'+folder+'/'+name)
+    if (/\.(webp|png|gif|mp4)$/i.test(name)) actualOriginalPaths.push('src/art/'+folder+'/'+name)
   }
 }
 assert.deepEqual(actualOriginalPaths.sort(),artManifest.assets.map(asset=>asset.path).sort(),'O manifesto deve cobrir exatamente todos os assets originais')
@@ -94,7 +94,7 @@ for (const icon of artManifest.derivedIcons) {
 }
 const built = new Set()
 for (const name of await readdir(join(dist,'assets'))) {
-  if (/\.(webp|png)$/i.test(name)) built.add(sha(await readFile(join(dist,'assets',name))))
+  if (/\.(webp|png|gif|mp4)$/i.test(name)) built.add(sha(await readFile(join(dist,'assets',name))))
 }
 const expectedBuiltAssets = [...shippedOriginals,...artManifest.derivedIcons]
 const expectedBuiltHashes = new Set(expectedBuiltAssets.map(asset=>asset.sha256))
@@ -108,13 +108,13 @@ const optimizedIconBytes = artManifest.derivedIcons.reduce((sum,asset)=>sum+asse
 assert.ok(optimizedIconBytes<sourceIconBytes*.1,'Os ícones derivados devem reduzir em pelo menos 90% o payload dos ícones')
 const emittedImages = new Map()
 for (const name of await readdir(join(dist,'assets'))) {
-  if (!/\.(webp|png)$/i.test(name)) continue
+  if (!/\.(webp|png|gif)$/i.test(name)) continue
   emittedImages.set(sha(await readFile(join(dist,'assets',name))),name)
 }
-const decodeInput = expectedBuiltAssets.map(asset=>({
+const decodeInput = expectedBuiltAssets.filter(asset=>asset.format!=='MP4').map(asset=>({
   name:emittedImages.get(asset.sha256),width:asset.width,height:asset.height,
 }))
-console.log('50 assets originais auditados; 50 imagens de produção verificadas, incluindo 6 ícones reduzidos em '+Math.round((1-optimizedIconBytes/sourceIconBytes)*100)+'%')
+console.log('50 assets originais auditados; 49 imagens e 1 vídeo verificados, incluindo 6 ícones reduzidos em '+Math.round((1-optimizedIconBytes/sourceIconBytes)*100)+'%')
 const { gallery, layouts } = await galleryHtml()
 const server = httpServer(async (req, res) => {
   try {
@@ -238,9 +238,9 @@ try {
     const img=new Image();img.onload=()=>resolve({name:record.name,width:img.naturalWidth,height:img.naturalHeight,expectedWidth:record.width,expectedHeight:record.height});
     img.onerror=()=>resolve({name:record.name,width:0,height:0,expectedWidth:record.width,expectedHeight:record.height});img.src='/assets/'+encodeURIComponent(record.name);
   })))`)
-  assert.equal(decoded.length,50)
+  assert.equal(decoded.length,49)
   assert.ok(decoded.every(img => img.width===img.expectedWidth&&img.height===img.expectedHeight), 'Todas as imagens devem decodificar nas dimensões registradas')
-  console.log('50 imagens decodificadas no Chrome com dimensões registradas')
+  console.log('49 imagens decodificadas no Chrome com dimensões registradas')
   for (const [width, height] of [[1920,1080],[1600,900],[1366,768],[1280,720]]) {
     await open(base + '/', width, height)
     await waitFor(()=>evaluate("document.querySelector('.bf-official-arena')?.complete&&document.querySelector('.bf-official-arena').naturalWidth===1344&&[...document.querySelectorAll('.vx-official-icon img')].every(i=>i.complete&&i.naturalWidth===256)"))
@@ -768,7 +768,7 @@ try {
     for(const [width,height] of [[1920,1080],[1600,900],[1366,768],[1280,720]]){
       await menuIdentity(width,height)
       assert.equal(await evaluate("document.querySelectorAll('.vx-menu-links button').length"),5)
-      await waitFor(()=>evaluate("document.querySelector('.vx-official-background')?.complete&&document.querySelector('.vx-official-background').naturalWidth===1344&&document.querySelector('.vx-official-brand')?.complete&&document.querySelector('.vx-official-brand').naturalWidth===1600"))
+      await waitFor(()=>evaluate("document.querySelector('.vx-official-background')?.readyState>=2&&document.querySelector('.vx-official-background').videoWidth>0&&document.querySelector('.vx-official-background').loop&&document.querySelector('.vx-official-brand')?.complete&&document.querySelector('.vx-official-brand').naturalWidth===1600"))
       assert.equal(await evaluate("!!document.querySelector('.vx-world,.vx-brand-name,.vx-brand-subtitle')"),false)
       assert.ok(await evaluate("[...document.querySelectorAll('.vx-menu-links button,.vx-official-brand')].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth})"))
       await shot('identidade-menu-'+width+'x'+height+'.png')
@@ -818,7 +818,7 @@ try {
       console.log(width+'x'+height+': menu, catálogo, configurações, créditos e navegação aprovados')
     }
     await menuIdentity(1366,768)
-    await evaluate("document.querySelector('.vx-official-background').src='/missing-menu-background.webp';document.querySelector('.vx-official-brand').src='/missing-menu-brand.webp'")
+    await evaluate("document.querySelector('.vx-official-background').src='/missing-menu-background.mp4';document.querySelector('.vx-official-brand').src='/missing-menu-brand.webp'")
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.officialBackground==='false'&&!!document.querySelector('.vx-world,.vx-brand-name,.vx-brand-subtitle')"))
     assert.ok(await evaluate("!!document.querySelector('.vx-world')&&!!document.querySelector('.vx-brand-name')&&!!document.querySelector('.vx-brand-subtitle')"))
     await shot('identidade-fallback-1366x768.png')
@@ -843,7 +843,7 @@ try {
     await click('.vx-home')
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.intensity==='medium'&&document.querySelector('.vx-scene').dataset.ambient==='on'"))
     await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
-    await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='off'&&getComputedStyle(document.querySelector('.vx-official-background')).animationName==='none'"))
+    await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='off'&&document.querySelector('.vx-official-background').paused"))
     await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='on'"))
     await click('.menu-duel')

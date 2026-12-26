@@ -13,14 +13,14 @@
       "sha256": "c2f87952e9fc4aeaa264ec00ee05a906261b68059a9714c6df1b2c31a6eb060e"
     },
     {
-      "path": "src/art/Backgrounds/Portal of the Great Fracture..webp",
-      "format": "WEBP",
-      "width": 1344,
-      "height": 756,
+      "path": "src/art/Backgrounds/Portal of the Great Fracture.mp4",
+      "format": "MP4",
+      "width": 1284,
+      "height": 720,
       "hasAlphaChannel": false,
       "hasTransparency": false,
-      "bytes": 133256,
-      "sha256": "54bdac5c51813f86c3535b65cff8ccd0303cb95e55a4f1a4a3a0c767c2e6c59b"
+      "bytes": 967075,
+      "sha256": "f569b0a96162b19e09b1cc09f7901a8d72f16a1a94b9964a8f6ece79b74e0fb8"
     },
     {
       "path": "src/art/Branding/VEYRATH.webp",

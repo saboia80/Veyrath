@@ -252,6 +252,51 @@ describe('Informação de afinidade', () => {
     expect(markup).not.toContain('hidden')
   })
 
+  it('explica superioridade, retorno integral e empate com os valores estimados pelo motor', () => {
+    const game = createGame(undefined, () => 0)
+    const attacker: Creature = { id:'attacker', definitionId:'alpha-004', resistance:2600, maxResistance:2600,
+      summonedTurn:1, attacked:false, modifiers:[{kind:'attack',amount:1700,expiresTurn:null,negative:false,removable:true}] }
+    const defender: Creature = { id:'defender', definitionId:'alpha-005', resistance:2200, maxResistance:2200,
+      summonedTurn:1, attacked:false, modifiers:[{kind:'attack',amount:1200,expiresTurn:null,negative:false,removable:true}] }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    let text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Prévia de combate · estimativa')
+    expect(text).toContain('ATQ 2200 × 2400')
+    expect(text).toContain('Seu ATQ é menor: a atacante pode receber 2400 de Dano de Retorno e ficar com 200 de RES.')
+    expect(text).toContain('Destruição estimada da defensora')
+    attacker.modifiers![0] = {kind:'attack',amount:1900,expiresTurn:null,negative:false,removable:true}
+    text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('ATQs iguais: cada criatura causa metade')
+    expect(text).toContain('RES da atacante: 2600 → 1400')
+    attacker.modifiers![0] = {kind:'attack',amount:2000,expiresTurn:null,negative:false,removable:true}
+    text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Seu ATQ é maior: a atacante não recebe Dano de Retorno.')
+  })
+
+  it('mostra afinidade, proteção e escudos públicos sem consultar armadilhas ou mutar a partida', () => {
+    const game = createGame(undefined, () => 0)
+    const attacker: Creature = { id:'attacker', definitionId:'alpha-003', resistance:2600,maxResistance:2600,
+      summonedTurn:1,attacked:false, modifiers:[{kind:'shield',amount:100,expiresTurn:null,negative:false,removable:true}] }
+    const defender: Creature = { id:'defender', definitionId:'alpha-007', resistance:1000,maxResistance:1000,
+      summonedTurn:1,attacked:false, modifiers:[{kind:'shield',amount:300,expiresTurn:null,negative:false,removable:true}] }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    game.players[1].creatures[1] = {id:'guard',definitionId:'alpha-011',resistance:1500,maxResistance:1500,summonedTurn:1,attacked:false}
+    game.players[1].support[0] = {id:'secret',definitionId:'alpha-023',placedTurn:1,order:0}
+    const before = JSON.stringify(game)
+    const text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Vantagem de facção +15%')
+    expect(text).toContain('proteção da defensora 200 · escudo 300')
+    expect(text).toContain('escudo da atacante 100')
+    expect(text).toContain('Efeitos ocultos podem alterar o resultado.')
+    expect(text).not.toContain('Protocolo de Emergência')
+    expect(text).not.toContain('secret')
+    expect(JSON.stringify(game)).toBe(before)
+    game.players[1].support[0] = {id:'different-secret',definitionId:'alpha-021',placedTurn:1,order:0}
+    expect(renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)).toBe(text)
+  })
+
   it('exibe as descrições oficiais atualizadas no catálogo e no Card Inspector', () => {
     const expected = [
       ['alpha-026', 'inclusive por Dano de Retorno'],

@@ -1,4 +1,12 @@
-# Contexto do projeto — Core Engine 0.9.0f
+# Contexto do projeto — Core Engine 0.10.0b
+
+## Prévia de combate explicativa — 0.10.0b
+
+A prévia apresenta como estimativas os valores já fornecidos pelo motor, explica ATQ maior, menor ou igual, identifica proteção e escudos de cada lado e alerta que efeitos ocultos podem alterar o resultado. O painel lateral ganha altura quando contém a prévia; no hover, a explicação aparece antes do perfil de afinidade. A RES prevista cobre as perdas imediatas antes das reações de destruição e outros efeitos posteriores; não é um resultado garantido. Nenhuma regra ou cálculo de combate foi alterado.
+
+## Orientação do campo — 0.10.0a
+
+O Playtest 028 aprovou a 0.9.0f. A barra de fases e o painel de Crônicas compartilham uma orientação que considera escolhas obrigatórias, resultado, turno da IA, ações em animação, seleção e ações legais do motor. Criaturas prontas, selecionadas e alvos elegíveis recebem rótulos visíveis e acessíveis; controles de criaturas que não podem atacar ficam indisponíveis. As escolhas ocultas da IA não expõem a identidade das cartas. A arena, o inspetor e a prévia de cartas permanecem em uso.
 
 ## Benchmark e estabilização — 0.9.0f
 

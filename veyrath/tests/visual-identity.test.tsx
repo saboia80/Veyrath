@@ -26,6 +26,7 @@ describe('Identidade visual e navegação',()=>{
     for(const option of MENU_OPTIONS.filter(item=>item.screen!=='setup'))expect(markup).toContain(option.label)
     expect(markup).toContain(CORE_ENGINE_VERSION)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.background)
+    expect(markup).toMatch(/<video[^>]*\bautoPlay=""[^>]*\bloop=""[^>]*\bmuted=""[^>]*\bplaysInline=""/)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.brand)
     expect(markup.match(/class="vx-official-brand"/g)).toHaveLength(1)
     expect(markup).not.toContain('class="vx-brand-name"')

@@ -13,6 +13,7 @@ import { factionLabel } from './cards/factions'
 import { ConvergenceDialog } from './components/ConvergenceDialog'
 import { ResonanceGuide } from './components/ResonanceGuide'
 import { ArenaEnvironment, AuxiliaryZones, BattleHistory, CreatureZone, DimensionalZone, PhaseBar, PlayerStatus, SupportZone } from './components/battlefield/Battlefield'
+import { duelGuidance } from './components/battlefield/duelGuidance'
 import type { CardDefinition, Command, GameState, Player, PlayerId } from './types/game'
 import type { DuelMode } from './types/duel'
 import { CardBack, CardControl } from './components/cards/Card'
@@ -119,8 +120,6 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
     ? definition(game.pendingDraw.definitionId) : null
   const visiblePendingAbility = game.pendingAbility && (mode !== 'ai' || game.pendingAbility.owner === 0)
     ? game.pendingAbility : null
-  const selectedSpell = handPlayer.hand.find(c => c.id === spell)
-  const spellDefinition = selectedSpell ? definition(selectedSpell.definitionId) : null
   const pendingAbility = visiblePendingAbility
   const abilitySource = locateCreature(game, pendingAbility?.sourceId ?? manualAbility ?? undefined)
   const abilityDefinition = abilitySource ? creatureDefinition(abilitySource.creature.definitionId).ability : null
@@ -266,9 +265,8 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
         const combatTarget = !isActor && !!attacker && game.phase === 'Combate' && !locked
         const targetMode = spellTarget || abilityTarget || combatTarget
         const zoneState = selected === c.id || manualAbility === c.id ? 'selected'
-          : targetMode ? 'target' : abilitiesBlocked(c) ? 'blocked'
-          : c.summonedTurn === game.turn ? 'new'
-          : c.attacked ? 'used' : canAttack(c, isActor) ? 'ready' : 'occupied'
+          : targetMode ? 'target' : canAttack(c, isActor) ? 'ready' : abilitiesBlocked(c) ? 'blocked'
+          : c.summonedTurn === game.turn ? 'new' : c.attacked ? 'used' : 'occupied'
         function inspect() { setInspected(card); setInspectedCreature(c!.id) }
         function click() {
           inspect()
@@ -283,7 +281,7 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
         }
         return <CreatureZone key={i} playerId={player.id} slot={i} state={zoneState} instanceId={c.id}>
           <CardControl info={info} variant="field" className={'field-card ' + (selected === c.id || manualAbility === c.id ? 'selected ' : '') + (targetMode ? 'valid-target' : '')}
-          disabled={!!game.outcome || (aiCommandsBlocked && !targetMode) || (!targetMode && (locked || (!canActivate && (game.phase !== 'Combate' || (!isActor && !selected)))))}
+          disabled={!!game.outcome || (aiCommandsBlocked && !targetMode) || (!targetMode && (locked || (!canActivate && (game.phase !== 'Combate' || (isActor ? !canAttack(c, isActor) : !attacker)))))}
           onPreview={inspect} onActivate={click} onInspect={() => openCard(card, player.id, c.id)}
           actionLabel={targetMode ? 'Escolher alvo' : canActivate ? 'Ativar habilidade' : isActor ? 'Selecionar criatura' : 'Atacar criatura'}/>
         </CreatureZone>
@@ -306,18 +304,15 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
   }
   const topPlayer = mode === 'ai' ? game.players[1] : enemy
   const bottomPlayer = mode === 'ai' ? game.players[0] : active
-  const pendingMessage = pendingCard ? 'Descarte obrigatório pendente.'
-    : pendingAbility ? 'Escolha ou dispense a habilidade pendente.'
-    : game.pendingResolution ? 'Conclua a resolução pendente.'
-    : aiCommandsBlocked && aiStatus === 'stalled' ? 'A IA pausou: não foi possível avançar com segurança.'
-    : aiCommandsBlocked ? 'Adversário pensando...' : ''
+  const pendingMessage = duelGuidance({ game, mode, aiBlocked: aiCommandsBlocked, aiStatus, animating: !!batch,
+    attackerSelected: !!attacker, spellSelected: !!spell, abilitySelected: !!manualAbility })
   return <main className="app bf-app" ref={arena}>
       <DuelAnimations batch={batch} root={arena} settings={visualSettings} onComplete={completeBatch} onCancel={cancelBatches}/>
       <header className="bf-masthead"><div className="bf-brand"><span className="bf-brand-mark" aria-hidden="true"><span>✧</span></span><div className="bf-brand-copy"><p className="eyebrow">SANTUÁRIO DA GRANDE FRATURA</p><h1>VEYRATH <span>/ DUELO</span></h1></div></div>
         <div className="masthead-controls bf-masthead-controls"><button onClick={() => setGuide(true)}>Afinidades</button><button onClick={() => setResonanceGuide(true)}>Ressonância</button><button onClick={reset}>Reiniciar</button>{onExit && <button onClick={() => { if (game.outcome || window.confirm("Encerrar esta partida e voltar ao menu?")) exitToMenu() }}>Menu</button>}</div>
       </header>
-      {aiCommandsBlocked && <p className={'ai-thinking'+(aiStatus==='stalled'?' stalled':'')} role="status" aria-live="polite">{aiStatus==='stalled'?'A IA pausou. Reinicie a partida para continuar.':'Adversário pensando...'}</p>}
-      <PhaseBar game={game} locked={locked} pendingMessage={pendingMessage}
+      {aiCommandsBlocked && <p className={'ai-thinking'+(aiStatus==='stalled'?' stalled':'')} role="status" aria-live="polite">{pendingMessage}</p>}
+      <PhaseBar game={game} locked={locked} pendingMessage={pendingCard ? 'Descarte obrigatório pendente.' : pendingMessage}
         onAdvance={() => send({ type: 'advance' })} onEndTurn={() => send({ type: 'endTurn' })}/>
       <div className="layout bf-layout">
         <div className="board bf-board">
@@ -334,8 +329,11 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
           </div>
       <div className={'bf-hand-shell' + (pendingCard ? ' discard-required' : '')}>
       <section className="hand bf-hand" data-duel-anchor={'hand-' + active.id}>
-        <div className="hand-heading"><h2>{mode==='ai'?'Sua mão':'Mão · Jogador '+(handPlayer.id+1)}</h2><span>{pendingCard ? 'Descarte obrigatório · ' : spell ? 'Escolha uma criatura aliada · ' : abilityDefinition ? 'Escolha um alvo · ' : ''}{handPlayer.hand.length}/8 cartas</span></div>
-        <div className="cards" style={{ '--hand-count': Math.max(1, handPlayer.hand.length) } as CSSProperties}>{handPlayer.hand.map(c => {
+        <div className="hand-heading">{pendingCard
+          ? <div className="discard-heading"><h2>Mão cheia — descarte obrigatório</h2><p>Escolha uma carta da sua mão para enviar às Ruínas e receber a nova carta.</p></div>
+          : <h2>{mode==='ai'?'Sua mão':'Mão · Jogador '+(handPlayer.id+1)}</h2>}
+          <span>{pendingCard ? 'Escolha uma das ' + handPlayer.hand.length + ' cartas' : (spell ? 'Escolha uma criatura aliada · ' : abilityDefinition ? 'Escolha um alvo · ' : '') + handPlayer.hand.length + '/8 cartas'}</span></div>
+        <div className="cards" style={{ '--hand-count': Math.max(1, handPlayer.hand.length + (pendingCard ? 1 : 0)) } as CSSProperties}>{handPlayer.hand.map(c => {
           const card = definition(c.definitionId)
           const info = cardInformation(card, { game, owner: handPlayer.id, useEffectiveCost: true })
           function inspect() { setInspected(card); setInspectedCreature(null) }
@@ -343,12 +341,13 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
             disabled={!!game.outcome || !!game.pendingAbility || (aiCommandsBlocked && !humanPendingChoice) || (!pendingCard && (game.phase !== 'Preparação' || game.active !== handPlayer.id))}
             onPreview={inspect} onActivate={() => selectHand(c.id, card)} onInspect={() => openCard(card, handPlayer.id, undefined, true)}
             actionLabel={pendingCard ? 'Descartar' : card.kind === 'creature' ? 'Invocar' : card.kind === 'spell' ? 'Ativar magia' : 'Posicionar armadilha'}/>
-        })}</div>
+        })}
+          {pendingCard && <div className="pending-draw" role="group" aria-label="Nova carta comprada"><span className="pending-draw-label">✦ Nova carta</span><CardControl info={cardInformation(pendingCard, { game, owner: handPlayer.id, useEffectiveCost: true })} variant="preview" className="pending-card-control" onInspect={() => openCard(pendingCard, handPlayer.id, undefined, true)}/></div>}
+        </div>
       </section>
-      {pendingCard && <div className="pending-draw" role="status"><div><strong>Mão cheia — descarte obrigatório</strong><p>Escolha uma carta da mão para receber a nova carta.</p></div><CardControl info={cardInformation(pendingCard, { game, owner: handPlayer.id, useEffectiveCost: true })} variant="preview" className="pending-card-control" onInspect={() => openCard(pendingCard, handPlayer.id, undefined, true)}/></div>}
       </div>
     </div>
-    <BattleHistory game={game} instruction={pendingCard ? 'Descarte uma carta da mão para concluir a compra.' : abilityDefinition ? abilityDefinition.name + ' · Selecione um alvo destacado.' : spellDefinition ? 'Escolha uma criatura aliada para ' + spellDefinition.name + '.' : game.phase === 'Preparação' ? 'Selecione uma carta ou habilidade.' : game.phase === 'Combate' ? 'Selecione sua criatura e depois um alvo adversário.' : 'Avance para a próxima fase.'}>
+    <BattleHistory game={game} instruction={pendingCard ? '' : pendingMessage}>
       {pendingAbility ? <button className="cancel-selection" onClick={() => send({ type: 'chooseAbilityTarget' })}>Dispensar habilidade opcional</button> : (spell || manualAbility) && <button className="cancel-selection" onClick={clearSelection}>Cancelar seleção</button>}
       {inspected && <section className="card-inspector" data-faction={inspected.faction}><small>{kindLabel[inspected.kind]} · {factionLabel(inspected)}</small><strong>{inspected.name}</strong><p>{description(inspected)}</p>
         {inspectedCombat && <CombatEstimate preview={inspectedCombat}/>}

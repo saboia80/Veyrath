@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MENU_OPTIONS, type Screen } from '../../visual/navigation'
 import { reducedMotion, type VisualSettings } from '../../visual/settings'
 import { CORE_ENGINE_VERSION } from '../../version'
@@ -23,12 +23,19 @@ const menuItems: MainMenuItem[] = MENU_OPTIONS.flatMap((option,index):MainMenuIt
 export function DimensionalScene({ambient,intensity,backgroundUrl}:{ambient:boolean;intensity:VisualSettings['intensity'];backgroundUrl?:string}){
   const [failedBackground,setFailedBackground]=useState<string>()
   const [hidden,setHidden]=useState(()=>typeof document!=='undefined'&&document.hidden)
+  const backgroundVideo=useRef<HTMLVideoElement>(null)
   const showOfficialBackground=!!backgroundUrl&&failedBackground!==backgroundUrl
   useEffect(()=>{
     const update=()=>setHidden(document.hidden)
     document.addEventListener('visibilitychange',update)
     return ()=>document.removeEventListener('visibilitychange',update)
   },[])
+  useEffect(()=>{
+    const video=backgroundVideo.current
+    if(!video)return
+    if(ambient&&!hidden)void video.play().catch(()=>{})
+    else video.pause()
+  },[ambient,hidden,backgroundUrl,showOfficialBackground])
   return <div className="vx-scene" aria-hidden="true" data-ambient={ambient&&!hidden?'on':'off'} data-intensity={intensity} data-official-background={showOfficialBackground?'true':'false'}>
     {!showOfficialBackground&&<><div className="vx-nebula"/><div className="vx-horizon"/><div className="vx-stars">{particles.map((p,i)=><i key={i} style={{left:p.left,top:p.top,animationDelay:p.delay,animationDuration:p.duration}}/>)}</div>
     <svg className="vx-world" viewBox="0 0 1000 840" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
@@ -65,7 +72,7 @@ export function DimensionalScene({ambient,intensity,backgroundUrl}:{ambient:bool
       <g stroke="#c6a56b" strokeOpacity=".64" fill="#131825"><path d="M382 701 411 667 430 674 430 709 400 719Z M640 674l19-7 29 34-18 18-30-10Z"/><path d="M425 728h219l42 16-150 29-154-29z"/></g>
       <g fill="#a66cff" opacity=".45"><circle cx="220" cy="520" r="3"/><circle cx="840" cy="378" r="2"/><circle cx="360" cy="166" r="3"/><circle cx="784" cy="596" r="2"/><circle cx="323" cy="651" r="2"/></g>
     </svg></>}
-    {showOfficialBackground&&backgroundUrl&&<img className="vx-official-background" src={backgroundUrl} alt="" onError={()=>setFailedBackground(backgroundUrl)}/>}
+    {showOfficialBackground&&backgroundUrl&&<video ref={backgroundVideo} className="vx-official-background" src={backgroundUrl} autoPlay={ambient&&!hidden} loop muted playsInline preload="auto" onError={()=>setFailedBackground(backgroundUrl)}/>}
     <div className="vx-scene-vignette"/>
   </div>
 }

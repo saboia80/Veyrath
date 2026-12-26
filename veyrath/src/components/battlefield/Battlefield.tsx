@@ -102,8 +102,10 @@ export function CreatureZone({ playerId, slot, state, children, instanceId }: {
   instanceId?: string
   children?: ReactNode
 }) {
-  return <div className="bf-creature-zone" data-duel-anchor={'field-' + playerId + '-' + slot} data-field-instance={instanceId} data-state={state} aria-label={`Zona de criatura ${slot + 1} do Jogador ${playerId + 1}${state === 'empty' ? ', vazia' : ''}`}>
+  const indicator = state === 'selected' ? 'Selecionada' : state === 'target' ? 'Alvo elegível' : state === 'ready' ? 'Pronta para atacar' : undefined
+  return <div className="bf-creature-zone" data-duel-anchor={'field-' + playerId + '-' + slot} data-field-instance={instanceId} data-state={state} aria-label={`Zona de criatura ${slot + 1} do Jogador ${playerId + 1}${state === 'empty' ? ', vazia' : indicator ? ', ' + indicator : ''}`}>
     {children ?? <><span className="bf-zone-rune" aria-hidden="true">◇</span><small>CRIATURA {String(slot + 1).padStart(2, '0')}</small><span className="bf-empty-label">Zona disponível</span></>}
+    {indicator && <span className="bf-zone-indicator" aria-hidden="true">{indicator}</span>}
   </div>
 }
 
@@ -162,7 +164,7 @@ export function PhaseBar({ game, locked, pendingMessage, onAdvance, onEndTurn }:
         <span className="bf-phase-number" data-step={String(index + 1).padStart(2, '0')} aria-hidden="true"/><span>{phase}</span>
       </li>)}</ol></nav>
     <div className="bf-phase-actions">
-      <span className="bf-phase-status" role="status">{pendingMessage || 'Ações disponíveis conforme a fase.'}</span>
+      <span className="bf-phase-status" role="status" aria-live="polite">{pendingMessage}</span>
       <div className="controls"><button className="bf-advance" disabled={locked} onClick={onAdvance}>Avançar fase <span aria-hidden="true">→</span></button>
         <button disabled={locked} onClick={onEndTurn}>Encerrar turno</button></div>
     </div>
@@ -181,7 +183,7 @@ export function BattleHistory({ game, instruction, children }: {
         {open ? 'Recolher' : `Histórico · ${game.history.length}`}<span aria-hidden="true">{open ? '⌃' : '⌄'}</span>
       </button>
     </div>
-    <p className="bf-instruction">{instruction}</p>
+    {instruction && <p className="bf-instruction">{instruction}</p>}
     {children}
     <ol id="bf-history-events" className="bf-history-events" aria-label="Eventos anteriores da partida" hidden={!open}>
       {[...game.history].reverse().map((event, index) => <li key={game.history.length - index}>{event}</li>)}

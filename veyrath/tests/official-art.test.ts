@@ -42,7 +42,7 @@ describe('Integração de arte oficial', () => {
     }
     expect(manifest.assets.map(asset => asset.path)).toEqual(expect.arrayContaining([
       'src/art/Arenas/Sanctuary of the Great Fracture..webp',
-      'src/art/Backgrounds/Portal of the Great Fracture..webp',
+      'src/art/Backgrounds/Portal of the Great Fracture.mp4',
       'src/art/Branding/VEYRATH.webp',
       'src/art/Icons/Convergence..webp',
       'src/art/Icons/Essence..webp',

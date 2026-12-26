@@ -6,12 +6,13 @@ import { deckValidation } from '../../decks/validation'
 import { deckStatistics } from '../../decks/statistics'
 import { normalize } from '../../decks/catalog'
 import type { SavedDeck } from '../../decks/types'
+import { DeckValidityBadge } from './DeckValidityBadge'
 export function DeckSummary({deck}:{deck:SavedDeck}){
   const featured=deck.featured??deck.main[0]??deck.convergence[0]
   const validation=deckValidation(deck),stats=deckStatistics(deck)
   const hybridFactions=[...new Set(deck.convergence.flatMap(id=>cardFactions(definition(id))))]
   return <div className="db-summary">{featured?<img src={cardInformation(definition(featured)).fullArt} alt={'Destaque: '+definition(featured).name}/>:<div className="db-empty-art">◇</div>}
-    <div><h3>{deck.name}</h3><small>{deck.preset?'Predefinido · ':''}{deck.format.toUpperCase()} · {new Date(deck.updatedAt).toLocaleDateString('pt-BR')}</small><p>{deck.main.length}/20 principal · {deck.convergence.length}/10 Convergência</p><p>{Object.keys(stats.factions).join(' · ')||'Sem facções no deck principal'}</p>{hybridFactions.length>0&&<small>Facções híbridas: {hybridFactions.join(' · ')}</small>}<strong className={validation.valid?'db-good':'db-warn'}>{validation.valid?'Válido para duelo':'Rascunho / inválido'}</strong></div></div>
+    <div><h3>{deck.name}</h3><small>{deck.preset?'Predefinido · ':''}{deck.format.toUpperCase()} · {new Date(deck.updatedAt).toLocaleDateString('pt-BR')}</small><p>{deck.main.length}/20 principal · {deck.convergence.length}/10 Convergência</p><p>{Object.keys(stats.factions).join(' · ')||'Sem facções no deck principal'}</p>{hybridFactions.length>0&&<small>Facções híbridas: {hybridFactions.join(' · ')}</small>}{validation.valid?<DeckValidityBadge/>:<strong className="db-warn">Rascunho / inválido</strong>}</div></div>
 }
 export function DeckLibrary({decks,onOpen,onCreate,onDuplicate,onDelete,onExport,onImport,onDuel}:{decks:SavedDeck[];onOpen:(d:SavedDeck)=>void;onCreate:(name:string)=>void;onDuplicate:(d:SavedDeck)=>void;onDelete:(d:SavedDeck)=>void;onExport:(d:SavedDeck)=>void;onImport:(file:File)=>void;onDuel:(d:SavedDeck)=>void}){
   const [query,setQuery]=useState(''),[order,setOrder]=useState('name'),[name,setName]=useState('')

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AudioController } from './controller'
-import { AUDIO_KEY, readAudio, saveAudio, type AudioSettings } from './settings'
+import { AUDIO_KEY, readAudio, saveAudio, validStoredAudio, type AudioSettings } from './settings'
 import type { UiId } from './registry'
 
 import { Session } from './session'
@@ -21,9 +21,15 @@ function interaction(target: EventTarget | null): UiId | undefined {
   if (node.matches('.bf-masthead-controls button,.vx-setting-footer button,.vx-setting-row select,.db-setup button,.db-header button')) return 'click'
 }
 
-export function AudioRoot({children}:{children:ReactNode}) {
-  const [settings,setSettings] = useState(readAudio)
-  const [saved,setSaved] = useState(true)
+export function AudioRoot({children,storage}:{children:ReactNode;storage?:Pick<Storage,'getItem'|'setItem'>}) {
+  const [settings,setSettings] = useState(() => readAudio(storage))
+  const [invalidStoredAudio] = useState(() => {
+    try {
+      const raw = (storage ?? localStorage).getItem(AUDIO_KEY)
+      return !validStoredAudio(raw)
+    } catch { return true }
+  })
+  const [saved,setSaved] = useState(!invalidStoredAudio)
   const [engine] = useState(() => new AudioController(settings))
   const [status,setStatus] = useState(engine.status)
   useEffect(() => {
@@ -37,13 +43,13 @@ export function AudioRoot({children}:{children:ReactNode}) {
       if (cue) engine.play(cue)
     }
     const visibility = () => engine.visibility(document.hidden)
-    const storage = (event: StorageEvent) => {
-      if (event.key !== AUDIO_KEY) return
-      const next = readAudio()
+    const onStorage = (event: StorageEvent) => {
+      if (storage || event.key !== AUDIO_KEY) return
+      const next = readAudio(storage)
       engine.configure(next)
       setSettings(next)
     }
-    window.addEventListener('storage', storage)
+    window.addEventListener('storage', onStorage)
     const hide = () => engine.visibility(true)
     if (document.hidden) hide()
     window.addEventListener('pointerdown', unlock, true)
@@ -59,15 +65,15 @@ export function AudioRoot({children}:{children:ReactNode}) {
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pagehide', hide)
       window.removeEventListener('pageshow', visibility)
-      window.removeEventListener('storage', storage)
+      window.removeEventListener('storage', onStorage)
       detach()
       engine.dispose()
     }
-  }, [engine])
+  }, [engine, storage])
   function update(next: AudioSettings) {
     engine.configure(next)
     setSettings(next)
-    setSaved(saveAudio(next))
+    setSaved(!invalidStoredAudio && saveAudio(next, storage))
     if (!next.muted && next.master && !engine.running) engine.unlock()
   }
   return <Session.Provider value={{ engine, settings, update, status, saved }}>

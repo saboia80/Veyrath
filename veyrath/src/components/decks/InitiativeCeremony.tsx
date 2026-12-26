@@ -6,6 +6,7 @@ import type { PlayerId } from '../../types/game'
 import type { DuelMode } from '../../types/duel'
 import type { VisualSettings } from '../../visual/settings'
 import { DimensionalScene } from '../visual/MainMenu'
+import initiativeBackground from '../../assets/initiative-background.mp4'
 import './initiative.css'
 
 export function InitiativeCeremony({ mode, settings, random, onStart, onExit }: {
@@ -34,11 +35,12 @@ export function InitiativeCeremony({ mode, settings, random, onStart, onExit }: 
 
   return <main className="db-shell vx-shell vx-initiative-shell" data-reduced-motion={settings.reducedMotion ? 'true' : 'false'}>
     <section className="vx-initiative">
-      <DimensionalScene ambient={settings.ambient && !settings.reducedMotion} intensity={settings.intensity}/>
+      <DimensionalScene ambient={settings.ambient && !settings.reducedMotion} intensity={settings.intensity} backgroundUrl={initiativeBackground}/>
       <div className="vx-initiative-content">
         <p className="vx-initiative-eyebrow">SANTUÁRIO DA GRANDE FRATURA</p>
         <h1>Sorteio da iniciativa</h1>
         <p className="vx-initiative-intro">Cada jogador recebe um número de 1 a 100. O maior número inicia o duelo.</p>
+        <img className="vx-initiative-coin" src="/src/assets/initiative-coin.png" alt="" aria-hidden="true" />
         <div className="vx-initiative-panels">
           {([0, 1] as const).map(player => {
             const isWinner = winner === player

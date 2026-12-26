@@ -8,6 +8,7 @@ import { inclusionError, changeDeck, deckValidation } from '../../decks/validati
 import { deckStatistics, compatibility } from '../../decks/statistics'
 import type { SavedDeck } from '../../decks/types'
 import { ALPHA_FORMAT } from '../../engine/validation/deck'
+import { DeckValidityBadge } from './DeckValidityBadge'
 
 export function DeckBuilder({deck, onChange, onInspect, readonly=false}:{
   deck:SavedDeck;onChange:(deck:SavedDeck)=>void;onInspect:(card:CardDefinition)=>void;readonly?:boolean
@@ -42,7 +43,7 @@ export function DeckBuilder({deck, onChange, onInspect, readonly=false}:{
       <h4>Facções · principal</h4>{Object.entries(factionIdentity).map(([f,identity])=><div key={f} className="db-faction-stat"><span style={{color:identity.color}}>{f}</span><b>{stats.factions[f]??0}</b></div>)}
       <h4>Composição híbrida</h4><div className="db-hybrid-composition">{Object.entries(stats.hybrids).map(([f,n])=><p key={f}>{f}: {n}</p>)}</div>
       <p>ATQ médio {stats.averageAttack.toFixed(0)} · RES média {stats.averageResistance.toFixed(0)}</p><p>Criaturas por custo: {Object.entries(stats.creatureCurve).map(([cost,n])=>cost+': '+n).join(' · ')||'—'}</p>
-      <h4>Validação</h4>{validation.errors.map((issue,i)=><p key={i} className="db-warn">{issue.message}</p>)}{validation.warnings.map((warning,i)=><p className="db-muted" key={i}>{warning}</p>)}{validation.valid&&<p className="db-good">Deck válido para duelo.</p>}</section>
+      <h4>Validação</h4>{validation.errors.map((issue,i)=><p key={i} className="db-warn">{issue.message}</p>)}{validation.warnings.map((warning,i)=><p className="db-muted" key={i}>{warning}</p>)}{validation.valid&&<DeckValidityBadge>Deck válido para duelo.</DeckValidityBadge>}</section>
     </div>
   </div>
 }

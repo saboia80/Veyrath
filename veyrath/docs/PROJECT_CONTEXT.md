@@ -1,5 +1,13 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Preparação do duelo local
+
+A preparação local usa o salão fornecido pelo criador como fundo, painéis escuros com detalhes dourados e os resumos reais dos decks do perfil ativo. Os dois seletores continuam independentes, aceitam o mesmo deck válido e mantêm o bloqueio para rascunhos inválidos. Iniciar leva ao Sorteio Dimensional existente. O modo contra IA conserva sua preparação e seleção de dificuldade.
+
+## Menu e perfis locais
+
+O menu mantém o vídeo e a navegação existentes e apresenta a barra de perfil local, saldos independentes de Essence e Resonance e acesso às configurações. `src/profiles/storage.ts` mantém o registro versionado e identificadores estáveis. Na primeira abertura, a migração grava e verifica uma cópia das três chaves antigas antes de copiá-las ao perfil inicial; as chaves originais não são removidas. Decks, áudio, opções visuais e seleção de decks usam chaves separadas por perfil no `localStorage`. A troca está disponível no menu, preservando as proteções existentes durante edição e duelo. Os saldos iniciam em zero, sem economia implementada.
+
 ## Prévia de combate explicativa — 0.10.0b
 
 A prévia apresenta como estimativas os valores já fornecidos pelo motor, explica ATQ maior, menor ou igual, identifica proteção e escudos de cada lado e alerta que efeitos ocultos podem alterar o resultado. O painel lateral ganha altura quando contém a prévia; no hover, a explicação aparece antes do perfil de afinidade. A RES prevista cobre as perdas imediatas antes das reações de destruição e outros efeitos posteriores; não é um resultado garantido. Nenhuma regra ou cálculo de combate foi alterado.

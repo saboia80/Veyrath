@@ -57,7 +57,7 @@ describe('Single-player e controlador de turno da IA', () => {
     expect(setup).toContain('Iniciar duelo contra IA')
 
     const local = renderToStaticMarkup(<DuelSetup decks={decks} mode="local" onStart={() => {}}/>)
-    expect(local).toContain('Preparação do duelo local')
+    expect(local).toContain('Preparação do Duelo Local')
     expect(local).toContain('Deck do Jogador 1')
     expect(local).toContain('Deck do Jogador 2')
   })

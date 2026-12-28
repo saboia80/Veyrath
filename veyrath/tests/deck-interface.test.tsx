@@ -7,10 +7,10 @@ import { initialDecks } from '../src/decks/presets'
 import { newDeck } from '../src/decks/types'
 import { officialArtByCard } from '../src/cards/artwork'
 describe('Deck Builder — interface',()=>{
-  it('catálogo de 35 artes oficiais e limites de um rascunho vazio',()=>{
+  it('catálogo de artes oficiais e limites de um rascunho vazio',()=>{
     const deck=newDeck('Vazio')
     const markup=renderToStaticMarkup(<DeckBuilder deck={deck} onChange={()=>{}} onInspect={()=>{}}/>)
-    expect((markup.match(/data-catalog-card=/g)??[]).length).toBe(35)
+    expect((markup.match(/data-catalog-card=/g)??[]).length).toBe(Object.keys(officialArtByCard).length)
     for(const url of Object.values(officialArtByCard))expect(markup).toContain(url)
     expect(markup).toContain('0/20');expect(markup).toContain('0/10')
     expect(markup).toContain('Pesquisar cartas');expect(markup).toContain('Não definida')

@@ -1,4 +1,5 @@
 import { calculateAffinityDamage } from '../rules/affinity'
+import type { CreatureDefinition } from '../../types/game'
 import type { FactionSet } from '../rules/affinity'
 
 export type CombatComparison = 'attackerSuperior' | 'attackerInferior' | 'equal'
@@ -71,4 +72,10 @@ export function estimateCombatLosses(
     mutual: destroyed && attackerDestroyed,
     excess: Math.max(0, effectiveDamage - defender.resistance),
   }
+}
+
+export function attackTargetBonus(card: CreatureDefinition, blocked: boolean, target: { shield: number; resistance: number; maxResistance: number }): number {
+  const bonus = card.ability.combatBonus
+  if (blocked || !bonus) return 0
+  return (bonus.condition === 'shielded' ? target.shield > 0 : target.resistance < target.maxResistance) ? bonus.amount : 0
 }

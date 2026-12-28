@@ -83,7 +83,7 @@ function MenuBrand({brandUrl}:{brandUrl?:string}){
   ? <img className="vx-official-brand" src={brandUrl} alt="Veyrath — Ecos da Grande Fratura" onError={()=>setFailedBrand(brandUrl)}/>
   : <Brand/>
 }
-export function MainMenu({settings,onNavigate,onStartMode,backgroundUrl,brandUrl,profileMenu}:{settings:VisualSettings;onNavigate:(screen:Screen)=>void;onStartMode?:(mode:DuelMode)=>void;backgroundUrl?:string;brandUrl?:string;profileMenu?:ProfileMenuProps}){
+export function MainMenu({settings,onNavigate,onStartMode,onTutorial,backgroundUrl,brandUrl,profileMenu}:{settings:VisualSettings;onNavigate:(screen:Screen)=>void;onStartMode?:(mode:DuelMode)=>void;onTutorial?:()=>void;backgroundUrl?:string;brandUrl?:string;profileMenu?:ProfileMenuProps}){
  const [systemReduced,setSystemReduced]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  useEffect(()=>{
    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -97,7 +97,7 @@ export function MainMenu({settings,onNavigate,onStartMode,backgroundUrl,brandUrl
   {profileMenu&&<ProfileMenu {...profileMenu} onSettings={()=>onNavigate('settings')}/>}
   <div className="vx-menu-content"><MenuBrand brandUrl={brandUrl}/>
     <div className="vx-divider"><i/> <span>✧</span><i/></div>
-    <nav aria-label="Navegação principal" className="vx-menu-links">{menuItems.map((item,index)=><button className={'vx-menu-button menu-'+(item.screen==='setup'?'duel':item.screen)+(index===0?' primary':'')} key={item.key} onClick={()=>{if(item.mode){if(onStartMode)onStartMode(item.mode);else onNavigate('setup')}else onNavigate(item.screen)}}><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[item.iconIndex]}/></svg><span>{item.label}</span><span aria-hidden="true" className="vx-menu-arrow">›</span></button>)}</nav>
+    <nav aria-label="Navegação principal" className="vx-menu-links">{menuItems.map((item,index)=><button className={'vx-menu-button menu-'+(item.screen==='setup'?'duel':item.screen)+(index===0?' primary':'')} key={item.key} onClick={()=>{if(item.mode){if(onStartMode)onStartMode(item.mode);else onNavigate('setup')}else onNavigate(item.screen)}}><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[item.iconIndex]}/></svg><span>{item.label}</span><span aria-hidden="true" className="vx-menu-arrow">›</span></button>)}{onTutorial&&<button className="vx-menu-button" onClick={onTutorial}><svg aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor"><path d={shapes[2]}/></svg><span>Aprender a jogar</span></button>}</nav>
   </div>
   <footer className="vx-menu-footer"><span>VEYRATH <b> / </b> ALPHA</span><span>CORE ENGINE {CORE_ENGINE_VERSION}</span></footer>
  </section>

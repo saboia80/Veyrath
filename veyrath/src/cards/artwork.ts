@@ -1,5 +1,6 @@
 import { alpha } from './alpha'
 import { alpha002 } from './alpha002'
+import { newCreatures } from './newCreatures'
 import type { CardDefinition, Faction } from '../types/game'
 
 export const factionArtwork: Record<Faction, string> = {
@@ -47,6 +48,49 @@ export const officialCardFiles = {
   'alpha-033': 'Convergence/Elytron, Serafim Mecânico.webp',
   'alpha-034': 'Convergence/Nexzhar, Inteligência Arcana.webp',
   'alpha-035': 'Convergence/Aethyra, Deusa da Ressonância.webp',
+  'art-001': 'creatures/Broto Vigia.webp',
+  'art-002': 'creatures/Besta da Fenda Sombria.webp',
+  'art-003': 'creatures/Acólita do Eclipse.webp',
+  'art-004': 'creatures/Coruja da Mata Antiga.webp',
+  'art-005': 'creatures/Cervo da Aurora Verde.webp',
+  'art-006': 'creatures/Ancião das Copas.webp',
+  'art-007': 'creatures/Ceifador Errante.webp',
+  'art-008': 'creatures/Fera do Véu Partido.webp',
+  'art-009': 'creatures/Verme Devoralmas.webp',
+  'art-010': 'Spells/Seiva Renovadora.webp',
+  'art-011': 'Spells/Garras da Floresta.webp',
+  'art-012': 'Spells/Casca Ancestral.webp',
+  'art-013': 'Spells/Espinhos Ocultos.webp',
+  'art-014': 'Spells/Barreira de Raízes.webp',
+  'art-015': 'creatures/Serpente do Musgo.webp',
+  'art-016': 'creatures/Mantícora das Vinhas.webp',
+  'art-017': 'creatures/Semente Errante.webp',
+  'art-018': 'creatures/Druida de Verdan.webp',
+  'art-019': 'creatures/Basilisco de Pedra Viva.webp',
+  'art-020': 'creatures/Rhazek, Arauto das Cinzas.webp',
+  'art-021': 'Spells/Névoa Vital.webp',
+  'art-022': 'creatures/Lobo das Raízes.webp',
+  'art-023': 'creatures/Vigia das Ruínas.webp',
+  'art-024': 'creatures/Sentinela do Abismo.webp',
+  'art-025': 'creatures/Colosso de Raizfunda.webp',
+  'art-026': 'creatures/Devorador de Ecos.webp',
+  'art-027': 'creatures/Dragão do Coração Verde.webp',
+  'art-028': 'creatures/Javali Rochadura.webp',
+  'art-029': 'creatures/Carrasco do Crepúsculo.webp',
+  'art-030': 'creatures/Urso Cascaferro.webp',
+  'art-031': 'creatures/Guardião dos Esporos.webp',
+  'art-032': 'creatures/Hidra das Nascentes.webp',
+  'art-033': 'creatures/Mãe dos Sussurros.webp',
+  'art-034': 'creatures/Cavaleiro do Luto.webp',
+  'art-035': 'creatures/Eldravar, Espírito da Floresta Eterna.webp',
+  'art-036': 'creatures/Oráculo das Cinzas.webp',
+  'art-037': 'Spells/Crescimento Selvagem.webp',
+  'art-038': 'Spells/Chamado das Raízes.webp',
+  'art-039': 'Spells/Despertar da Floresta.webp',
+  'art-040': 'Spells/Reação da Floresta.webp',
+  'art-041': 'Spells/Pacto da Mata Viva.webp',
+  'art-042': 'creatures/Rastejante do Véu.webp',
+  'art-043': 'Spells/Última Semente.webp',
 } as const
 
 export const officialFrameFiles = {
@@ -88,7 +132,7 @@ export function resolveAssetRegistry(
   return { urls, errors }
 }
 // Both official collections are complete.
-const expectedCardArt = [...alpha, ...alpha002].map(card => card.id)
+const expectedCardArt = [...alpha, ...alpha002, ...newCreatures].map(card => card.id)
 const cards = resolveAssetRegistry(officialCardFiles, assetModules, expectedCardArt)
 const frames = resolveAssetRegistry(officialFrameFiles, assetModules, Object.keys(officialFrameFiles))
 export const officialArtByCard: Readonly<Partial<Record<string, string>>> = Object.freeze(cards.urls)

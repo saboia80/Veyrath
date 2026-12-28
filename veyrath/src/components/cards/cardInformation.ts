@@ -21,6 +21,9 @@ export const factionIdentity: Record<Faction, { icon: string; color: string }> =
   Arcana: { icon: '◇', color: '#ba93ef' },
 }
 const abilityTiming = {
+  continuous: 'Efeito contínuo em campo',
+  allyCombatDeath: 'Quando outra aliada for destruída em combate',
+  combatSurvived: 'Após sobreviver a um combate',
   summoned: 'Na invocação',
   renewal: 'Renovação própria',
   turnEnd: 'Encerramento próprio',
@@ -80,7 +83,7 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
   const base = { definition: card, affinity, fullArt: officialArtByCard[card.id], frame: card.convergence ? officialConvergenceFrame : officialFrameByFaction[card.faction], artwork: artworkSources(card), cost, originalCost: card.convergence?.essence ?? card.cost! }
   if (card.kind === 'spell') return {
     ...base, abilityName: card.dimensional ? 'Efeito dimensional' : 'Efeito da magia', description: card.description,
-    conditions: ['Preparação própria', card.target === 'ally' ? 'Alvo: criatura aliada' : 'Sem alvo', ...(card.dimensional ? ['Permanece na zona dimensional'] : []), ...(card.effects.some(effect => effect.kind === 'sacrifice') ? ['Sacrifício durante a resolução do efeito, após possível anulação'] : [])],
+    conditions: [card.combatPlayable ? 'Preparação ou Combate próprios' : 'Preparação própria', card.target === 'ally' ? 'Alvo: criatura ' + (card.targetFaction ? card.targetFaction + ' ' : '') + 'aliada' : card.target === 'ruinsCreature' ? 'Alvo: criatura elegível nas suas Ruínas' : 'Sem alvo', ...(card.dimensional ? ['Permanece na zona dimensional'] : []), ...(card.effects.some(effect => effect.kind === 'sacrifice') ? ['Sacrifício durante a resolução do efeito, após possível anulação'] : [])],
     additionalCosts: [], limit: card.dimensional ? 'Primeira magia elegível do turno próprio' : 'Uma resolução por ativação',
   }
   if (card.kind === 'trap') return {
@@ -89,20 +92,23 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
     additionalCosts: [], limit: 'Uma ativação por posicionamento',
   }
   const ability = card.ability
-  const conditions = [abilityTiming[ability.trigger]]
+  const conditions = [ability.protectSelf ? 'Dano de ataque inimigo contra esta criatura' : ability.trigger === 'sacrifice' && ability.target?.kind === 'allyFactionOther' ? 'Quando esta criatura for sacrificada' : abilityTiming[ability.trigger]]
   if (ability.target?.kind === 'ruins') conditions.push('Alvo: criatura própria nas Ruínas, custo até ' + ability.target.maxCost + ', espaço livre')
   if (ability.target?.kind === 'enemy') conditions.push('Alvo: criatura inimiga' + (ability.target.maxResistance === undefined ? '' : ' com até ' + ability.target.maxResistance + ' RES atual'))
+  if (ability.target?.kind === 'ally') conditions.push('Alvo: criatura aliada em campo')
+  if (ability.target?.kind === 'allyFactionOther') conditions.push('Alvo: outra criatura ' + ability.target.faction + ' aliada')
   if (ability.target?.kind === 'allyOther') conditions.push('Alvo: outra criatura aliada em campo')
+  if (ability.target?.kind === 'creatureRuinsToHand') conditions.push('Alvo: criatura ' + ability.target.faction + ' nas Ruínas, com espaço na mão')
   if (ability.target?.kind === 'instantSpellRuins') conditions.push('Alvo: magia instantânea própria nas Ruínas, espaço na mão')
   if (ability.requiresDamagedCore) conditions.push('Núcleo Vital com vida a recuperar')
   if (card.convergence) conditions.unshift('Fusão · ' + card.convergence.factions.join(' + ') + ' · materiais convencionais de custo original ≥ ' + card.convergence.minOriginalCost,
     card.convergence.essence + ' Essências + ' + card.convergence.resonance + ' Ressonâncias')
-  if (ability.target && ability.trigger === 'summoned') conditions.push('Escolha opcional')
+  if (ability.target && ability.trigger === 'summoned') conditions.push(ability.requiredTarget ? 'Escolha obrigatória quando houver alvo' : 'Escolha opcional')
   const limit = ability.limit ? ability.limit.count + (ability.limit.count === 1 ? ' ativação' : ' ativações') + ' por turno · ' + (ability.limit.scope === 'player' ? 'por jogador' : 'por instância') : 'Conforme a condição de ativação'
   const information: CardInformation = {
     ...base, abilityName: ability.name, description: ability.description + (card.rupture ? ' Ruptura: ao destruir uma inimiga em combate, o dano excedente atinge o Núcleo adversário.' : ''),
     conditions, additionalCosts: ability.resonanceCost ? [ability.resonanceCost + ' Ressonâncias'] : [], limit,
-    stats: { originalAttack: card.attack, currentAttack: creature ? currentAttack(creature) : card.attack,
+    stats: { originalAttack: card.attack, currentAttack: creature ? currentAttack(creature, game) : card.attack,
       resistance: creature?.resistance ?? card.resistance, maxResistance: creature?.maxResistance ?? card.resistance, originalResistance: card.resistance },
   }
   if (game && owner !== undefined && creature) {

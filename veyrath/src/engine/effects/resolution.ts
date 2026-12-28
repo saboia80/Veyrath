@@ -14,6 +14,8 @@ export interface TriggerEvent {
   actor: PlayerId
   attackerId?: string
   defenderId?: string
+  destroyedDefinitionId?: string
+  returnedDamage?: boolean
   damage: number
   cancelled: boolean
 }
@@ -21,12 +23,14 @@ interface Context {
   owner: PlayerId
   source: CardInstance
   targetId?: string
+  secondaryTargetId?: string
   event?: TriggerEvent
   abilityId?: string
 }
 function creatureId(context: Context, target: CreatureTarget): string | undefined {
   switch (target) {
     case 'chosen': return context.targetId
+    case 'secondary': return context.secondaryTargetId
     case 'attacker': return context.event?.attackerId
     case 'defender': return context.event?.defenderId
     case 'self': return context.source.id
@@ -64,6 +68,12 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         const [instance] = owner.ruins.splice(index, 1)
         placeCreature(state, context.owner, instance, slot, true)
       }
+      return
+    }
+    case 'recoverCreature': {
+      if (owner.hand.length >= RULES.handLimit) return
+      const index = owner.ruins.findIndex(c => c.id === context.targetId && definition(c.definitionId).kind === 'creature')
+      if (index >= 0) { const [instance] = owner.ruins.splice(index,1); owner.hand.push(instance); state.history.push(definition(instance.definitionId).name + ' retornou das Ruínas à mão.') }
       return
     }
     case 'recoverInstantSpell': {
@@ -125,21 +135,24 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         }
         case 'blockAbilities':
           c.modifiers ??= []
-          c.modifiers.push({ kind: 'abilityBlock', expiresTurn: state.turn + 1, negative: true, removable: true, sourceId: context.abilityId })
+          c.modifiers.push({ kind: 'abilityBlock', expiresTurn: state.turn + (effect.duration ?? 1), negative: true, removable: true, sourceId: context.abilityId })
           emit(state, { kind: 'effect', at, category: 'blocked', label: 'Habilidades bloqueadas' })
           state.history.push(definition(c.definitionId).name + ' teve habilidades bloqueadas.')
           break
         case 'modifyAttack':
         case 'shield': {
+          if (effect.onlyFaction && !hasFaction(creatureDefinition(c.definitionId), effect.onlyFaction)) break
+          const amount = effect.perRuinsCreatures ? Math.min(effect.perRuinsCreatures.max, owner.ruins.filter(card => definition(card.definitionId).kind === 'creature').length * effect.perRuinsCreatures.amount) : effect.amount
+          if (amount === 0) break
           const kind = effect.kind === 'modifyAttack' ? 'attack' : 'shield'
           const measure = kind === 'attack' ? currentAttack : currentShield
           const before = measure(c)
           c.modifiers ??= []
           if (effect.replace) c.modifiers = c.modifiers.filter(mod => mod.kind !== kind || mod.sourceId !== context.abilityId)
-          c.modifiers.push({ kind, amount: effect.amount, expiresTurn: effect.duration === null ? null : state.turn + effect.duration,
+          c.modifiers.push({ kind, amount, expiresTurn: effect.duration === null ? null : state.turn + effect.duration,
             negative: effect.negative, removable: effect.removable, sourceId: context.abilityId })
           delta(state, at, measure(c) - before, kind === 'attack' ? 'ATQ' : 'ESCUDO')
-          state.history.push(definition(c.definitionId).name + ' recebeu um modificador de ' + effect.amount + '.')
+          state.history.push(definition(c.definitionId).name + ' recebeu um modificador de ' + amount + '.')
           break
         }
       }

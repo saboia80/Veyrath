@@ -1,3 +1,4 @@
+import { hasFaction } from '../../cards/factions'
 import { definition, creatureDefinition } from '../../cards/alpha'
 import type { CardInstance, Creature, CreatureRemoval, GameState, PlayerId } from '../../types/game'
 import { delta, emit, fieldAnchor, playerAnchor } from '../events'
@@ -12,9 +13,22 @@ export function locateCreature(state: GameState, id: string | undefined) {
   }
   return undefined
 }
-export function currentAttack(creature: Creature): number {
-  const bonus = (creature.modifiers ?? []).reduce((sum, mod) => sum + (mod.kind === 'attack' ? mod.amount : 0), 0)
-  return Math.max(0, creatureDefinition(creature.definitionId).attack + bonus)
+export function currentAttack(creature: Creature, state?: GameState): number {
+  let bonus = (creature.modifiers ?? []).reduce((sum, mod) => sum + (mod.kind === 'attack' ? mod.amount : 0), 0)
+  const card = creatureDefinition(creature.definitionId)
+  const location = state && locateCreature(state, creature.id)
+  if (location) {
+    const { player } = location
+    const continuous = !abilitiesBlocked(creature) && card.ability.continuous
+    if (continuous && continuous.kind === 'allyFaction' && player.creatures.some(c => c && c.id !== creature.id && hasFaction(creatureDefinition(c.definitionId), continuous.faction))) bonus += continuous.amount
+    if (continuous && continuous.kind === 'ruinsCreatures' && player.ruins.filter(c => definition(c.definitionId).kind === 'creature').length >= continuous.minimum) bonus += continuous.amount
+    for (const ally of player.creatures) {
+      if (!ally || ally.id === creature.id || abilitiesBlocked(ally)) continue
+      const aura = creatureDefinition(ally.definitionId).ability.continuous
+      if (aura?.kind === 'allyAura' && hasFaction(card, aura.faction)) bonus += aura.amount
+    }
+  }
+  return Math.max(0, card.attack + bonus)
 }
 export function currentShield(creature: Creature): number {
   return (creature.modifiers ?? []).reduce((sum, mod) => sum + (mod.kind === 'shield' ? mod.amount : 0), 0)
@@ -56,7 +70,7 @@ export function removeCreature(state: GameState, id: string, reason: CreatureRem
     voluntarySacrifice: 'sacrificada como Tributo voluntário', forcedSacrifice: 'sacrificada por efeito forçado', convergenceMaterial: 'enviada às Ruínas como material',
   }
   state.history.push(definition(creature.definitionId).name + ' foi ' + label[reason] + '.')
-  if (reason === 'voluntarySacrifice' || reason === 'forcedSacrifice') state.abilityEvents.push({ kind: 'sacrifice', owner: player.id, sourceId: creature.id })
+  if (reason === 'voluntarySacrifice' || reason === 'forcedSacrifice') state.abilityEvents.push({ kind: 'sacrifice', owner: player.id, sourceId: creature.id, sourceCreature: creature })
   if ((reason === 'combatDestruction' || reason === 'effectDestruction') && combat) state.abilityEvents.push({ kind: 'combatDeath', owner: player.id, creature, killerId: combat.killerId, suppressCreature: combat.simultaneous, returnedDamage: combat.returnedDamage })
   return true
 }

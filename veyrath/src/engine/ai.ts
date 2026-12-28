@@ -51,7 +51,7 @@ export type OwnHiddenCard =
 
 export type ObservedPendingChoice =
   | { readonly kind: 'discard'; readonly drawnCard: ObservedCard; readonly discardCardIds: readonly string[] }
-  | { readonly kind: 'abilityTarget'; readonly sourceId: string; readonly abilityId: string; readonly targetIds: readonly string[]; readonly maySkip: true }
+  | { readonly kind: 'abilityTarget'; readonly sourceId: string; readonly abilityId: string; readonly targetIds: readonly string[]; readonly maySkip: boolean }
 
 export interface AiObservation {
   readonly observer: PlayerId
@@ -86,11 +86,11 @@ function observedModifier(modifier: Modifier): ObservedModifier {
     : { kind: modifier.kind, amount: modifier.amount, ...common }
 }
 
-function observedCreature(creature: Creature): ObservedCreature {
+function observedCreature(creature: Creature, state: GameState): ObservedCreature {
   return {
     id: creature.id,
     definitionId: creature.definitionId,
-    attack: currentAttack(creature),
+    attack: currentAttack(creature, state),
     resistance: creature.resistance,
     maxResistance: creature.maxResistance,
     shield: currentShield(creature),
@@ -100,7 +100,7 @@ function observedCreature(creature: Creature): ObservedCreature {
   }
 }
 
-function observedPlayer(player: Player): ObservedPlayer {
+function observedPlayer(player: Player, state: GameState): ObservedPlayer {
   return {
     id: player.id,
     core: player.core,
@@ -110,7 +110,7 @@ function observedPlayer(player: Player): ObservedPlayer {
     spellsActivated: player.spellsActivated,
     deckCount: player.deck.length,
     handCount: player.hand.length,
-    creatures: player.creatures.map(creature => creature ? observedCreature(creature) : null),
+    creatures: player.creatures.map(creature => creature ? observedCreature(creature, state) : null),
     supportOccupied: player.support.map(Boolean),
     ruins: player.ruins.map(observedCard),
     void: player.void.map(observedCard),
@@ -137,9 +137,9 @@ export function observeGame(state: GameState, observer: PlayerId): AiObservation
   let pendingChoice: ObservedPendingChoice | null = null
   if (state.pendingAbility) {
     const pending = state.pendingAbility
-    if (pending.owner === observer && !abilityTargetChoiceError(state)) {
-      const source = locateCreature(state, pending.sourceId)!.creature
-      const ability = creatureDefinition(source.definitionId).ability
+    if (pending.owner === observer && (locateCreature(state, pending.sourceId) || pending.sourceSnapshot)) {
+      const source = locateCreature(state, pending.sourceId)?.creature ?? pending.sourceSnapshot!
+      const ability = pending.reactionAbility ?? creatureDefinition(source.definitionId).ability
       const targets = abilityTargets(state, observer, ability, pending.sourceId)
         .map(target => target.id)
         .filter(targetId => !abilityTargetChoiceError(state, targetId))
@@ -148,7 +148,7 @@ export function observeGame(state: GameState, observer: PlayerId): AiObservation
         sourceId: pending.sourceId,
         abilityId: pending.abilityId,
         targetIds: targets,
-        maySkip: true,
+        maySkip: !ability.requiredTarget,
       }
     }
   } else {
@@ -168,7 +168,7 @@ export function observeGame(state: GameState, observer: PlayerId): AiObservation
     turn: state.turn,
     phase: state.phase,
     finished: state.outcome !== null || state.exhausted !== null,
-    players: [observedPlayer(state.players[0]), observedPlayer(state.players[1])],
+    players: [observedPlayer(state.players[0], state), observedPlayer(state.players[1], state)],
     hand: owner.hand.map(observedCard),
     ownHiddenCards,
     pendingChoice,
@@ -187,10 +187,10 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
     if (state.pendingAbility.owner !== playerId) return []
     const actions: LegalAction[] = []
     addIfValid(actions, { type: 'chooseAbilityTarget' }, abilityTargetChoiceError(state))
-    const entry = locateCreature(state, state.pendingAbility.sourceId)
-    if (entry) {
-      const ability = creatureDefinition(entry.creature.definitionId).ability
-      for (const target of abilityTargets(state, playerId, ability, entry.creature.id)) {
+    const source = locateCreature(state, state.pendingAbility.sourceId)?.creature ?? state.pendingAbility.sourceSnapshot
+    if (source) {
+      const ability = state.pendingAbility.reactionAbility ?? creatureDefinition(source.definitionId).ability
+      for (const target of abilityTargets(state, playerId, ability, source.id)) {
         const action: Command = { type: 'chooseAbilityTarget', targetId: target.id }
         addIfValid(actions, action, abilityTargetChoiceError(state, target.id))
       }
@@ -223,10 +223,13 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
           addIfValid(actions, action, summonError(state, action))
         }
       } else if (definition?.kind === 'spell') {
-        const targets = definition.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : [undefined]
+        const targets = definition.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : definition.target === 'ruinsCreature' ? player.ruins.map(card => card.id) : [undefined]
         for (const targetId of targets) {
-          const action: Command = { type: 'cast', cardId: card.id, targetId }
-          addIfValid(actions, action, castSpellError(state, action))
+          const secondaryTargets = definition.secondAllyTarget ? player.creatures.filter((creature): creature is Creature => !!creature && creature.id !== targetId).map(creature => creature.id) : [undefined]
+          for (const secondaryTargetId of secondaryTargets) {
+            const action: Command = secondaryTargetId ? { type:'cast',cardId:card.id,targetId,secondaryTargetId } : {type:'cast',cardId:card.id,targetId}
+            addIfValid(actions, action, castSpellError(state, action))
+          }
         }
       } else if (definition?.kind === 'trap') {
         const supportSlots = player.support.flatMap((trap, slot) => trap ? [] : [slot])
@@ -247,6 +250,18 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
       for (const targetId of targets) {
         const action: Command = { type: 'activateAbility', sourceId: creature.id, targetId }
         addIfValid(actions, action, activeAbilityCommandError(state, creature.id, targetId))
+      }
+    }
+  }
+
+  if (state.phase === 'Combate') {
+    for (const card of player.hand) {
+      const def = catalog[card.definitionId]
+      if (def?.kind !== 'spell' || !def.combatPlayable) continue
+      const targets = def.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : [undefined]
+      for (const targetId of targets) {
+        const action: Command = { type:'cast', cardId:card.id, targetId }
+        addIfValid(actions, action, castSpellError(state, action))
       }
     }
   }
@@ -295,3 +310,4 @@ export function createAiInput(state: GameState, observer: PlayerId): AiInput {
     legalActions: enumerateLegalActions(state, observer),
   }
 }
+

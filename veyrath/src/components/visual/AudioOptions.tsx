@@ -10,8 +10,8 @@ export function AudioOptions() {
   if (!session) return null
   const { settings, update, saved, engine } = session
   function change(values: Partial<AudioSettings>) { update({ ...settings, ...values }) }
-  return <section className="audio-options" aria-labelledby="audio-heading"><h2 id="audio-heading">Áudio</h2>
-    <Panel>
+  return <section className="audio-options" aria-labelledby="audio-heading">
+    <Panel><h3 className="vx-settings-panel-title" id="audio-heading">Áudio</h3>
       <div className="audio-checks">
         <label><input type="checkbox" checked={settings.muted} onChange={e => change({ muted: e.target.checked })}/> Silenciar áudio</label>
         <label><input type="checkbox" checked={settings.musicEnabled} onChange={e => change({ musicEnabled: e.target.checked })}/> Música</label>

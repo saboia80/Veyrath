@@ -1,7 +1,7 @@
 import { catalog } from '../cards/alpha'
-import { cardFactions } from '../cards/factions'
+import { cardFactions, hasFaction } from '../cards/factions'
 import { RULES } from './rules/config'
-import { calculateCreatureCombatDamage, comparisonLabels, estimateCombatLosses } from './combat/damage'
+import { attackTargetBonus, calculateCreatureCombatDamage, comparisonLabels, estimateCombatLosses } from './combat/damage'
 import { AI_DIFFICULTY_PROFILES } from './ai-difficulty'
 import { observedSpellCost, planStrategicActions } from './ai-planner'
 import type { AiDifficulty, AiDifficultyProfile } from './ai-difficulty'
@@ -88,7 +88,7 @@ function actionKey(action: LegalAction): string {
     case 'advance': return 'advance'
     case 'endTurn': return 'endTurn'
     case 'summon': return `summon:${action.cardId}:${action.slot ?? -1}`
-    case 'cast': return `cast:${action.cardId}:${action.targetId ?? ''}`
+    case 'cast': return `cast:${action.cardId}:${action.targetId ?? ''}:${action.secondaryTargetId ?? ''}`
     case 'setTrap': return `setTrap:${action.cardId}:${action.slot ?? -1}`
     case 'activateAbility': return `activateAbility:${action.sourceId}:${action.targetId ?? ''}`
     case 'converge': return `converge:${action.cardId}:${action.materials[0]}:${action.materials[1]}:${action.slot}`
@@ -185,6 +185,7 @@ function genericEffectValue(effect: Effect): number {
     case 'sacrifice':
       return -18
     case 'cleanse':
+    case 'recoverCreature':
     case 'recoverInstantSpell':
       return 18
     case 'banish':
@@ -243,9 +244,9 @@ function protectionPotential(input: AiInput, defender: ObservedCreature, rawDama
   let amount = 0
   let unknownUseLimit = false
   for (const protector of playerAt(input, location.owner).creatures) {
-    if (!protector || protector.id === defender.id || isAbilityBlocked(protector, input.observation.turn)) continue
+    if (!protector || isAbilityBlocked(protector, input.observation.turn)) continue
     const definition = creatureDefinition(protector.definitionId)
-    if (!definition || definition.ability.trigger !== 'creatureAttacked') continue
+    if (!definition || definition.ability.trigger !== 'creatureAttacked' || (protector.id === defender.id ? !definition.ability.protectSelf : !!definition.ability.protectSelf)) continue
     const reduction = definition.ability.effects
       .filter((effect): effect is Extract<Effect, { kind: 'reduceDamage' }> => effect.kind === 'reduceDamage')
       .reduce((sum, effect) => sum + effect.amount, 0)
@@ -286,13 +287,14 @@ function evaluateEffects(
   const actor = input.observation.observer
   const own = ownPlayer(input)
   const enemy = enemyPlayer(input)
-  const target = effectTarget(input, action, sourceId)
-  const targetLocation = target ? findCreature(input, target.id) : undefined
-  const targetCard = action.type === 'chooseAbilityTarget' || action.type === 'activateAbility'
+  const defaultTarget = effectTarget(input, action, sourceId)
+  const targetCard = action.type === 'chooseAbilityTarget' || action.type === 'activateAbility' || action.type === 'cast'
     ? action.targetId ? findCard(input, action.targetId) : undefined
     : undefined
 
   return effects.reduce((total, effect) => {
+    const target = 'target' in effect && effect.target === 'secondary' && action.type === 'cast' && action.secondaryTargetId ? findCreature(input, action.secondaryTargetId)?.creature : defaultTarget
+    const targetLocation = target ? findCreature(input, target.id) : undefined
     switch (effect.kind) {
       case 'healCreature': {
         if (!target || targetLocation?.owner !== actor) return total
@@ -363,6 +365,8 @@ function evaluateEffects(
         return total + Math.min(effect.amount, Math.max(0, RULES.maxResonance - own.resonance)) * 9
       case 'resurrect':
         return total + (targetCard ? cardValue(targetCard.definitionId) * 0.55 : 0)
+      case 'recoverCreature':
+        return total + (targetCard && catalog[targetCard.definitionId]?.kind === 'creature' ? cardValue(targetCard.definitionId) * 0.5 : 0)
       case 'recoverInstantSpell':
         return total + (targetCard && catalog[targetCard.definitionId]?.kind === 'spell' ? cardValue(targetCard.definitionId) * 0.5 : 0)
       case 'draw': {
@@ -383,6 +387,7 @@ function evaluateEffects(
 function findAbility(abilityId: string): AbilityDefinition | undefined {
   for (const definition of Object.values(catalog)) {
     if (definition.kind === 'creature' && definition.ability.id === abilityId) return definition.ability
+    if (definition.kind === 'trap' && definition.choiceAbility?.id === abilityId) return definition.choiceAbility
   }
   return undefined
 }
@@ -394,9 +399,11 @@ function possibleAbilityTargets(input: AiInput, ability: AbilityDefinition, sour
     return enemyPlayer(input).creatures.flatMap(creature =>
       creature && (target.maxResistance === undefined || creature.resistance <= target.maxResistance) ? [creature.id] : [])
   }
-  if (target.kind === 'allyOther') {
-    return ownPlayer(input).creatures.flatMap(creature => creature && creature.id !== sourceId ? [creature.id] : [])
+  if (target.kind === 'allyFactionOther') return ownPlayer(input).creatures.flatMap(creature => { const def = creature && catalog[creature.definitionId]; return creature && creature.id !== sourceId && def && hasFaction(def,target.faction) ? [creature.id] : [] })
+  if (target.kind === 'allyOther' || target.kind === 'ally') {
+    return ownPlayer(input).creatures.flatMap(creature => creature && (target.kind === 'ally' || creature.id !== sourceId) ? [creature.id] : [])
   }
+  if (target.kind === 'creatureRuinsToHand') return ownPlayer(input).ruins.flatMap(card => { const def = catalog[card.definitionId]; return def?.kind === 'creature' && !def.convergence && hasFaction(def,target.faction) && (target.maxCost === undefined || def.cost <= target.maxCost) && (target.exactCost === undefined || def.cost === target.exactCost) ? [card.id] : [] })
   if (target.kind === 'ruins') {
     return ownPlayer(input).ruins.flatMap(card => {
       const definition = catalog[card.definitionId]
@@ -459,7 +466,7 @@ function evaluateAttack(
   const defender = defenderLocation.creature
   const defenderDefinition = creatureDefinition(defender.definitionId)
   if (!attackerDefinition || !defenderDefinition) return factors
-  const affinity = calculateCreatureCombatDamage(attacker.attack, defender.attack,
+  const affinity = calculateCreatureCombatDamage(attacker.attack + attackTargetBonus(attackerDefinition, isAbilityBlocked(attacker, input.observation.turn), defender), defender.attack,
     cardFactions(attackerDefinition), cardFactions(defenderDefinition))
   const protection = protectionPotential(input, defender, affinity.damage)
   const exchangeConfidence = protection.unknownUseLimit ? 'uncertain' : confidence

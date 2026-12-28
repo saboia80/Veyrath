@@ -4,7 +4,7 @@ import { AUDIO_KEY } from '../audio/settings'
 
 export interface ProfileStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 export interface LocalProfile { id: string; name: string; essence: number; resonance: number }
-export interface ProfileRegistry { schema: 1; activeId: string; profiles: LocalProfile[] }
+export interface ProfileRegistry { schema: 1; activeId: string; profiles: LocalProfile[]; rewardedDuels?: string[] }
 export const PROFILE_KEY = 'veyrath.profiles.v1'
 export const PROFILE_BACKUP_KEY = 'veyrath.profiles.migration.v1.backup'
 export const PROFILE_SELECTION_KEY = 'veyrath.duel.selection.v1'
@@ -17,6 +17,7 @@ function parseRegistry(raw: string): ProfileRegistry {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Registro de perfis inválido.')
   const registry = data as ProfileRegistry
   if (registry.schema !== 1 || !Array.isArray(registry.profiles) || !registry.profiles.length || typeof registry.activeId !== 'string') throw new Error('Schema de perfis inválido.')
+  if (registry.rewardedDuels !== undefined && (!Array.isArray(registry.rewardedDuels) || registry.rewardedDuels.some(id => typeof id !== 'string'))) throw new Error('Registro de recompensas inválido.')
   const ids = new Set<string>()
   for (const profile of registry.profiles) {
     if (!profile || typeof profile.id !== 'string' || !/^[a-zA-Z0-9-]{1,100}$/.test(profile.id) || ids.has(profile.id) ||
@@ -79,4 +80,11 @@ export function renameProfile(registry: ProfileRegistry, id: string, name: strin
 }
 export function selectProfile(registry: ProfileRegistry, id: string): ProfileRegistry {
   return parseRegistry(JSON.stringify({ ...registry, activeId: id }))
+}
+
+export function rewardDuel(registry: ProfileRegistry, profileId: string, duelId: string, amount: number): ProfileRegistry {
+  if (!duelId || !Number.isSafeInteger(amount) || amount < 0) throw new Error('Recompensa inválida.')
+  if (registry.rewardedDuels?.includes(duelId)) return registry
+  if (!registry.profiles.some(profile => profile.id === profileId)) throw new Error('Perfil não encontrado.')
+  return parseRegistry(JSON.stringify({ ...registry, rewardedDuels: [...(registry.rewardedDuels ?? []), duelId], profiles: registry.profiles.map(profile => profile.id === profileId ? { ...profile, essence: profile.essence + amount } : profile) }))
 }

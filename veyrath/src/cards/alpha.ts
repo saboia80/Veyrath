@@ -1,5 +1,6 @@
 import type { AbilityDefinition, CardDefinition, CreatureDefinition, Faction } from '../types/game'
 import { alpha002 } from './alpha002'
+import { newCreatures } from './newCreatures'
 import { creatureAbilities as a } from './abilities'
 const card = (id: string, name: string, faction: Faction, cost: number, attack: number, resistance: number, ability: AbilityDefinition, rupture?: true): CreatureDefinition =>
   ({ kind: 'creature', id, name, faction, cost, attack, resistance, ability, rupture })
@@ -30,7 +31,7 @@ export const alpha: CardDefinition[] = [
   { kind: 'trap', id: 'alpha-024', name: 'Intervenção Astral', faction: 'Celestial', cost: 2, trigger: 'coreAttacked', description: 'Cancela o próximo ataque direto contra seu Núcleo Vital.', effects: [{ kind: 'cancel' }] },
   { kind: 'trap', id: 'alpha-025', name: 'Selo da Anulação', faction: 'Arcana', cost: 2, trigger: 'spellActivated', description: 'Anula a próxima magia do adversário; a Essência paga não é devolvida.', effects: [{ kind: 'cancel' }] },
 ]
-export const catalog: Readonly<Record<string, CardDefinition>> = Object.freeze(Object.fromEntries([...alpha, ...alpha002].map(c => [c.id, Object.freeze(c)])))
+export const catalog: Readonly<Record<string, CardDefinition>> = Object.freeze(Object.fromEntries([...alpha, ...alpha002, ...newCreatures].map(c => [c.id, Object.freeze(c)])))
 export function definition(id: string): CardDefinition {
   const result = catalog[id]
   if (!result) throw new Error('Carta desconhecida: ' + id)

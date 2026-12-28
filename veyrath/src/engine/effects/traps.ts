@@ -1,11 +1,12 @@
 import { delta, emit, playerAnchor } from '../events'
+import { hasFaction } from '../../cards/factions'
 import { definition } from '../../cards/alpha'
 import type { Command, GameState, PlayerId, SetTrap, TrapDefinition } from '../../types/game'
 import { rewardResonance } from '../resources/resonance'
 import { other } from '../rules/outcome'
 import { locateCreature } from './creatures'
 import { applyEffect, type TriggerEvent } from './resolution'
-import { processAbilityEvents, type Reaction } from './abilities'
+import { abilityTargets, processAbilityEvents, type Reaction } from './abilities'
 export function setTrap(state: GameState, command: Extract<Command, { type: 'setTrap' }>): string | undefined {
   const error = setTrapError(state, command)
   if (error) return error
@@ -36,6 +37,11 @@ export function setTrapError(state: GameState, command: Extract<Command, { type:
 function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDefinition, event: TriggerEvent): boolean {
   if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || owner !== other(event.actor)) return false
   if (event.type === 'spellActivated') return true
+  if (event.type === 'creatureDestroyed') {
+    if (event.returnedDamage && !card.triggerOnReturn) return false
+    if (card.victimFaction && (!event.destroyedDefinitionId || !hasFaction(definition(event.destroyedDefinitionId),card.victimFaction))) return false
+    if (card.choiceAbility) return true
+  }
   const attacker = locateCreature(state, event.attackerId)
   if (!attacker || attacker.player.id !== event.actor) return false
   if (event.type === 'coreAttacked') return state.players[owner].creatures.every(c => !c)
@@ -52,10 +58,12 @@ export function trapReactions(state: GameState, event: TriggerEvent): Reaction[]
     return [{ owner: p.id, order: trap.order, resolve: () => {
       const slot = p.support.findIndex(t => t?.id === trap.id)
       if (slot < 0 || !eligible(state, p.id, trap, card, event)) return
+      if (card.choiceAbility && !abilityTargets(state,p.id,card.choiceAbility,trap.id).length) return
       p.support[slot] = null
       emit(state, { kind: 'effect', at: 'support-' + p.id + '-' + slot, category: 'trap', label: card.name })
       p.ruins.push({ id: trap.id, definitionId: trap.definitionId })
       state.history.push('Armadilha ativada: ' + card.name + '.')
+      if (card.choiceAbility) state.abilityEvents.push({kind:'trapChoice',owner:p.id,ability:card.choiceAbility,source:{...trap,resistance:0,maxResistance:0,summonedTurn:trap.placedTurn,attacked:false,modifiers:[]}})
       for (const effect of card.effects) applyEffect(state, effect, { owner: p.id, source: trap, event })
       if (event.cancelled) state.history.push(card.name + ' anulou a ação.')
       rewardResonance(state, p.id, 'trapResolved')

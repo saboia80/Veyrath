@@ -61,13 +61,13 @@ export function DuelSetup({
     deckValidation(playerOne).valid && deckValidation(playerTwo).valid
 
   return (
-    <section className={'db-setup' + (mode === 'local' ? ' db-setup--local' : '')}>
+    <section className={'db-setup db-setup--local' + (mode === 'ai' ? ' db-setup--ai' : '')}>
       <h2>{mode === 'ai' ? 'Preparação do duelo contra IA' : 'Preparação do Duelo Local'}</h2>
       <div className="db-setup-grid">
         {([first, second] as const).map((id, index) => {
           const selected = decks.find(deck => deck.id === id)
           const label = mode === 'ai'
-            ? index === 0 ? 'Seu deck · Jogador 1' : 'Deck adversário · IA (Jogador 2)'
+            ? index === 0 ? 'Jogador 1' : 'Adversário IA'
             : 'Jogador ' + (index + 1)
           const selectLabel = mode === 'ai'
             ? index === 0 ? 'Deck do jogador humano' : 'Deck do adversário IA'

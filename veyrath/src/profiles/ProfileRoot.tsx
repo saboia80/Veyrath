@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AudioRoot } from '../audio/AudioRoot'
 import GameShell from '../GameShell'
-import { createProfile, loadProfiles, profileStorage, renameProfile, saveProfiles, selectProfile } from './storage'
+import { createProfile, loadProfiles, profileStorage, renameProfile, rewardDuel, saveProfiles, selectProfile } from './storage'
 import type { ProfileRegistry } from './storage'
 
 export function ProfileRoot() {
@@ -22,7 +22,15 @@ export function ProfileRoot() {
     } catch (failure) { setError('Não foi possível salvar o perfil. ' + String(failure)) }
   }
   if (!registry || !active || !storage) return <main className="profile-fatal" role="alert"><h1>Perfis locais indisponíveis</h1><p>{error}</p><p>Os dados existentes permanecem no navegador. Verifique o armazenamento e recarregue a página.</p></main>
-  return <AudioRoot key={active.id} storage={storage}><GameShell key={active.id} storage={storage} profileMenu={{
+  return <AudioRoot key={active.id} storage={storage}><GameShell key={active.id} storage={storage} onDuelReward={(duelId, amount) => {
+    try {
+      const current = loadProfiles(window.localStorage)
+      const next = rewardDuel(current, active.id, duelId, amount)
+      setRegistry(saveProfiles(window.localStorage, next))
+      setError('')
+      return true
+    } catch (failure) { setError('Não foi possível salvar a recompensa. '+String(failure)); return false }
+  }} profileMenu={{
     active, profiles: registry.profiles, error, storage,
     onSelect: id => { try { commit(selectProfile(registry, id)) } catch (failure) { setError(String(failure)) } },
     onCreate: name => { try { commit(createProfile(registry, crypto.randomUUID(), name)) } catch (failure) { setError('Não foi possível criar o perfil. ' + String(failure)) } },

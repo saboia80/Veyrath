@@ -1,5 +1,13 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Novas cartas Primordiais e Abissais
+
+As 43 cartas solicitadas com artes estão no catálogo e no motor, incluindo as três já cadastradas anteriormente. O arquivo `Javali Rochadura.webp` contém a carta Javali Rochabruta. As artes originais foram preservadas e o baralho principal permanece com 20 cartas. O motor suporta bônus contínuos consultados pela prévia e pela IA, bônus condicionais de ataque, proteção própria, efeitos de combate, alvos nas Ruínas, sacrifício com escolha e escolhas de cura de armadilha. Seiva Renovadora, Garras da Floresta, Casca Ancestral e Névoa Vital podem ser ativadas na Preparação ou no Combate, por confirmação do criador; Pacto da Mata Viva só sacrifica após possível anulação. O limite de Essência permanece 10. O catálogo e o inspetor foram verificados no navegador; a coleção ainda necessita de playtest manual.
+
+## Duelo guiado 0.1
+
+O menu oferece um duelo guiado com cenário reproduzível, adversário Aprendiz e instruções para Essência, fases, invocação e primeiro ataque. As ações continuam passando pelo motor existente; o tutorial não grava decks nem progresso.
+
 ## Preparação do duelo local
 
 A preparação local usa o salão fornecido pelo criador como fundo, painéis escuros com detalhes dourados e os resumos reais dos decks do perfil ativo. Os dois seletores continuam independentes, aceitam o mesmo deck válido e mantêm o bloqueio para rascunhos inválidos. Iniciar leva ao Sorteio Dimensional existente. O modo contra IA conserva sua preparação e seleção de dificuldade.
@@ -148,3 +156,9 @@ O motor publica eventos tipados para a apresentação e resolve o Dano de Retorn
 ## Santuário da Grande Fratura — 0.8.1a
 
 Menu e arena com backgrounds oficiais, logotipo, ícones de interface, fallbacks e preferências visuais compartilhadas. A arte da arena fica restrita ao campo e não encobre mão, histórico ou controles. Consulte [integração](OFFICIAL_ART_INTEGRATION.md), [auditoria](OFFICIAL_ART_AUDIT.md), [ícones](ICON_SYSTEM.md), [redesign](BATTLEFIELD_REDESIGN.md), [layout](ARENA_LAYOUT.md), [interface](BATTLEFIELD_UI.md), [identidade visual](VISUAL_IDENTITY.md) e [configurações](VISUAL_SETTINGS.md).
+# Preparação contra IA
+
+A preparação contra IA compartilha o salão e os painéis do duelo local, com seleção própria dos dois decks e quatro dificuldades. Guardião continua como padrão; o duelo passa pelo sorteio de iniciativa.
+
+
+Recompensas locais de Essence: perfil ativo (Jogador 1) recebe 100/50 contra IA e 125/62 no duelo local por vitória/derrota; empates e tutorial não pagam. Identificador de partida evita crédito duplicado. O criador testou e aprovou os créditos de vitória e derrota nos dois modos.

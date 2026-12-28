@@ -15,7 +15,7 @@ export function DeckCatalog({deck,onChange,onInspect,readonly=false}:{deck?:Save
   const change=(id:string,delta:1|-1)=>{if(deck&&!readonly)onChange?.(changeDeck(deck,id,delta))}
   const set=<K extends keyof Filters>(key:K,value:Filters[K])=>setFilters(f=>({...f,[key]:value}))
   const cards=filteredCards(deck,filters)
-  return <section className="db-panel db-catalog"><div className="db-catalog-header"><h2>{deck?"Catálogo":"Catálogo de Cartas"} <small>{cards.length}/35</small></h2><input aria-label="Pesquisar cartas" placeholder="Nome, ID, habilidade ou efeito" value={filters.query} onChange={e=>set('query',e.target.value)}/>
+  return <section className="db-panel db-catalog"><div className="db-catalog-header"><h2>{deck?"Catálogo":"Catálogo de Cartas"} <small>{cards.length}/{Object.values(catalog).length}{!deck && cards.length === Object.values(catalog).length ? ' (100% COMPLETO)' : ''}</small></h2><input aria-label="Pesquisar cartas" placeholder="Nome, ID, habilidade ou efeito" value={filters.query} onChange={e=>set('query',e.target.value)}/>
       <div className="db-factions">{(Object.keys(factionIdentity) as Faction[]).map(f=><button key={f} style={{color:factionIdentity[f].color}} aria-pressed={filters.factions.includes(f)} onClick={()=>set('factions',filters.factions.includes(f)?filters.factions.filter(x=>x!==f):[...filters.factions,f])}>{factionIdentity[f].icon} {f}</button>)}</div>
       <div className="db-filters">
         {!deck&&<label>Coleção<select value={filters.collection} onChange={e=>set('collection',e.target.value as Filters['collection'])}><option value="all">Todas</option><option value="alpha001">Alpha 001 — A Grande Fratura</option><option value="alpha002">Alpha 002 — Ecos da Convergência</option></select></label>}
@@ -24,7 +24,7 @@ export function DeckCatalog({deck,onChange,onInspect,readonly=false}:{deck?:Save
         <label>Raridade<select value={filters.rarity} onChange={e=>set('rarity',e.target.value)}><option value="all">Todas</option><option>Épica</option><option>Não definida</option></select></label>
         {deck&&<label>Presença<select value={filters.presence} onChange={e=>set('presence',e.target.value)}><option value="all">Todas</option><option value="present">No deck</option><option value="absent">Ausentes</option><option value="available">Disponíveis</option></select></label>}
         <label>Ordenar<select value={filters.sort} onChange={e=>set('sort',e.target.value as CatalogSort)}>{[['name','Nome'],['id','ID'],['cost','Custo'],['attack','ATQ'],['resistance','RES'],['faction','Facção'],['type','Tipo']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-        <button onClick={()=>setFilters(defaultFilters)}>Limpar</button>
+        <button onClick={()=>setFilters(defaultFilters)}>Limpar Filtros</button>
       </div></div>
       <div className="db-card-grid">{cards.map(card=>{
         const list=deck?(card.convergence?deck.convergence:deck.main):[],count=list.filter(x=>x===card.id).length,reason=deck?inclusionError(deck,card.id):undefined

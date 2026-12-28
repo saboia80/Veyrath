@@ -1,6 +1,6 @@
 import { catalog } from '../cards/alpha'
-import { cardFactions } from '../cards/factions'
-import { calculateCreatureCombatDamage, estimateCombatLosses } from './combat/damage'
+import { cardFactions, hasFaction } from '../cards/factions'
+import { attackTargetBonus, calculateCreatureCombatDamage, estimateCombatLosses } from './combat/damage'
 import type { AiInput, AiObservation, LegalAction, ObservedCreature, ObservedPlayer } from './ai'
 import type { ActionEvaluation } from './ai-decision'
 import type { PlayerId } from '../types/game'
@@ -26,10 +26,10 @@ export function observedSpellCost(input: AiInput, spell: SpellDefinition): numbe
 
 function publicProtection(defender: ObservedCreature, creatures: ObservedPlayer['creatures'], turn: number): number {
   return creatures.reduce((amount, source) => {
-    if (!source || source.id === defender.id || source.modifiers.some(modifier => modifier.kind === 'abilityBlock' &&
+    if (!source || source.modifiers.some(modifier => modifier.kind === 'abilityBlock' &&
       (modifier.expiresTurn === null || modifier.expiresTurn > turn))) return amount
     const definition = catalog[source.definitionId]
-    if (definition?.kind !== 'creature' || definition.ability.trigger !== 'creatureAttacked') return amount
+    if (definition?.kind !== 'creature' || definition.ability.trigger !== 'creatureAttacked' || (source.id === defender.id ? !definition.ability.protectSelf : !!definition.ability.protectSelf)) return amount
     return amount + definition.ability.effects.reduce((sum, effect) => sum + (effect.kind === 'reduceDamage' ? effect.amount : 0), 0)
   }, 0)
 }
@@ -46,12 +46,12 @@ function candidates(input: AiInput): LegalAction[] {
         const slot = firstEmpty(player.creatures)
         if (slot >= 0) actions.push({ type: 'summon', cardId: card.id, slot })
       }
-      if (definition?.kind === 'spell' && observedSpellCost(input, definition) <= player.essence) {
+      if (definition?.kind === 'spell' && !definition.secondAllyTarget && observedSpellCost(input, definition) <= player.essence) {
         if (definition.target === 'ally') {
           for (const creature of player.creatures) {
-            if (creature) actions.push({ type: 'cast', cardId: card.id, targetId: creature.id })
+            if (creature && (!definition.targetFaction || (catalog[creature.definitionId] && hasFaction(catalog[creature.definitionId], definition.targetFaction)))) actions.push({ type: 'cast', cardId: card.id, targetId: creature.id })
           }
-        } else actions.push({ type: 'cast', cardId: card.id })
+        } else if (definition.target === 'none') actions.push({ type: 'cast', cardId: card.id })
       }
     }
   } else if (phase === 'Convergência') {
@@ -168,7 +168,7 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
       const attackerDefinition = catalog[attacker.definitionId]
       const defenderDefinition = catalog[defender.definitionId]
       if (attackerDefinition?.kind !== 'creature' || defenderDefinition?.kind !== 'creature') return null
-      const damage = calculateCreatureCombatDamage(attacker.attack, defender.attack,
+      const damage = calculateCreatureCombatDamage(attacker.attack + attackTargetBonus(attackerDefinition, attacker.modifiers.some(m => m.kind === 'abilityBlock' && (m.expiresTurn === null || m.expiresTurn > observation.turn)), defender), defender.attack,
         cardFactions(attackerDefinition), cardFactions(defenderDefinition))
       const protection = publicProtection(defender, enemyCreatures, observation.turn)
       const losses = estimateCombatLosses(damage, attacker, defender, protection)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { alpha, catalog, creatureDefinition, experimentalDecks } from '../src/cards/alpha'
 import { alpha002 } from '../src/cards/alpha002'
+import { newCreatures } from '../src/cards/newCreatures'
 import { createGame, execute } from '../src/engine'
 import { currentAttack, currentShield } from '../src/engine/effects/creatures'
 import { abilityTargets, abilityUses } from '../src/engine/effects/abilities'
@@ -53,10 +54,10 @@ function manual(id:string) {
 const activate=(targetId?:string):Command=>({type:'activateAbility',sourceId:'hybrid',targetId})
 
 describe('Deck de Convergência e Fusão',()=>{
-  it('35 definições únicas, Alpha 001 e deck principal preservados, deck separado e validado',()=>{
+  it('definições únicas, Alpha 001 e deck principal preservados, deck separado e validado',()=>{
     expect(alpha).toHaveLength(25)
     expect(alpha002).toHaveLength(10)
-    expect(Object.keys(catalog)).toHaveLength(35)
+    expect(Object.keys(catalog)).toHaveLength(alpha.length + alpha002.length + newCreatures.length)
     const s=game()
     expect(s.players.every(p=>p.convergence.length===10&&p.hand.length===5&&p.deck.length===15)).toBe(true)
     expect(new Set(s.players.flatMap(p=>[...p.deck,...p.hand,...p.convergence]).map(c=>c.id)).size).toBe(60)

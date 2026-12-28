@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { alpha002 } from '../src/cards/alpha002'
+import { newCreatures } from '../src/cards/newCreatures'
 import { ConvergenceDialog } from '../src/components/ConvergenceDialog'
 import { alpha, definition } from '../src/cards/alpha'
 import { artworkSources, factionArtwork, officialArtByCard, officialFrameByFaction, assetRegistryErrors, officialCardFiles, officialFrameFiles, officialConvergenceFrame, officialConvergenceFrameFile, resolveAssetRegistry } from '../src/cards/artwork'
@@ -152,10 +153,10 @@ describe('Prévia da carta', () => {
 })
 
 describe('Registro de artes oficiais', () => {
-  it('associa os 35 IDs a arquivos únicos e as cinco molduras a facções', () => {
+  it('associa os IDs a arquivos únicos e as cinco molduras a facções', () => {
     expect(assetRegistryErrors).toEqual([])
-    expect(Object.keys(officialArtByCard).sort()).toEqual([...alpha, ...alpha002].map(card => card.id).sort())
-    expect(new Set(Object.values(officialArtByCard)).size).toBe(35)
+    expect(Object.keys(officialArtByCard).sort()).toEqual([...alpha, ...alpha002, ...newCreatures].map(card => card.id).sort())
+    expect(new Set(Object.values(officialArtByCard)).size).toBe(alpha.length + alpha002.length + newCreatures.length)
     expect(Object.keys(officialFrameByFaction)).toHaveLength(5)
     expect(new Set(Object.values(officialFrameByFaction)).size).toBe(5)
     for (const card of alpha) {

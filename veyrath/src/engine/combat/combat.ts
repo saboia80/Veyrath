@@ -67,12 +67,12 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   const target = command.target
   const defender = target.type === 'creature' ? locateCreature(state, target.id) : undefined
   // Pre-attack traps reduce the proposed damage; no damage is committed until they resolve.
-  const affinity = defender ? creatureAttackDamage(attacker, defender.creature) : undefined
+  const affinity = defender ? creatureAttackDamage(attacker, defender.creature, state) : undefined
   attacker.attacked = true
   const event: TriggerEvent = {
     type: target.type === 'core' ? 'coreAttacked' : 'creatureAttacked',
     actor: p.id, attackerId: attacker.id, defenderId: target.type === 'creature' ? target.id : undefined,
-    damage: affinity?.damage ?? currentAttack(attacker), cancelled: false,
+    damage: affinity?.damage ?? currentAttack(attacker, state), cancelled: false,
   }
   state.history.push(card.name + ' declarou um ataque.')
   resolveTraps(state, event)
@@ -119,6 +119,8 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
     changeCore(state, enemy.id, -excess, 'rupture')
     state.history.push('Ruptura causou ' + excess + ' de dano ao Núcleo.')
   }
+  if (!attackerDestroyed && locateCreature(state, attacker.id)) state.abilityEvents.push({kind:'combatSurvived',owner:p.id,sourceId:attacker.id})
+  if (!destroyed && locateCreature(state, defender.creature.id)) state.abilityEvents.push({kind:'combatSurvived',owner:enemy.id,sourceId:defender.creature.id})
   processAbilityEvents(state)
   attackEvent.survives = !!locateCreature(state, attacker.id)
 }

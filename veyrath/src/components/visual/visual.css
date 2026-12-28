@@ -130,6 +130,25 @@
 .vx-setting-footer { display:flex;justify-content:space-between;align-items:center;gap:15px; padding-top:19px; }
 .vx-settings-note { display:flex;align-items:center;gap:12px;color:var(--vx-muted);font-size:13px; }
 .vx-settings-note span { color:var(--vx-gold);font-size:24px; }
+.vx-settings { position:relative; z-index:1; width:min(1100px,calc(100% - 36px)); margin:24px auto; gap:5px; }
+.vx-settings>h2 { color:#e8d0a6; font-size:32px; }
+.vx-settings-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; margin-top:16px; align-items:stretch; }
+@media(min-width:1024px) { .vx-settings-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.vx-settings-columns>.vx-panel,.vx-settings .audio-options>.vx-panel { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:20px 24px; border:1px solid #c6a56b; background:linear-gradient(145deg,#1b2030ef,#0b0d14f5); box-shadow:inset 0 0 0 4px #0b0d14,inset 0 0 0 5px #c6a56b66,0 12px 30px #0009; }
+.vx-settings .vx-settings-panel-title { color:#e8d0a6; text-align:center; font:700 20px var(--vx-font-display); padding-bottom:12px; border-bottom:1px solid #c6a56b55; }
+.vx-settings .vx-setting-row { padding:11px 0; }
+.vx-settings .vx-setting-row h3 { font-size:14px; margin-bottom:3px; }
+.vx-settings .vx-setting-row p { font-size:11px; line-height:1.3; }
+.vx-settings .vx-setting-footer,.vx-settings .audio-actions { margin-top:auto; }
+.vx-settings .audio-options { margin:0; min-width:0; }
+.vx-settings .audio-checks { margin-top:16px; font-size:12px; }
+.vx-settings .audio-sliders { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.vx-settings .audio-sliders label { grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; }
+.vx-settings .audio-sliders label span { grid-column:1 / -1; }
+.vx-settings .audio-sliders output { font-variant-numeric:tabular-nums; }
+.vx-settings input[type="range"] { accent-color:#a66cff; }
+.vx-settings-note { justify-content:center; padding:12px 0; }
+@media(max-width:560px) { .vx-settings .audio-sliders { grid-template-columns:1fr; } }
 .vx-credits .vx-panel { display:grid;gap:13px;line-height:1.5; }
 .vx-credits .vx-panel h3 { font-family:var(--vx-font-display);font-size:25px;color:var(--vx-gold); }
 .vx-credits .vx-panel small { color:var(--vx-muted); }
@@ -165,3 +184,94 @@
 .db-shell .vx-menu-links .vx-menu-button:hover:not(:disabled) svg { color:#fff0c8; }
 .db-shell .vx-menu-links .vx-menu-button:focus-visible { outline:2px solid #e5c686; outline-offset:-3px; }
 @media(max-height:800px) { .vx-menu-content { padding-top:1vh; } .vx-official-brand { max-height:clamp(84px,16vh,130px); } .vx-divider { margin:8px 0 12px; } .vx-menu-links { width:min(100%,calc((100vh - 220px) * .88)); gap:3px; } }
+/* Catálogo de cartas: salão, filtros e galeria */
+.db-shell.vx-shell:has(.vx-catalog-page) { background:linear-gradient(90deg,rgba(8,11,20,.32),rgba(12,9,23,.15),rgba(8,11,20,.32)),url('../../assets/duel-setup-hall.png') center center / cover fixed; }
+.vx-catalog-page .db-catalog { background:transparent; border:0; box-shadow:none; padding:clamp(20px,2.4vw,38px); }
+.vx-catalog-page .db-catalog-header { grid-template-columns:minmax(0,1fr) minmax(260px,360px); align-items:center; gap:12px 18px; }
+.vx-catalog-page .db-catalog-header h2 { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:0; color:#d7bd82; font-family:Georgia,serif; font-size:28px; text-transform:uppercase; }
+.vx-catalog-page .db-catalog-header h2 small { padding:5px 9px; border:1px solid #786849; border-radius:18px; background:#25231fdb; color:#d2bd8e; font:10px Arial,sans-serif; white-space:nowrap; }
+.vx-catalog-page .db-catalog-header input { width:100%; padding:8px 12px; color:#eae3d3; background:#10121ae9; border:1px solid #786f63; border-radius:5px; }
+.vx-catalog-page .db-factions { display:flex; flex-wrap:wrap; gap:10px; }
+.vx-catalog-page .db-factions button { padding:7px 16px; border:1px solid currentColor; border-radius:6px; color:inherit; background:linear-gradient(135deg,color-mix(in srgb,currentColor 32%,#10111b),#14131f); box-shadow:inset 0 0 0 2px #ffffff19,0 2px 6px #0009; font-weight:700; }
+.vx-catalog-page .db-factions button[aria-pressed="true"] { box-shadow:inset 0 0 0 2px #ffffff55,0 0 12px currentColor; }
+.vx-catalog-page .db-filters { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) auto; align-items:end; gap:14px; }
+.vx-catalog-page .db-filters label { min-width:0; color:#ded6c7; font-size:12px; }
+.vx-catalog-page .db-filters select { width:100%; color:#eee8da; background:#101119; border:1px solid #71695e; border-radius:4px; padding:5px 8px; }
+.vx-catalog-page .db-filters > button { min-height:30px; padding:5px 12px; color:#d9c695; background:linear-gradient(#3e382e,#1b1b1d); border:1px solid #877451; box-shadow:inset 0 0 0 2px #bfa97822; white-space:nowrap; }
+.vx-catalog-page .db-card-grid { grid-template-columns:repeat(7,minmax(0,1fr)); align-content:start; gap:14px; padding:0 5px 12px 0; scrollbar-color:#9c8554 #1b1722; }
+.vx-catalog-page .db-catalog-item { min-width:0; align-items:center; gap:5px; padding:10px 6px; border:1px solid #827b70; border-radius:5px; background:rgba(20,22,31,.88); box-shadow:inset 0 0 0 2px #ffffff0c,0 3px 8px #0008; text-align:center; }
+.vx-catalog-page .db-catalog-card.vc-card.vc-zone { width:76%; max-height:220px; flex:none; }
+.vx-catalog-page .db-catalog-card .vc-inspect { display:none; }
+.vx-catalog-page .db-card-name { color:#f5f0e7; font-size:12px; line-height:1.15; }
+.vx-catalog-page .db-catalog-item small { color:#b4aeb5; font-size:10px; line-height:1.1; }
+@media (max-width:1100px) { .vx-catalog-page .db-card-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } .vx-catalog-page .db-filters { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:700px) { .vx-catalog-page .db-catalog-header { grid-template-columns:1fr; } .vx-catalog-page .db-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .vx-catalog-page .db-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:420px) { .vx-catalog-page .db-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.vx-catalog-page .db-catalog { padding:38px 10px 12px; }
+.vx-catalog-page .db-catalog-header { gap:18px; }
+.vx-catalog-page .db-catalog-header h2 { font-size:32px; }
+.vx-catalog-page .db-factions button { padding:10px 18px; font-size:14px; }
+.vx-catalog-page .db-filters label { font-size:14px; }
+.vx-catalog-page .db-filters select { padding:8px 10px; }
+.vx-catalog-page .db-card-grid { margin-top:10px; }
+
+/* Créditos: composição inspirada na referência */
+.db-shell.vx-shell:has(.vx-credits) { background: linear-gradient(90deg,rgba(8,11,20,.25),rgba(12,9,24,.12),rgba(8,11,20,.25)),url('../../assets/duel-setup-hall.png') center center / cover no-repeat; }
+.db-shell.vx-shell:has(.vx-credits),.db-shell.vx-shell:has(.vx-catalog-page) { padding:0; gap:0; }
+.vx-page.vx-credits { max-width:none; width:100%; min-height:calc(100vh - 60px); margin:0; padding:18px 16px 12px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; color:#d8d2c4; text-align:center; }
+.vx-credit-heading { flex:none; margin:0 0 24px; }
+.vx-credit-heading h2 { margin:0; color:#e4c675; font:700 clamp(24px,3.1vw,42px)/1.05 Georgia,serif; text-transform:uppercase; text-shadow:0 2px 5px #000; letter-spacing:.02em; }
+.vx-credit-heading p { margin:8px 0 0; font:clamp(9px,.9vw,13px)/1.3 Arial,sans-serif; color:#c0b9c0; }
+.vx-credit-ornament { position:relative; width:180px; margin:1px auto 0; color:#bea270; font:20px/14px Georgia,serif; text-shadow:0 0 8px #ae6dff; }
+.vx-credit-ornament::before,.vx-credit-ornament::after { content:''; display:inline-block; width:65px; height:1px; margin:0 7px 5px; background:linear-gradient(90deg,transparent,#b99658); }
+.vx-credit-ornament::after { transform:scaleX(-1); }
+.vx-credit-grid { width:min(68vw,1050px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,2vw,28px); flex:1; align-items:stretch; }
+.vx-credit-panel { position:relative; box-sizing:border-box; min-height:270px; padding:22px 25px 18px; display:flex; flex-direction:column; align-items:center; background:linear-gradient(145deg,rgba(29,31,39,.98),rgba(16,20,28,.98)); border:1px solid #a78b52; box-shadow:0 5px 18px #000b,inset 0 0 20px #0008; }
+.vx-credit-panel::before { content:''; position:absolute; inset:5px; border:1px solid #645236; pointer-events:none; }
+.vx-credit-panel::after { content:'◆'; position:absolute; top:-7px; left:-7px; color:#9b6bcb; font-size:18px; text-shadow:0 0 8px #d4a6ff,0 0 3px #000; pointer-events:none; }
+.vx-credit-panel h3 { position:relative; margin:0; color:#e3c27c; font:400 clamp(14px,1.5vw,21px)/1.15 Georgia,serif; }
+.vx-credit-panel p { margin:8px 0 0; font:clamp(9px,.95vw,13px)/1.35 Arial,sans-serif; color:#d2cdd0; }
+.vx-credit-panel .vx-credit-version { margin:3px 0 4px; color:#a99e9d; font-size:clamp(9px,.85vw,12px); }
+.vx-credit-badge { position:absolute; top:-10px; left:50%; transform:translateX(-50%); padding:3px 14px; white-space:nowrap; background:#1c2026; border:1px solid #957b4b; color:#d4bd86; font:10px Georgia,serif; letter-spacing:.08em; }
+.vx-credit-roles { margin:14px 0 8px; color:#d0cacf; font:clamp(9px,.9vw,13px)/1.45 Arial,sans-serif; }
+.vx-credit-panel small { margin-top:auto; color:#928d90; font:clamp(8px,.75vw,11px)/1.3 Arial,sans-serif; }
+.vx-credit-emblems { display:flex; justify-content:center; gap:10px; margin:3px 0 10px; }
+.vx-credit-emblems span { display:grid; place-items:center; width:28px; height:28px; border:1px solid currentColor; transform:rotate(45deg) scale(.8); color:#93d47b; background:#192020; box-shadow:0 0 9px currentColor; font:bold 21px Georgia,serif; }
+.vx-credit-emblems span:nth-child(2) { color:#d45d58; } .vx-credit-emblems span:nth-child(3) { color:#4ac8d4; } .vx-credit-emblems span:nth-child(4) { color:#e9d384; } .vx-credit-emblems span:nth-child(5) { color:#b58ee9; }
+.vx-credits .ost-credits { margin:0; }
+.vx-credits .ost-credits ol { width:75%; margin:12px auto 8px; padding:0; list-style:decimal inside; text-align:left; color:#d2cdd0; font:clamp(10px,1vw,14px)/1.3 Arial,sans-serif; }
+.vx-credits .ost-credits li { padding:4px 4px 4px 18px; border-bottom:1px solid #49454a; position:relative; }
+.vx-credits .ost-credits li::before { content:'♪'; position:absolute; left:0; color:#c5a66c; font:16px Georgia,serif; }
+.vx-credit-wave { color:#c2a671; font:18px Georgia,serif; letter-spacing:1px; margin:auto 0 8px; text-shadow:0 0 8px #b8945c; }
+.vx-credit-footer { flex:none; width:min(430px,90%); margin:28px auto 0; padding:8px 18px; border:1px solid #8d7549; background:#171a20e8; color:#bcb5ad; font:10px Arial,sans-serif; box-shadow:0 3px 12px #000; }
+@media (max-width:700px) { .vx-credit-grid { width:min(94vw,520px); grid-template-columns:1fr; gap:22px; } .vx-page.vx-credits { min-height:0; } .vx-credit-panel { min-height:280px; } }
+@media (min-width:701px) { .vx-credit-grid { width:min(84vw,1300px); height:55vh; flex:none; } .vx-credit-heading { margin-bottom:30px; } }
+.vx-credit-panel h3 { font-size:clamp(16px,1.7vw,23px); }
+.vx-credit-panel p,.vx-credit-roles { font-size:clamp(11px,1.15vw,15px); }
+.vx-credits .ost-credits ol { font-size:clamp(11px,1.15vw,15px); }
+.vx-credit-about p { margin-top:12px; }
+.vx-credit-roles { margin:20px 0 12px; line-height:1.6; }
+.vx-credit-emblems { gap:12px; margin:10px 0 18px; }
+.vx-credit-emblems { display:block; width:min(100%,440px); height:clamp(80px,9vw,115px); margin:10px auto 18px; background:url('../../assets/credits-factions.png') center / 100% auto no-repeat; }
+.vx-credit-emblems span { display:none; }
+.vx-credits .ost-credits li { padding-top:8px; padding-bottom:8px; }
+.vx-credit-footer { width:min(55vw,600px); font-size:12px; }
+.vx-credit-panel { background:radial-gradient(circle at 0 0,#ae82ec 0,transparent 12px),radial-gradient(circle at 100% 0,#ae82ec 0,transparent 12px),radial-gradient(circle at 0 100%,#ae82ec 0,transparent 12px),radial-gradient(circle at 100% 100%,#ae82ec 0,transparent 12px),linear-gradient(145deg,rgba(29,31,39,.98),rgba(16,20,28,.98)); }
+.vx-credits .vx-credit-panel { background:transparent url('../../assets/credits-frame.png') center / 100% 100% no-repeat; border:0; box-shadow:none; padding:clamp(45px,6vw,85px) clamp(42px,6vw,80px); }
+.vx-credits .vx-credit-panel::before,.vx-credits .vx-credit-panel::after { content:none; }
+.vx-credits .vx-credit-emblems { flex:0 0 75px; height:75px; margin:4px auto; }
+.vx-credits .vx-credit-panel { padding:clamp(40px,4vh,56px) clamp(42px,5vw,70px); }
+.vx-credits .vx-credit-roles { margin:8px 0 4px; line-height:1.4; }
+.vx-credits .ost-credits li { padding-top:4px; padding-bottom:4px; }
+@media (min-width:701px) { .vx-page.vx-credits { min-height:0; flex:1; padding:10px 16px 8px; } .vx-credit-heading { margin-bottom:8px; } .vx-credit-grid { height:min(65vh,610px); } .vx-credit-footer { margin-top:8px; } }
+.vx-credits .vx-credit-panel { padding:clamp(85px,9vh,105px) clamp(52px,5vw,75px) clamp(80px,8vh,95px); }
+.vx-credits .vx-credit-badge { top:12%; }
+.vx-credits .vx-credit-panel small { margin-top:auto; }
+.vx-credits .vx-credit-emblems { flex:0 0 75px; margin:8px auto; }
+.vx-credits .vx-credit-wave { margin:auto 0 8px; }
+@media (min-width:701px) { .vx-credit-grid { width:min(72vw,1050px); height:min(68vh,650px); gap:12px; } .vx-credit-heading { margin-bottom:0; } .vx-credit-footer { margin-top:0; } }
+@media (min-width:701px) { .vx-credit-grid { width:min(72vw,1300px); } .vx-credits .vx-credit-panel { background-size:125% 100%; padding:105px 45px 100px; } .vx-credits .ost-credits li { padding:7px 4px 7px 18px; } }
+@media (min-width:701px) { .vx-credit-heading { transform:translateY(2vh); } .vx-credit-grid, .vx-credit-footer { transform:translateY(4vh); } .vx-credits .vx-credit-roles { margin-top:26px; } .vx-credits .vx-credit-emblems { width:min(85%,370px); flex-basis:65px; height:65px; } .vx-credits .ost-credits ol { margin-top:22px; } .vx-credits .ost-credits li { padding:13px 4px 13px 18px; } }
+@media (min-width:701px) { .vx-credits .vx-credit-panel { padding-inline:60px; } .vx-credits .vx-credit-panel h3 { font-size:clamp(18px,2vw,27px); } .vx-credits .vx-credit-about p, .vx-credits .vx-credit-roles, .vx-credits .ost-credits ol { font-size:clamp(13px,1.25vw,17px); } .vx-credits .ost-credits li { padding-block:11px; } }
+@media (min-width:701px) { .vx-credit-heading { transform:translateY(5vh); } .vx-credit-ornament { transform:translateY(1.5vh); } .vx-credit-heading p { transform:translateY(3.5vh); } }
+@media (max-width:1000px) { .vx-page.vx-credits { overflow-y:auto; padding:20px 16px; } .vx-credit-heading, .vx-credit-ornament, .vx-credit-heading p, .vx-credit-grid, .vx-credit-footer { transform:none; } .vx-credit-heading { margin-bottom:20px; } .vx-credit-grid { width:min(90vw,600px); height:auto; flex:none; grid-template-columns:1fr; gap:18px; } .vx-credits .vx-credit-panel { min-height:580px; background-size:125% 100%; padding:105px clamp(42px,6vw,60px) 95px; } .vx-credits .vx-credit-panel h3 { font-size:clamp(17px,3vw,24px); } .vx-credits .vx-credit-about p, .vx-credits .vx-credit-roles, .vx-credits .ost-credits ol { font-size:clamp(13px,2vw,16px); } .vx-credits .vx-credit-roles { margin-top:16px; } .vx-credits .vx-credit-emblems { width:min(85%,370px); flex:0 0 65px; height:65px; } .vx-credits .ost-credits li { padding:7px 4px 7px 18px; } .vx-credit-footer { margin:16px auto 0; } }

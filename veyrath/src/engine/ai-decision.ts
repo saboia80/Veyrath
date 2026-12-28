@@ -90,7 +90,7 @@ function actionKey(action: LegalAction): string {
     case 'summon': return `summon:${action.cardId}:${action.slot ?? -1}`
     case 'cast': return `cast:${action.cardId}:${action.targetId ?? ''}:${action.secondaryTargetId ?? ''}`
     case 'setTrap': return `setTrap:${action.cardId}:${action.slot ?? -1}`
-    case 'activateAbility': return `activateAbility:${action.sourceId}:${action.targetId ?? ''}`
+    case 'activateAbility': return `activateAbility:${action.sourceId}:${action.targetId ?? ''}:${action.secondaryTargetId ?? ''}`
     case 'converge': return `converge:${action.cardId}:${action.materials[0]}:${action.materials[1]}:${action.slot}`
     case 'chooseAbilityTarget': return `chooseAbilityTarget:${action.targetId ?? ''}`
     case 'attack':
@@ -178,6 +178,7 @@ function genericEffectValue(effect: Effect): number {
     case 'healCreature':
     case 'healCore':
     case 'healAllies':
+    case 'shieldAllies':
       return effect.amount * 0.055
     case 'modifyAttack':
     case 'shield':
@@ -200,6 +201,7 @@ function genericEffectValue(effect: Effect): number {
     case 'resurrect':
       return 30
     case 'reduceDamage':
+    case 'reduceCombatAttack':
       return effect.amount * 0.04
     case 'dimension':
       return 16
@@ -246,7 +248,8 @@ function protectionPotential(input: AiInput, defender: ObservedCreature, rawDama
   for (const protector of playerAt(input, location.owner).creatures) {
     if (!protector || isAbilityBlocked(protector, input.observation.turn)) continue
     const definition = creatureDefinition(protector.definitionId)
-    if (!definition || definition.ability.trigger !== 'creatureAttacked' || (protector.id === defender.id ? !definition.ability.protectSelf : !!definition.ability.protectSelf)) continue
+    const defenderCard = catalog[defender.definitionId]
+    if (!definition || definition.ability.trigger !== 'creatureAttacked' || (protector.id === defender.id ? !definition.ability.protectSelf : !!definition.ability.protectSelf) || (definition.ability.protectFaction && (!defenderCard || !hasFaction(defenderCard,definition.ability.protectFaction)))) continue
     const reduction = definition.ability.effects
       .filter((effect): effect is Extract<Effect, { kind: 'reduceDamage' }> => effect.kind === 'reduceDamage')
       .reduce((sum, effect) => sum + effect.amount, 0)
@@ -293,7 +296,7 @@ function evaluateEffects(
     : undefined
 
   return effects.reduce((total, effect) => {
-    const target = 'target' in effect && effect.target === 'secondary' && action.type === 'cast' && action.secondaryTargetId ? findCreature(input, action.secondaryTargetId)?.creature : defaultTarget
+    const target = 'target' in effect && effect.target === 'secondary' && (action.type === 'cast' || action.type === 'activateAbility') && action.secondaryTargetId ? findCreature(input, action.secondaryTargetId)?.creature : 'target' in effect && effect.target === 'self' && sourceId ? findCreature(input, sourceId)?.creature : defaultTarget
     const targetLocation = target ? findCreature(input, target.id) : undefined
     switch (effect.kind) {
       case 'healCreature': {
@@ -325,8 +328,9 @@ function evaluateEffects(
           : score * profile.threatMultiplier)
       }
       case 'modifyAttack': {
-        if (!target || targetLocation?.owner !== actor) return total
-        return total + Math.abs(effect.amount) / 100 * (effect.negative ? -2 : 3)
+        if (!target || !targetLocation) return total
+        const friendly = targetLocation.owner === actor
+        return total + Math.abs(effect.amount) / 100 * (effect.negative ? (friendly ? -2 : 2) : (friendly ? 3 : -3))
       }
       case 'shield': {
         if (!target || targetLocation?.owner !== actor) return total
@@ -359,6 +363,7 @@ function evaluateEffects(
             100 * HEAL_PER100 * profile.survivalMultiplier
         }, 0)
       }
+      case 'shieldAllies': return total + own.creatures.reduce((sum, creature) => { const card = creature && catalog[creature.definitionId]; return creature && card && (!effect.excludeSource || creature.id !== sourceId) && hasFaction(card,effect.faction) ? sum + effect.amount / 50 * profile.survivalMultiplier : sum }, 0)
       case 'gainEssence':
         return total + Math.min(effect.amount, Math.max(0, own.capacity - own.essence)) * 11
       case 'gainResonance':
@@ -375,6 +380,7 @@ function evaluateEffects(
         return total + Math.min(available, room) * 16
       }
       case 'reduceDamage':
+      case 'reduceCombatAttack':
         return total + effect.amount / 100 * 2 * profile.survivalMultiplier
       case 'dimension':
         return total + (own.essence < own.capacity ? 18 : 5)
@@ -399,7 +405,7 @@ function possibleAbilityTargets(input: AiInput, ability: AbilityDefinition, sour
     return enemyPlayer(input).creatures.flatMap(creature =>
       creature && (target.maxResistance === undefined || creature.resistance <= target.maxResistance) ? [creature.id] : [])
   }
-  if (target.kind === 'allyFactionOther') return ownPlayer(input).creatures.flatMap(creature => { const def = creature && catalog[creature.definitionId]; return creature && creature.id !== sourceId && def && hasFaction(def,target.faction) ? [creature.id] : [] })
+  if (target.kind === 'allyFactionOther' || target.kind === 'allyFaction') return ownPlayer(input).creatures.flatMap(creature => { const def = creature && catalog[creature.definitionId]; return creature && (target.kind === 'allyFaction' || creature.id !== sourceId) && def && hasFaction(def,target.faction) ? [creature.id] : [] })
   if (target.kind === 'allyOther' || target.kind === 'ally') {
     return ownPlayer(input).creatures.flatMap(creature => creature && (target.kind === 'ally' || creature.id !== sourceId) ? [creature.id] : [])
   }

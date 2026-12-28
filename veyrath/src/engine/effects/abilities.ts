@@ -36,7 +36,7 @@ export function abilityTargets(state: GameState, owner: PlayerId, ability: Abili
       return card.kind === 'creature' && !card.convergence && card.cost <= target.maxCost
     })
   }
-  if (target.kind === 'allyFactionOther') return state.players[owner].creatures.filter((c): c is Creature => !!c && c.id !== sourceId && hasFaction(creatureDefinition(c.definitionId), target.faction))
+  if (target.kind === 'allyFactionOther' || target.kind === 'allyFaction') return state.players[owner].creatures.filter((c): c is Creature => !!c && (target.kind === 'allyFaction' || c.id !== sourceId) && hasFaction(creatureDefinition(c.definitionId), target.faction))
   if (target.kind === 'allyOther' || target.kind === 'ally') return state.players[owner].creatures.filter((c): c is Creature => !!c && (target.kind === 'ally' || c.id !== sourceId))
   if (target.kind === 'creatureRuinsToHand') {
     if (state.players[owner].hand.length >= RULES.handLimit) return []
@@ -52,14 +52,14 @@ export function abilityTargets(state: GameState, owner: PlayerId, ability: Abili
   return state.players[other(owner)].creatures.filter((c): c is Creature => !!c &&
     (target.maxResistance === undefined || c.resistance <= target.maxResistance))
 }
-function perform(state: GameState, owner: PlayerId, creature: Creature, ability: AbilityDefinition, targetId?: string, event?: TriggerEvent): void {
+function perform(state: GameState, owner: PlayerId, creature: Creature, ability: AbilityDefinition, targetId?: string, event?: TriggerEvent, secondaryTargetId?: string): void {
   const p = state.players[owner]
   if (!spendResonance(state, owner, ability.resonanceCost ?? 0, ability.name)) return
   if (ability.limit) p.abilityUses[usageKey(ability, creature)] = { turn: state.turn, count: abilityUses(state, owner, creature) + 1 }
   const location = locateCreature(state, creature.id)
   emit(state, { kind: 'effect', at: location ? fieldAnchor({ owner, slot: location.slot }) : playerAnchor('core', owner), category: 'ability', label: ability.name, sourceDefinitionId: creature.definitionId })
   state.history.push('Habilidade ativada: ' + ability.name + ' (' + definition(creature.definitionId).name + ').')
-  for (const effect of ability.effects) applyEffect(state, effect, { owner, source: creature, targetId, event, abilityId: ability.id })
+  for (const effect of ability.effects) applyEffect(state, effect, { owner, source: creature, targetId, secondaryTargetId, event, abilityId: ability.id })
 }
 function reaction(state: GameState, owner: PlayerId, creature: Creature, trigger: AbilityDefinition['trigger'], deceased = false, event?: TriggerEvent): Reaction | undefined {
   const ability = creatureDefinition(creature.definitionId).ability
@@ -96,12 +96,13 @@ function eventReactions(state: GameState, event: AbilityEvent): Reaction[] {
   switch (event.kind) {
     case 'trapChoice': return [{owner:event.owner,order:event.source.order ?? 0,resolve:()=>{ state.pendingAbility = {owner:event.owner,sourceId:event.source.id,abilityId:event.ability.id,sourceSnapshot:event.source,reactionAbility:event.ability} }}]
     case 'summoned':
+    case 'renewalSource':
     case 'combatSurvived': {
       const source = locateCreature(state, event.sourceId)?.creature
-      const result = source && reaction(state, event.owner, source, event.kind)
+      const result = source && reaction(state, event.owner, source, event.kind === 'renewalSource' ? 'renewal' : event.kind)
       return result ? [result] : []
     }
-    case 'sacrifice': { const own = event.sourceCreature && reaction(state, event.owner, event.sourceCreature, 'sacrifice', true); return [...fieldReactions(state, event.owner, 'sacrifice', event.sourceId), ...(own ? [own] : [])] }
+    case 'sacrifice': { const own = event.sourceCreature && reaction(state, event.owner, event.sourceCreature, 'sacrifice', true); const traps = trapReactions(state,{type:'creatureSacrificed',actor:event.owner,damage:0,cancelled:false}); return [...fieldReactions(state, event.owner, 'sacrifice', event.sourceId), ...(own ? [own] : []), ...traps] }
     case 'combatDeath': {
       const reactions: Reaction[] = event.suppressCreature ? [] : fieldReactions(state, event.owner, 'allyCombatDeath', event.creature.id)
       const dead = !event.suppressCreature && reaction(state, event.owner, event.creature, 'combatDestroyed', true)
@@ -123,6 +124,11 @@ export function processAbilityEvents(state: GameState): void {
   while (state.abilityEvents.length > 0 && !state.pendingAbility && !state.pendingDraw) {
     if (++count > 100) throw new AbilityCycleError('Resolução excedeu o limite de gatilhos.')
     const event = state.abilityEvents.shift()!
+    if (event.kind === 'renewal') {
+      const sources = ordered(state,fieldAbilitySources(state,event.owner,'renewal'))
+      state.abilityEvents.unshift(...sources.map(source => ({kind:'renewalSource' as const,owner:source.owner,sourceId:source.creature.id})))
+      continue
+    }
     for (const candidate of ordered(state, eventReactions(state, event))) candidate.resolve()
   }
 }
@@ -132,8 +138,9 @@ export function resolveDirectAttackAbilities(state: GameState, event: TriggerEve
 }
 export function resolveCreatureAttackProtections(state: GameState, owner: PlayerId, event: TriggerEvent): void {
   if (event.type !== 'creatureAttacked' || event.cancelled || event.damage <= 0 || !event.defenderId) return
+  const defender = locateCreature(state,event.defenderId)?.creature
   const reactions = ordered(state, fieldAbilitySources(state, owner, 'creatureAttacked')
-    .filter(source => source.creature.id === event.defenderId ? !!source.ability.protectSelf : !source.ability.protectSelf)
+    .filter(source => (source.creature.id === event.defenderId ? !!source.ability.protectSelf : !source.ability.protectSelf) && (!source.ability.protectFaction || (!!defender && hasFaction(creatureDefinition(defender.definitionId),source.ability.protectFaction))))
     .flatMap(source => { const candidate = reaction(state, owner, source.creature, 'creatureAttacked', false, event); return candidate ? [candidate] : [] }))
   for (const candidate of reactions) {
     if (event.cancelled || event.damage <= 0) break
@@ -142,7 +149,8 @@ export function resolveCreatureAttackProtections(state: GameState, owner: Player
 }
 export function previewCreatureAttackProtection(state: GameState, owner: PlayerId, targetId: string, damage: number): number {
   let remaining = Math.max(0, damage)
-  const sources = ordered(state, fieldAbilitySources(state, owner, 'creatureAttacked').filter(source => source.creature.id === targetId ? !!source.ability.protectSelf : !source.ability.protectSelf))
+  const target = locateCreature(state,targetId)?.creature
+  const sources = ordered(state, fieldAbilitySources(state, owner, 'creatureAttacked').filter(source => (source.creature.id === targetId ? !!source.ability.protectSelf : !source.ability.protectSelf) && (!source.ability.protectFaction || (!!target && hasFaction(creatureDefinition(target.definitionId),source.ability.protectFaction)))))
   for (const { creature, ability } of sources) {
     if (remaining <= 0) break
     if (abilitiesBlocked(creature) || limitReached(state, owner, creature, ability)) continue
@@ -163,20 +171,22 @@ export function activeAbilityError(state: GameState, sourceId: string): string |
   if (!canSpendResonance(state, entry.player.id, ability.resonanceCost ?? 0)) return 'Ressonância insuficiente.'
   if (ability.requiresDamagedCore && entry.player.core >= RULES.core) return 'O Núcleo Vital já está completo.'
   if (ability.target && !abilityTargets(state, entry.player.id, ability, sourceId).length) return 'Nenhum alvo válido ou espaço disponível.'
+  if (ability.secondEnemyTarget && !state.players[other(entry.player.id)].creatures.some(Boolean)) return 'Nenhuma criatura inimiga disponível.'
 }
-export function activeAbilityCommandError(state: GameState, sourceId: string, targetId?: string): string | undefined {
+export function activeAbilityCommandError(state: GameState, sourceId: string, targetId?: string, secondaryTargetId?: string): string | undefined {
   const error = activeAbilityError(state, sourceId)
   if (error) return error
   const entry = locateCreature(state, sourceId)!
   const ability = creatureDefinition(entry.creature.definitionId).ability
   if (ability.target ? !abilityTargets(state, entry.player.id, ability, sourceId).some(c => c.id === targetId) : targetId !== undefined) return 'Alvo inválido para a habilidade.'
+  if (ability.secondEnemyTarget ? locateCreature(state,secondaryTargetId)?.player.id !== other(entry.player.id) : secondaryTargetId !== undefined) return 'Segundo alvo inválido para a habilidade.'
 }
 export function activateAbility(state: GameState, command: Extract<Command, { type: 'activateAbility' }>): string | undefined {
-  const error = activeAbilityCommandError(state, command.sourceId, command.targetId)
+  const error = activeAbilityCommandError(state, command.sourceId, command.targetId, command.secondaryTargetId)
   if (error) return error
   const entry = locateCreature(state, command.sourceId)!
   const ability = creatureDefinition(entry.creature.definitionId).ability
-  perform(state, entry.player.id, entry.creature, ability, command.targetId)
+  perform(state, entry.player.id, entry.creature, ability, command.targetId, undefined, command.secondaryTargetId)
   processAbilityEvents(state)
 }
 export function abilityTargetChoiceError(state: GameState, targetId?: string): string | undefined {

@@ -18,6 +18,7 @@ export interface TriggerEvent {
   returnedDamage?: boolean
   damage: number
   cancelled: boolean
+  attackPenalty?: number
 }
 interface Context {
   owner: PlayerId
@@ -58,6 +59,9 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         if (c && (!effect.excludeSource || c.id !== context.source.id) && (effect.faction === undefined || hasFaction(creatureDefinition(c.definitionId), effect.faction))) healCreature(state, c, effect.amount)
       }
       return
+    case 'shieldAllies':
+      for (const c of owner.creatures) if (c && (!effect.excludeSource || c.id !== context.source.id) && hasFaction(creatureDefinition(c.definitionId), effect.faction)) applyEffect(state, {kind:'shield',target:'chosen',amount:effect.amount,duration:null,negative:false,removable:true}, {...context,targetId:c.id})
+      return
     case 'resurrect': {
       const slot = owner.creatures.indexOf(null)
       const index = owner.ruins.findIndex(c => {
@@ -94,6 +98,9 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
       return
     case 'reduceDamage':
       if (context.event) context.event.damage = Math.max(0, context.event.damage - effect.amount)
+      return
+    case 'reduceCombatAttack':
+      if (context.event?.type === 'creatureAttacked') context.event.attackPenalty = (context.event.attackPenalty ?? 0) + effect.amount
       return
     case 'dimension':
       if (state.dimension) {
@@ -142,7 +149,7 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         case 'modifyAttack':
         case 'shield': {
           if (effect.onlyFaction && !hasFaction(creatureDefinition(c.definitionId), effect.onlyFaction)) break
-          const amount = effect.perRuinsCreatures ? Math.min(effect.perRuinsCreatures.max, owner.ruins.filter(card => definition(card.definitionId).kind === 'creature').length * effect.perRuinsCreatures.amount) : effect.amount
+          const amount = effect.perRuinsCreatures ? Math.min(effect.perRuinsCreatures.max, owner.ruins.filter(card => definition(card.definitionId).kind === 'creature').length * effect.perRuinsCreatures.amount) : effect.perOtherAllies ? Math.min(effect.perOtherAllies.max, owner.creatures.filter(ally => ally && ally.id !== context.source.id && hasFaction(creatureDefinition(ally.definitionId),effect.perOtherAllies!.faction)).length * effect.perOtherAllies.amount) : effect.shieldedAmount !== undefined && currentShield(c) > 0 ? effect.shieldedAmount : effect.amount
           if (amount === 0) break
           const kind = effect.kind === 'modifyAttack' ? 'attack' : 'shield'
           const measure = kind === 'attack' ? currentAttack : currentShield
@@ -150,7 +157,7 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
           c.modifiers ??= []
           if (effect.replace) c.modifiers = c.modifiers.filter(mod => mod.kind !== kind || mod.sourceId !== context.abilityId)
           c.modifiers.push({ kind, amount, expiresTurn: effect.duration === null ? null : state.turn + effect.duration,
-            negative: effect.negative, removable: effect.removable, sourceId: context.abilityId })
+            negative: effect.negative, removable: effect.removable, sourceId: context.abilityId, ...(effect.healOnCombatKill ? { healOnCombatKill: effect.healOnCombatKill } : {}) })
           delta(state, at, measure(c) - before, kind === 'attack' ? 'ATQ' : 'ESCUDO')
           state.history.push(definition(c.definitionId).name + ' recebeu um modificador de ' + amount + '.')
           break

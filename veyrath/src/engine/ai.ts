@@ -223,9 +223,9 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
           addIfValid(actions, action, summonError(state, action))
         }
       } else if (definition?.kind === 'spell') {
-        const targets = definition.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : definition.target === 'ruinsCreature' ? player.ruins.map(card => card.id) : [undefined]
+        const targets = definition.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : definition.target === 'enemy' ? enemy.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : definition.target === 'ruinsCreature' ? player.ruins.map(card => card.id) : [undefined]
         for (const targetId of targets) {
-          const secondaryTargets = definition.secondAllyTarget ? player.creatures.filter((creature): creature is Creature => !!creature && creature.id !== targetId).map(creature => creature.id) : [undefined]
+          const secondaryTargets = definition.secondAllyTarget ? player.creatures.filter((creature): creature is Creature => !!creature && creature.id !== targetId).map(creature => creature.id) : definition.secondEnemyTarget ? enemy.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : [undefined]
           for (const secondaryTargetId of secondaryTargets) {
             const action: Command = secondaryTargetId ? { type:'cast',cardId:card.id,targetId,secondaryTargetId } : {type:'cast',cardId:card.id,targetId}
             addIfValid(actions, action, castSpellError(state, action))
@@ -248,8 +248,11 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
         ? abilityTargets(state, playerId, card.ability, creature.id).map(target => target.id)
         : [undefined]
       for (const targetId of targets) {
-        const action: Command = { type: 'activateAbility', sourceId: creature.id, targetId }
-        addIfValid(actions, action, activeAbilityCommandError(state, creature.id, targetId))
+        const secondaryTargets = card.ability.secondEnemyTarget ? enemy.creatures.filter((unit): unit is Creature => !!unit).map(unit => unit.id) : [undefined]
+        for (const secondaryTargetId of secondaryTargets) {
+          const action: Command = { type: 'activateAbility', sourceId: creature.id, targetId, ...(secondaryTargetId ? {secondaryTargetId} : {}) }
+          addIfValid(actions, action, activeAbilityCommandError(state, creature.id, targetId, secondaryTargetId))
+        }
       }
     }
   }
@@ -258,7 +261,7 @@ export function enumerateLegalActions(state: GameState, playerId: PlayerId): rea
     for (const card of player.hand) {
       const def = catalog[card.definitionId]
       if (def?.kind !== 'spell' || !def.combatPlayable) continue
-      const targets = def.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : [undefined]
+      const targets = def.target === 'ally' ? player.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : def.target === 'enemy' ? enemy.creatures.filter((creature): creature is Creature => !!creature).map(creature => creature.id) : [undefined]
       for (const targetId of targets) {
         const action: Command = { type:'cast', cardId:card.id, targetId }
         addIfValid(actions, action, castSpellError(state, action))

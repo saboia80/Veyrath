@@ -16,6 +16,7 @@ export function locateCreature(state: GameState, id: string | undefined) {
 export function currentAttack(creature: Creature, state?: GameState): number {
   let bonus = (creature.modifiers ?? []).reduce((sum, mod) => sum + (mod.kind === 'attack' ? mod.amount : 0), 0)
   const card = creatureDefinition(creature.definitionId)
+  if (!abilitiesBlocked(creature) && card.ability.continuous?.kind === 'selfShield' && currentShield(creature) > 0) bonus += card.ability.continuous.amount
   const location = state && locateCreature(state, creature.id)
   if (location) {
     const { player } = location

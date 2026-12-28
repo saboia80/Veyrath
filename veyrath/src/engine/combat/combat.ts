@@ -1,15 +1,15 @@
 import { delta, emit, fieldAnchor, playerAnchor, type DuelEvent } from '../events'
-import { factionLabel } from '../../cards/factions'
+import { cardFactions, factionLabel } from '../../cards/factions'
 import { creatureDefinition, definition } from '../../cards/alpha'
 import type { Command, GameState } from '../../types/game'
 import { rewardResonance } from '../resources/resonance'
 import { other } from '../rules/outcome'
-import { abilitiesBlocked, changeCore, currentAttack, damageCreature, locateCreature, placeCreature, removeCreature } from '../effects/creatures'
+import { abilitiesBlocked, changeCore, currentAttack, damageCreature, healCreature, locateCreature, placeCreature, removeCreature } from '../effects/creatures'
 import { resolveTraps } from '../effects/traps'
 import { processAbilityEvents, resolveCreatureAttackProtections, resolveDirectAttackAbilities } from '../effects/abilities'
 import type { TriggerEvent } from '../effects/resolution'
 import { creatureAttackDamage } from './preview'
-import { comparisonLabels } from './damage'
+import { calculateCreatureCombatDamage, comparisonLabels } from './damage'
 
 export function summonError(state: GameState, command: Extract<Command, { type: 'summon' }>): string | undefined {
   if (state.phase !== 'Preparação') return 'Invoque durante a Preparação.'
@@ -67,7 +67,7 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   const target = command.target
   const defender = target.type === 'creature' ? locateCreature(state, target.id) : undefined
   // Pre-attack traps reduce the proposed damage; no damage is committed until they resolve.
-  const affinity = defender ? creatureAttackDamage(attacker, defender.creature, state) : undefined
+  let affinity = defender ? creatureAttackDamage(attacker, defender.creature, state) : undefined
   attacker.attacked = true
   const event: TriggerEvent = {
     type: target.type === 'core' ? 'coreAttacked' : 'creatureAttacked',
@@ -76,6 +76,11 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   }
   state.history.push(card.name + ' declarou um ataque.')
   resolveTraps(state, event)
+  if (affinity && defender && event.attackPenalty) {
+    const reductions = Math.max(0, affinity.damage - event.damage)
+    affinity = calculateCreatureCombatDamage(Math.max(0, affinity.attackerAttack - event.attackPenalty), affinity.defenderAttack, cardFactions(card), cardFactions(creatureDefinition(defender.creature.definitionId)))
+    event.damage = Math.max(0, affinity.damage - reductions)
+  }
   const attackerLocation = locateCreature(state, attacker.id)
   if (event.cancelled || !attackerLocation) {
     emit(state, { kind: 'effect', at: 'phase', category: 'cancel', label: 'Ataque cancelado' })
@@ -115,6 +120,12 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   if (attackerDestroyed) removeCreature(state, attacker.id, 'combatDestruction', { killerId: defender.creature.id, simultaneous: mutual, returnedDamage: true })
   if (destroyed) rewardResonance(state, p.id, 'combatKill')
   if (attackerDestroyed) rewardResonance(state, enemy.id, 'combatKill')
+  if (destroyed && !attackerDestroyed && locateCreature(state, attacker.id)) {
+    for (const modifier of attacker.modifiers ?? []) if (modifier.kind === 'attack' && modifier.healOnCombatKill) healCreature(state, attacker, modifier.healOnCombatKill)
+  }
+  if (attackerDestroyed && !destroyed && locateCreature(state, defender.creature.id)) {
+    for (const modifier of defender.creature.modifiers ?? []) if (modifier.kind === 'attack' && modifier.healOnCombatKill) healCreature(state, defender.creature, modifier.healOnCombatKill)
+  }
   if (destroyed && !mutual && card.rupture && !abilitiesBlocked(attacker) && excess > 0) {
     changeCore(state, enemy.id, -excess, 'rupture')
     state.history.push('Ruptura causou ' + excess + ' de dano ao Núcleo.')

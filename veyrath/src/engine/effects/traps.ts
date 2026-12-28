@@ -35,7 +35,8 @@ export function setTrapError(state: GameState, command: Extract<Command, { type:
   if (p.essence < card.cost) return 'Essência insuficiente.'
 }
 function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDefinition, event: TriggerEvent): boolean {
-  if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || owner !== other(event.actor)) return false
+  if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || (event.type === 'creatureSacrificed' ? owner !== event.actor : owner !== other(event.actor))) return false
+  if (event.type === 'creatureSacrificed') return true
   if (event.type === 'spellActivated') return true
   if (event.type === 'creatureDestroyed') {
     if (event.returnedDamage && !card.triggerOnReturn) return false

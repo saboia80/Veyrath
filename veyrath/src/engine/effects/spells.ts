@@ -19,8 +19,10 @@ export function castSpellError(state: GameState, command: Extract<Command, { typ
   if (card.kind !== 'spell') return 'Esta carta não é uma magia.'
   if (state.phase !== 'Preparação' && !(state.phase === 'Combate' && card.combatPlayable)) return 'Ative esta magia na fase permitida.'
   if (card.target === 'ally' && locateCreature(state, command.targetId)?.player.id !== p.id) return 'Escolha uma criatura aliada válida.'
+  if (card.target === 'enemy' && locateCreature(state, command.targetId)?.player.id !== (p.id === 0 ? 1 : 0)) return 'Escolha uma criatura inimiga válida.'
   if (card.secondAllyTarget && (!command.secondaryTargetId || command.secondaryTargetId === command.targetId || locateCreature(state,command.secondaryTargetId)?.player.id !== p.id)) return 'Escolha outra criatura aliada para receber o efeito.'
-  if (!card.secondAllyTarget && command.secondaryTargetId !== undefined) return 'Esta magia não possui segundo alvo.'
+  if (card.secondEnemyTarget && locateCreature(state,command.secondaryTargetId)?.player.id !== (p.id === 0 ? 1 : 0)) return 'Escolha uma criatura inimiga válida.'
+  if (!card.secondAllyTarget && !card.secondEnemyTarget && command.secondaryTargetId !== undefined) return 'Esta magia não possui segundo alvo.'
   if (card.targetFaction && command.targetId) { const target = locateCreature(state,command.targetId); if (!target || !hasFaction(definition(target.creature.definitionId),card.targetFaction)) return 'Escolha uma criatura da facção exigida.' }
   if (card.target === 'ruinsCreature') {
     const item = p.ruins.find(c => c.id === command.targetId); const target = item && definition(item.definitionId)

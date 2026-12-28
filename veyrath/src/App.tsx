@@ -251,6 +251,7 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
     setSpell(null)
     audio?.play('card')
     setManualAbility(sourceId)
+    setSpellFirst(null)
     setInspected(creatureDefinition(source.creature.definitionId))
     setInspectedCreature(sourceId)
     setError('')
@@ -258,7 +259,10 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
   }
   function selectAbilityTarget(targetId: string) {
     if (pendingAbility) send({ type: 'chooseAbilityTarget', targetId })
-    else if (manualAbility) send({ type: 'activateAbility', sourceId: manualAbility, targetId })
+    else if (manualAbility && abilityDefinition?.secondEnemyTarget) {
+      if (!spellFirst) { setSpellFirst(targetId); return }
+      send({ type: 'activateAbility', sourceId: manualAbility, targetId:spellFirst, secondaryTargetId:targetId })
+    } else if (manualAbility) send({ type: 'activateAbility', sourceId: manualAbility, targetId })
   }
   function field(player: Player) {
     const isActor = player.id === interactionPlayerId
@@ -276,8 +280,8 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
         if (!isActor && attacker) info.combat = previewCreatureAttack(game, attacker, c)
         const selectedSpell = spell && handPlayer.hand.find(item => item.id === spell)
         const selectedSpellCard = selectedSpell ? definition(selectedSpell.definitionId) : undefined
-        const spellTarget = isActor && !!spell && selectedSpellCard?.kind === 'spell' && selectedSpellCard.target === 'ally' && (!spellFirst || c.id !== spellFirst) && (game.phase === 'Preparação' || (game.phase === 'Combate' && selectedSpellCard?.kind === 'spell' && selectedSpellCard.combatPlayable)) && (selectedSpellCard?.kind !== 'spell' || !selectedSpellCard.targetFaction || hasFaction(card, selectedSpellCard.targetFaction)) && !locked
-        const abilityTarget = !!abilityDefinition && (abilityDefinition.target?.kind === 'enemy' || abilityDefinition.target?.kind === 'allyOther' || abilityDefinition.target?.kind === 'ally' || abilityDefinition.target?.kind === 'allyFactionOther') && targets.some(target => target.id === c.id)
+        const spellTarget = !!spell && selectedSpellCard?.kind === 'spell' && ((spellFirst && selectedSpellCard.secondEnemyTarget) ? !isActor : ((isActor && selectedSpellCard.target === 'ally') || (!isActor && selectedSpellCard.target === 'enemy'))) && (!spellFirst || c.id !== spellFirst) && (game.phase === 'Preparação' || (game.phase === 'Combate' && selectedSpellCard.combatPlayable)) && (!selectedSpellCard.targetFaction || hasFaction(card, selectedSpellCard.targetFaction)) && !locked
+        const abilityTarget = !!abilityDefinition && ((!!manualAbility && !!spellFirst && !!abilityDefinition.secondEnemyTarget) ? !isActor : (abilityDefinition.target?.kind === 'enemy' || abilityDefinition.target?.kind === 'allyOther' || abilityDefinition.target?.kind === 'ally' || abilityDefinition.target?.kind === 'allyFactionOther' || abilityDefinition.target?.kind === 'allyFaction') && targets.some(target => target.id === c.id))
         const canActivate = isActor && game.active === player.id && !aiCommandsBlocked && card.ability.trigger === 'activated' && !locked && !activeAbilityError(game, c.id)
         const combatTarget = !isActor && !!attacker && game.phase === 'Combate' && !locked
         const targetMode = spellTarget || abilityTarget || combatTarget
@@ -289,7 +293,7 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
           inspect()
           if (abilityTarget) return selectAbilityTarget(c!.id)
           if (spellTarget && spell) {
-            if (selectedSpellCard?.kind === 'spell' && selectedSpellCard.secondAllyTarget) { if (!spellFirst) { setSpellFirst(c!.id); return } return send({ type:'cast',cardId:spell,targetId:spellFirst,secondaryTargetId:c!.id }) }
+            if (selectedSpellCard?.kind === 'spell' && (selectedSpellCard.secondAllyTarget || selectedSpellCard.secondEnemyTarget)) { if (!spellFirst) { setSpellFirst(c!.id); return } return send({ type:'cast',cardId:spell,targetId:spellFirst,secondaryTargetId:c!.id }) }
             return send({ type: 'cast', cardId: spell, targetId: c!.id })
           }
           if (pendingAbility || locked) return
@@ -354,7 +358,7 @@ function App({ initialGame, restartGame, onRestart, onExit, mode = 'local', diff
         <div className="hand-heading">{pendingCard
           ? <div className="discard-heading"><h2>Mão cheia — descarte obrigatório</h2><p>Escolha uma carta da sua mão para enviar às Ruínas e receber a nova carta.</p></div>
           : <h2>{mode==='ai'?'Sua mão':'Mão · Jogador '+(handPlayer.id+1)}</h2>}
-          <span>{pendingCard ? 'Escolha uma das ' + handPlayer.hand.length + ' cartas' : (spell ? (spellFirst ? 'Escolha outra aliada para recuperar RES · ' : 'Escolha uma criatura aliada · ') : abilityDefinition ? 'Escolha um alvo · ' : '') + handPlayer.hand.length + '/8 cartas'}</span></div>
+          <span>{pendingCard ? 'Escolha uma das ' + handPlayer.hand.length + ' cartas' : (spell || abilityDefinition ? (spellFirst ? 'Escolha o segundo alvo destacado · ' : 'Escolha um alvo destacado · ') : '') + handPlayer.hand.length + '/8 cartas'}</span></div>
         <div className="cards" style={{ '--hand-count': Math.max(1, handPlayer.hand.length + (pendingCard ? 1 : 0)) } as CSSProperties}>{handPlayer.hand.map(c => {
           const card = definition(c.definitionId)
           const info = cardInformation(card, { game, owner: handPlayer.id, useEffectiveCost: true })

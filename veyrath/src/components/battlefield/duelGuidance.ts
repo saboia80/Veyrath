@@ -28,7 +28,7 @@ export function duelGuidance({ game, mode, aiBlocked, aiStatus, animating, attac
   if (game.pendingResolution) return 'Aguarde a resolução do efeito.'
   if (animating) return 'Aguarde a conclusão da ação.'
   if (abilitySelected) return 'Escolha um alvo destacado ou cancele a seleção.'
-  if (spellSelected) return 'Escolha uma criatura aliada para a magia ou cancele a seleção.'
+  if (spellSelected) return 'Escolha um alvo destacado para a magia ou cancele a seleção.'
   const actions = enumerateLegalActions(game, game.active)
   if (game.phase === 'Combate') {
     const attacks = actions.filter(action => action.type === 'attack')

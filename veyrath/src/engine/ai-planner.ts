@@ -17,6 +17,12 @@ function own(input: AiInput): ObservedPlayer { return input.observation.players[
 function enemy(input: AiInput): ObservedPlayer { return input.observation.players[other(input.observation.observer)] }
 function cardInHand(input: AiInput, id: string) { return input.observation.hand.find(card => card.id === id) }
 function firstEmpty(creatures: ObservedPlayer['creatures']): number { return creatures.findIndex(creature => !creature) }
+function projectedShieldAttack(creature: ObservedCreature, shield: number, turn: number): number {
+  const card = catalog[creature.definitionId]
+  const ability = card?.kind === 'creature' ? card.ability : undefined
+  if (ability?.continuous?.kind !== 'selfShield' || creature.modifiers.some(m => m.kind === 'abilityBlock' && (m.expiresTurn === null || m.expiresTurn > turn))) return creature.attack
+  return Math.max(0, creature.attack + (shield > 0 && creature.shield <= 0 ? ability.continuous.amount : shield <= 0 && creature.shield > 0 ? -ability.continuous.amount : 0))
+}
 export function observedSpellCost(input: AiInput, spell: SpellDefinition): number {
   const dimension = input.observation.dimension && catalog[input.observation.dimension.definitionId]
   const discount = !spell.dimensional && own(input).spellsActivated === 0 && dimension?.kind === 'spell'
@@ -30,6 +36,8 @@ function publicProtection(defender: ObservedCreature, creatures: ObservedPlayer[
       (modifier.expiresTurn === null || modifier.expiresTurn > turn))) return amount
     const definition = catalog[source.definitionId]
     if (definition?.kind !== 'creature' || definition.ability.trigger !== 'creatureAttacked' || (source.id === defender.id ? !definition.ability.protectSelf : !!definition.ability.protectSelf)) return amount
+    const targetDefinition = catalog[defender.definitionId]
+    if (definition.ability.protectFaction && (!targetDefinition || !hasFaction(targetDefinition,definition.ability.protectFaction))) return amount
     return amount + definition.ability.effects.reduce((sum, effect) => sum + (effect.kind === 'reduceDamage' ? effect.amount : 0), 0)
   }, 0)
 }
@@ -46,7 +54,7 @@ function candidates(input: AiInput): LegalAction[] {
         const slot = firstEmpty(player.creatures)
         if (slot >= 0) actions.push({ type: 'summon', cardId: card.id, slot })
       }
-      if (definition?.kind === 'spell' && !definition.secondAllyTarget && observedSpellCost(input, definition) <= player.essence) {
+      if (definition?.kind === 'spell' && !definition.secondAllyTarget && !definition.secondEnemyTarget && observedSpellCost(input, definition) <= player.essence) {
         if (definition.target === 'ally') {
           for (const creature of player.creatures) {
             if (creature && (!definition.targetFaction || (catalog[creature.definitionId] && hasFaction(catalog[creature.definitionId], definition.targetFaction)))) actions.push({ type: 'cast', cardId: card.id, targetId: creature.id })
@@ -124,6 +132,7 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
       if (effect.kind === 'shield') shield += effect.amount
       if (effect.kind === 'healCreature') resistance = Math.min(target.maxResistance, resistance + effect.amount)
     }
+    attack += projectedShieldAttack(target,shield,observation.turn) - target.attack
     ownCreatures[slot] = { ...target, attack, shield, resistance }
     essence -= observedSpellCost(input, definition)
     hand = hand.filter(candidate => candidate.id !== card!.id)
@@ -172,10 +181,12 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
         cardFactions(attackerDefinition), cardFactions(defenderDefinition))
       const protection = publicProtection(defender, enemyCreatures, observation.turn)
       const losses = estimateCombatLosses(damage, attacker, defender, protection)
+      const attackerShield = Math.max(0, attacker.shield - damage.returnDamage)
+      const defenderShield = Math.max(0, defender.shield - Math.max(0, damage.damage - protection))
       ownCreatures[slot] = losses.attackerDestroyed ? null : { ...attacker, attacked: true,
-        resistance: losses.attackerRemainingResistance, shield: Math.max(0, attacker.shield - damage.returnDamage) }
+        resistance: losses.attackerRemainingResistance, shield: attackerShield, attack:projectedShieldAttack(attacker,attackerShield,observation.turn) }
       enemyCreatures[targetSlot] = losses.destroyed ? null : { ...defender, resistance: losses.remainingResistance,
-        shield: Math.max(0, defender.shield - Math.max(0, damage.damage - protection)) }
+        shield:defenderShield, attack:projectedShieldAttack(defender,defenderShield,observation.turn) }
       if (losses.destroyed && !losses.mutual && attackerDefinition.rupture) enemyCore = Math.max(0, enemyCore - losses.excess)
     }
   } else return null

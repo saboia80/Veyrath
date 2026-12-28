@@ -1,5 +1,13 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Cartas Tecnológicas
+
+As 17 criaturas Tecnológicas e as magias Reparo Rápido e Barreira Portátil foram integradas com as artes fornecidas. Impulso de Sistema permanece pendente por falta de arte identificável. Por decisão do criador, Drone Sentinela, Operador de Campo V-2, Guardião de Circuitos, Titã de Aço K-12 e Hyperion seguem os limites por jogador impressos nas artes. Escudos condicionais, proteção limitada à facção e escolhas da Renovação utilizam o motor; bônus de escudo ativo são considerados na prévia e na observação da IA. Custos de 7 a 9 são alcançáveis sob o limite existente de 10 Essências. As artes originais e os dados salvos foram preservados; playtest manual pendente.
+
+## Integração das cartas Abissais
+
+Foram integradas as 15 cartas Abissais com artes identificadas, incluindo Zarveth, Tributo Sombrio, Fome do Crepúsculo, Colheita de Almas e as quatro armadilhas. Conforme decisão do criador, Colheita segue a nova arte: custa 3, recupera uma criatura Abissal de custo até 4 das Ruínas e restaura até 400 do Núcleo; seu efeito difere do Pacto da Escuridão. As escolhas de sacrifício e alvo inimigo são validadas pelo motor e enumeradas para a IA; Tributo só sacrifica se a magia resolver, por decisão do criador. Abraço Sombrio reduz o ATQ antes da comparação de combate. Vingança das Cinzas não dispara em destruição mútua, conforme decisão do criador. Os custos 7–9 são alcançáveis pelo limite atual de 10 Essências. Broto Vigia, Besta da Fenda Sombria e Acólita do Eclipse já estavam cadastrados; Broto é Primordial. As artes originais foram preservadas e o playtest manual permanece pendente.
+
 ## Novas cartas Primordiais e Abissais
 
 As 43 cartas solicitadas com artes estão no catálogo e no motor, incluindo as três já cadastradas anteriormente. O arquivo `Javali Rochadura.webp` contém a carta Javali Rochabruta. As artes originais foram preservadas e o baralho principal permanece com 20 cartas. O motor suporta bônus contínuos consultados pela prévia e pela IA, bônus condicionais de ataque, proteção própria, efeitos de combate, alvos nas Ruínas, sacrifício com escolha e escolhas de cura de armadilha. Seiva Renovadora, Garras da Floresta, Casca Ancestral e Névoa Vital podem ser ativadas na Preparação ou no Combate, por confirmação do criador; Pacto da Mata Viva só sacrifica após possível anulação. O limite de Essência permanece 10. O catálogo e o inspetor foram verificados no navegador; a coleção ainda necessita de playtest manual.

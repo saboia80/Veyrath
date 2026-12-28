@@ -40,6 +40,7 @@ const trapTiming = {
   creatureAttacked: 'Declaração de ataque contra uma aliada',
   coreAttacked: 'Declaração de ataque direto contra o Núcleo',
   creatureDestroyed: 'Destruição de uma aliada em combate',
+  creatureSacrificed: 'Sacrifício de uma criatura aliada',
 }
 export interface CardContext {
   game?: GameState
@@ -83,7 +84,7 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
   const base = { definition: card, affinity, fullArt: officialArtByCard[card.id], frame: card.convergence ? officialConvergenceFrame : officialFrameByFaction[card.faction], artwork: artworkSources(card), cost, originalCost: card.convergence?.essence ?? card.cost! }
   if (card.kind === 'spell') return {
     ...base, abilityName: card.dimensional ? 'Efeito dimensional' : 'Efeito da magia', description: card.description,
-    conditions: [card.combatPlayable ? 'Preparação ou Combate próprios' : 'Preparação própria', card.target === 'ally' ? 'Alvo: criatura ' + (card.targetFaction ? card.targetFaction + ' ' : '') + 'aliada' : card.target === 'ruinsCreature' ? 'Alvo: criatura elegível nas suas Ruínas' : 'Sem alvo', ...(card.dimensional ? ['Permanece na zona dimensional'] : []), ...(card.effects.some(effect => effect.kind === 'sacrifice') ? ['Sacrifício durante a resolução do efeito, após possível anulação'] : [])],
+    conditions: [card.combatPlayable ? 'Preparação ou Combate próprios' : 'Preparação própria', card.target === 'ally' ? 'Alvo: criatura ' + (card.targetFaction ? card.targetFaction + ' ' : '') + 'aliada' : card.target === 'enemy' ? 'Alvo: criatura inimiga' : card.target === 'ruinsCreature' ? 'Alvo: criatura elegível nas suas Ruínas' : 'Sem alvo', ...(card.secondEnemyTarget ? ['Segundo alvo: criatura inimiga'] : []), ...(card.dimensional ? ['Permanece na zona dimensional'] : []), ...(card.effects.some(effect => effect.kind === 'sacrifice') ? ['Sacrifício durante a resolução do efeito, após possível anulação'] : [])],
     additionalCosts: [], limit: card.dimensional ? 'Primeira magia elegível do turno próprio' : 'Uma resolução por ativação',
   }
   if (card.kind === 'trap') return {
@@ -97,7 +98,9 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
   if (ability.target?.kind === 'enemy') conditions.push('Alvo: criatura inimiga' + (ability.target.maxResistance === undefined ? '' : ' com até ' + ability.target.maxResistance + ' RES atual'))
   if (ability.target?.kind === 'ally') conditions.push('Alvo: criatura aliada em campo')
   if (ability.target?.kind === 'allyFactionOther') conditions.push('Alvo: outra criatura ' + ability.target.faction + ' aliada')
+  if (ability.target?.kind === 'allyFaction') conditions.push('Alvo: criatura ' + ability.target.faction + ' aliada')
   if (ability.target?.kind === 'allyOther') conditions.push('Alvo: outra criatura aliada em campo')
+  if (ability.secondEnemyTarget) conditions.push('Segundo alvo: criatura inimiga')
   if (ability.target?.kind === 'creatureRuinsToHand') conditions.push('Alvo: criatura ' + ability.target.faction + ' nas Ruínas, com espaço na mão')
   if (ability.target?.kind === 'instantSpellRuins') conditions.push('Alvo: magia instantânea própria nas Ruínas, espaço na mão')
   if (ability.requiresDamagedCore) conditions.push('Núcleo Vital com vida a recuperar')

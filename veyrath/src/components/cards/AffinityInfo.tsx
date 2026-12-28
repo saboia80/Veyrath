@@ -1,3 +1,4 @@
+import { comparisonLabels } from '../../engine/combat/damage'
 import { factionLabel } from '../../cards/factions'
 import { useEffect, useRef } from 'react'
 import { AFFINITY_BONUS_PERCENT, FACTION_ADVANTAGES } from '../../engine/rules/affinity'
@@ -15,18 +16,22 @@ export function FactionAffinity({ info }: { info: CardInformation }) {
 
 export function CombatEstimate({ preview }: { preview: CombatPreview }) {
   return <div className="vc-combat-estimate" data-relation={preview.relation}>
+    <strong>Prévia de combate · estimativa</strong>
     <strong>{relationLabel[preview.relation]}{preview.percent > 0 ? ' +' + preview.percent + '%' : ''}</strong>
     {preview.relation === 'advantage' && preview.vulnerable && <span>Vulnerabilidade simultânea · sem penalidade</span>}
-    <span>ATQ {preview.attack} · bônus +{preview.bonus}</span>
-    <span>Dano {preview.damage} · escudo {preview.shield}</span>
-    <span>Dano efetivo estimado {preview.effectiveDamage}</span>
-    <span>RES {preview.resistance} → {preview.remainingResistance}</span>
-    <span>{preview.destroyed ? 'Destruição estimada' : 'Sobrevivência estimada'}</span>
-    {preview.counterDamage > 0 && <>
-      <span>Dano de retorno {preview.counterDamage} · efetivo {preview.attackerEffectiveDamage} · escudo {preview.attackerShield}</span>
-      <span>RES do atacante {preview.attackerResistance} → {preview.attackerRemainingResistance}</span>
-      <span>{preview.attackerDestroyed ? 'Destruição do atacante estimada' : 'Sobrevivência do atacante estimada'}</span>
-    </>}
+    <strong>{comparisonLabels[preview.comparison]} · ATQ {preview.attackerAttack} × {preview.defenderAttack}</strong>
+    <span className="vc-combat-explanation">{preview.comparison === 'attackerSuperior'
+      ? 'Seu ATQ é maior: a atacante não recebe Dano de Retorno.'
+      : preview.comparison === 'attackerInferior'
+        ? `Seu ATQ é menor: a atacante pode receber ${preview.returnDamage} de Dano de Retorno e ficar com ${preview.attackerRemainingResistance} de RES.`
+        : 'ATQs iguais: cada criatura causa metade do próprio ATQ antes da afinidade e das proteções.'}</span>
+    <span>Base {preview.offensiveBase.toLocaleString('pt-BR')} · bônus +{preview.bonus}</span>
+    <span>Dano ofensivo {preview.damage} · proteção da defensora {preview.protection} · escudo {preview.shield}</span>
+    <span>Dano de Retorno {preview.returnDamage} · escudo da atacante {preview.attackerShield}</span>
+    <span>RES da defensora: {preview.resistance} → {preview.remainingResistance}</span>
+    <span>RES da atacante: {preview.attackerResistance} → {preview.attackerRemainingResistance}</span>
+    <strong>{preview.mutual ? 'Destruição mútua estimada' : preview.destroyed ? 'Destruição estimada da defensora'
+      : preview.attackerDestroyed ? 'Destruição estimada da atacante' : 'Sobrevivência estimada de ambas'}</strong>
     <small>Efeitos ocultos podem alterar o resultado.</small>
   </div>
 }
@@ -47,7 +52,13 @@ export function AffinityGuide({ onClose }: { onClose: () => void }) {
       <p>Ataques entre criaturas com vantagem de facção recebem +{AFFINITY_BONUS_PERCENT}% de dano.</p>
       <ul>{(Object.entries(FACTION_ADVANTAGES) as [Faction, Faction][]).map(([faction, target]) =>
         <li key={faction}><span data-faction={faction}>{factionIdentity[faction].icon} {faction}</span><span aria-label="tem vantagem sobre">→</span><span data-faction={target}>{factionIdentity[target].icon} {target}</span></li>)}</ul>
-      <p>Demais relações causam dano normal. O bônus considera o ATQ atual, antes de reduções e escudos. Se o defensor tiver ATQ atual maior, a diferença causa dano de retorno ao atacante; se os ATQs forem iguais, o defensor sobrevivente causa retorno igual ao próprio ATQ. Escudos absorvem esse dano. Ataques diretos e efeitos independentes seguem suas regras próprias.</p>
+      <p>Compare o ATQ atual das criaturas com seus modificadores, antes da afinidade.</p>
+      <ul>
+        <li>Superioridade ofensiva: com ATQ maior, a atacante causa seu ATQ inteiro e recebe zero de retorno.</li>
+        <li>Contra-ataque integral: com ATQ inferior, a atacante causa seu ATQ e recebe todo o ATQ da defensora, mesmo se ela for destruída.</li>
+        <li>Choque de Forças: com ATQ igual, cada criatura causa metade do seu ATQ.</li>
+      </ul>
+      <p>O bônus de facção incide uma vez sobre a parte ofensiva. O jogo arredonda cada dano ao final. As proteções reduzem o golpe e cada escudo absorve o dano recebido. Ataques diretos e efeitos independentes seguem suas próprias regras.</p>
     </section>
   </div>
 }

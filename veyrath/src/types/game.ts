@@ -5,11 +5,11 @@ export type CreatureRemoval = TributePurpose | 'combatDestruction' | 'effectDest
 export type CardMovement = CreatureRemoval | 'discard'
 export type Faction = 'Primordial' | 'Abissal' | 'Tecnológica' | 'Celestial' | 'Arcana'
 export type Phase = 'Renovação' | 'Compra' | 'Preparação' | 'Convergência' | 'Combate' | 'Encerramento'
-export type CreatureTarget = 'chosen' | 'attacker' | 'defender' | 'self'
+export type CreatureTarget = 'chosen' | 'secondary' | 'attacker' | 'defender' | 'self'
 export type CoreTarget = 'owner' | 'opponent'
 export type Trigger = 'spellActivated' | 'creatureAttacked' | 'coreAttacked' | 'creatureDestroyed'
-export type AbilityTrigger = 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'directAttack' | 'activated'
-export type AbilityTarget = { kind: 'enemy'; maxResistance?: number } | { kind: 'ruins'; maxCost: number } | { kind: 'allyOther' } | { kind: 'instantSpellRuins' }
+export type AbilityTrigger = 'continuous' | 'allyCombatDeath' | 'combatSurvived' | 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'directAttack' | 'creatureAttacked' | 'activated'
+export type AbilityTarget = { kind: 'enemy'; maxResistance?: number } | { kind: 'ruins'; maxCost: number } | { kind: 'allyOther' } | { kind: 'ally' } | { kind: 'allyFactionOther'; faction: Faction } | { kind: 'instantSpellRuins' } | { kind: 'creatureRuinsToHand'; faction: Faction; maxCost?: number; exactCost?: number }
 export interface AbilityDefinition {
   id: string
   name: string
@@ -19,6 +19,10 @@ export interface AbilityDefinition {
   target?: AbilityTarget
   limit?: { count: number; scope: 'player' | 'instance' }
   resonanceCost?: number
+  requiredTarget?: true
+  protectSelf?: true
+  combatBonus?: { condition: 'shielded' | 'damaged'; amount: number }
+  continuous?: { kind: 'allyFaction'; faction: Faction; amount: number } | { kind: 'ruinsCreatures'; minimum: number; amount: number } | { kind: 'allyAura'; faction: Faction; amount: number }
   requiresDamagedCore?: true
 }
 interface ModifierBase { expiresTurn: number | null; negative: boolean; removable: boolean; sourceId?: string }
@@ -28,12 +32,12 @@ export type Modifier =
 export type Effect =
   | { kind: 'damageCreature' | 'healCreature'; target: CreatureTarget; amount: number }
   | { kind: 'damageCore' | 'healCore'; target: CoreTarget; amount: number }
-  | { kind: 'modifyAttack' | 'shield'; target: CreatureTarget; amount: number; duration: number | null; negative: boolean; removable: boolean; replace?: boolean }
-  | { kind: 'sacrifice' | 'cleanse' | 'banish' | 'blockAbilities'; target: CreatureTarget }
+  | { kind: 'modifyAttack' | 'shield'; target: CreatureTarget; amount: number; duration: number | null; negative: boolean; removable: boolean; replace?: boolean; onlyFaction?: Faction; perRuinsCreatures?: { amount: number; max: number } }
+  | { kind: 'sacrifice' | 'cleanse' | 'banish' | 'blockAbilities'; target: CreatureTarget; duration?: 0 }
   | { kind: 'healAllies'; faction?: Faction; amount: number; excludeSource: boolean }
   | { kind: 'gainEssence' | 'gainResonance'; amount: number }
   | { kind: 'resurrect' }
-  | { kind: 'recoverInstantSpell' }
+  | { kind: 'recoverInstantSpell' | 'recoverCreature' }
   | { kind: 'draw'; count: number }
   | { kind: 'cancel' }
   | { kind: 'reduceDamage'; amount: number }
@@ -58,11 +62,11 @@ export interface HybridCreatureDefinition extends CardIdentity, CreatureAttribut
 }
 export type CreatureDefinition = ConventionalCreatureDefinition | HybridCreatureDefinition
 export interface SpellDefinition extends BaseDefinition {
-  kind: 'spell'; target: 'ally' | 'none'; dimensional?: true; spellDiscount?: number
+  kind: 'spell'; target: 'ally' | 'none' | 'ruinsCreature'; ruinsFaction?: Faction; ruinsMaxCost?: number; requiresFreeCreatureSlot?: true; dimensional?: true; spellDiscount?: number; combatPlayable?: true; targetFaction?: Faction; secondAllyTarget?: true
   description: string; effects: readonly Effect[]
 }
 export interface TrapDefinition extends BaseDefinition {
-  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]
+  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]; victimFaction?: Faction; triggerOnReturn?: true; choiceAbility?: AbilityDefinition
 }
 export type CardDefinition = CreatureDefinition | SpellDefinition | TrapDefinition
 export interface CardInstance { id: string; definitionId: string }
@@ -100,13 +104,15 @@ export interface PendingResolution {
   owner: PlayerId
   source: CardInstance
   targetId?: string
+  secondaryTargetId?: string
   effects: Effect[]
 }
-export interface PendingAbilityChoice { owner: PlayerId; sourceId: string; abilityId: string }
+export interface PendingAbilityChoice { owner: PlayerId; sourceId: string; abilityId: string; sourceSnapshot?: Creature; reactionAbility?: AbilityDefinition }
 export type AbilityEvent =
-  | { kind: 'summoned'; owner: PlayerId; sourceId: string }
-  | { kind: 'sacrifice'; owner: PlayerId; sourceId: string }
+  | { kind: 'summoned' | 'combatSurvived'; owner: PlayerId; sourceId: string }
+  | { kind: 'sacrifice'; owner: PlayerId; sourceId: string; sourceCreature?: Creature }
   | { kind: 'combatDeath'; owner: PlayerId; creature: Creature; killerId?: string; suppressCreature?: boolean; returnedDamage?: boolean }
+  | { kind: 'trapChoice'; owner: PlayerId; source: Creature; ability: AbilityDefinition }
   | { kind: 'renewal' | 'turnEnd' | 'firstSpellResolved'; owner: PlayerId }
 export interface GameState {
   players: [Player, Player]
@@ -129,11 +135,12 @@ export type Command =
   | { type: 'advance' }
   | { type: 'endTurn' }
   | { type: 'summon'; cardId: string; slot?: number }
-  | { type: 'cast'; cardId: string; targetId?: string }
+  | { type: 'cast'; cardId: string; targetId?: string; secondaryTargetId?: string }
   | { type: 'setTrap'; cardId: string; slot?: number }
   | { type: 'activateAbility'; sourceId: string; targetId?: string }
   | { type: 'converge'; cardId: string; materials: readonly [string, string]; slot: number }
   | { type: 'chooseAbilityTarget'; targetId?: string }
   | { type: 'attack'; attackerId: string; target: { type: 'core' } | { type: 'creature'; id: string } }
 export type Result = { ok: true; state: GameState; events: readonly import('../engine/events').DuelEvent[] } | { ok: false; state: GameState; error: string }
+
 

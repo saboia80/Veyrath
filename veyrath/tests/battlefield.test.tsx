@@ -45,6 +45,12 @@ function fullBattlefield(): GameState {
   return game
 }
 
+function endedGame(outcome: NonNullable<GameState['outcome']>): GameState {
+  const game = createGame(undefined, () => 0)
+  game.outcome = outcome
+  return game
+}
+
 describe('Arena · apresentação do duelo', () => {
   it('renderiza as dez zonas, seis suportes, recursos, dimensões e zonas auxiliares sem mutar o motor', () => {
     const game = fullBattlefield()
@@ -107,4 +113,23 @@ describe('Arena · apresentação do duelo', () => {
     expect(markup).toContain('data-ambient="off"')
     expect(markup).toContain('data-intensity="low"')
   })
+
+  for (const { label, outcome } of [
+    { label: 'vitória', outcome: { kind: 'Dominação', winner: 0 } },
+    { label: 'derrota', outcome: { kind: 'Esgotamento', winner: 1 } },
+    { label: 'empate', outcome: { kind: 'Empate' } },
+  ] as const) {
+    it(`oferece retorno ao menu e reinício após ${label} sem liberar ações`, () => {
+      const markup = renderToStaticMarkup(<App initialGame={endedGame(outcome)} onExit={() => {}} visualSettings={{
+        ...DEFAULT_VISUAL_SETTINGS, ambient: false, intensity: 'low',
+      }}/>)
+
+      expect(markup).toContain('aria-label="Resultado da partida"')
+      expect(markup).toContain('Jogar novamente')
+      expect(markup).toContain('Voltar ao menu')
+      expect(markup).toContain('data-ambient="off"')
+      expect(markup).toContain('data-intensity="low"')
+      expect(markup).toMatch(/<button[^>]*disabled[^>]*>Atacar Núcleo<\/button>/)
+    })
+  }
 })

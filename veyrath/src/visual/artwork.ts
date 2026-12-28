@@ -1,5 +1,5 @@
 import arenaBackground from '../art/Arenas/Sanctuary of the Great Fracture..webp'
-import menuBackground from '../art/Backgrounds/Portal of the Great Fracture..webp'
+import menuBackground from '../art/Backgrounds/Portal of the Great Fracture.mp4'
 import menuBrand from '../art/Branding/VEYRATH.webp'
 import convergenceIcon from '../assets/official-icons/convergence.webp'
 import essenceIcon from '../assets/official-icons/essence.webp'

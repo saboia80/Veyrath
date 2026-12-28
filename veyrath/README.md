@@ -1,4 +1,4 @@
-# VEYRATH — Core Engine 0.8.4a
+# VEYRATH — Core Engine 0.9.0d.1
 
 Duelo local experimental de TCG digital com 35 cartas únicas: 25 Alpha 001 e dez híbridos Alpha 002, invocados por Fusão Dimensional.
 
@@ -44,7 +44,7 @@ Passe o mouse sobre uma carta visível para ampliar a arte e consultar o efeito 
 
 ## Afinidades naturais — 0.4.0
 
-Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. Ataques entre criaturas com vantagem recebem +15% sobre o ATQ atual, arredondado ao inteiro mais próximo, antes das reduções e escudos. Sem penalidade na vulnerabilidade; ataques diretos e efeitos independentes não recebem bônus. Consulte [Faction Affinity](docs/FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
+Primordial → Tecnológica → Arcana → Abissal → Celestial → Primordial. A vantagem acrescenta 15% apenas à base ofensiva, que cai para metade no empate. Aplique o bônus uma vez antes do arredondamento, das reduções e dos escudos. [Combate e retorno](docs/RETURN_DAMAGE.md) detalha as três condições. Consulte [Faction Affinity](docs/FACTION_AFFINITY.md) para regras, arquitetura, exemplos e Playtest 005.
 
 ## Tributos e Ressonância — 0.5.0
 
@@ -77,3 +77,7 @@ O motor publica eventos tipados para a apresentação e resolve o Dano de Retorn
 ## Santuário da Grande Fratura — 0.8.1a
 
 Menu e arena responsivos usam artes oficiais locais e fallbacks; o campo artístico não cobre mão, histórico nem controles. Ícones preservam rótulos e acessibilidade. Regras, cartas e privacidade das zonas não mudam. Consulte [integração](docs/OFFICIAL_ART_INTEGRATION.md), [auditoria e hashes](docs/OFFICIAL_ART_AUDIT.md), [sistema de ícones](docs/ICON_SYSTEM.md), [redesign da arena](docs/BATTLEFIELD_REDESIGN.md), [layout](docs/ARENA_LAYOUT.md), [interface](docs/BATTLEFIELD_UI.md), [identidade visual](docs/VISUAL_IDENTITY.md) e [configurações](docs/VISUAL_SETTINGS.md).
+
+## Efeitos de apresentação — 0.8.4b
+
+A versão 0.8.4b integra [60 WAV oficiais](docs/OFFICIAL_SOUND_EFFECTS.md). O [Playtest 017](docs/PLAYTEST_017.md) é o próximo marco de áudio. A referência inclui 315 testes e Playtest 016 com 54 de 54 verificações informadas pelo proprietário.

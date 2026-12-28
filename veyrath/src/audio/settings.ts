@@ -30,13 +30,28 @@ export function parseAudio(raw: unknown): AudioSettings {
   return next
 }
 
-export function readAudio(): AudioSettings {
-  try { return parseAudio(JSON.parse(localStorage.getItem(AUDIO_KEY) ?? 'null')) }
+/** Reject malformed saved preferences before permitting a persistent overwrite. */
+export function validStoredAudio(raw: string | null): boolean {
+  if (raw === null) return true
+  try {
+    const data: unknown = JSON.parse(raw)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+    const value = data as Record<string, unknown>
+    if (value.schema !== undefined && value.schema !== 1) return false
+    if (CHANNELS.some(channel => value[channel] !== undefined &&
+      (typeof value[channel] !== 'number' || !Number.isFinite(value[channel]) || (value[channel] as number) < 0 || (value[channel] as number) > 100))) return false
+    if (['muted','musicEnabled','effectsEnabled'].some(key => value[key] !== undefined && typeof value[key] !== 'boolean')) return false
+    return value.battle === undefined || value.battle === '01' || value.battle === '02' || value.battle === 'auto'
+  } catch { return false }
+}
+
+export function readAudio(storage: Pick<Storage, 'getItem'> = localStorage): AudioSettings {
+  try { return parseAudio(JSON.parse(storage.getItem(AUDIO_KEY) ?? 'null')) }
   catch { return { ...DEFAULT_AUDIO } }
 }
 
-export function saveAudio(settings: AudioSettings): boolean {
-  try { localStorage.setItem(AUDIO_KEY, JSON.stringify(parseAudio(settings))); return true }
+export function saveAudio(settings: AudioSettings, storage: Pick<Storage, 'setItem'> = localStorage): boolean {
+  try { storage.setItem(AUDIO_KEY, JSON.stringify(parseAudio(settings))); return true }
   catch { return false }
 }
 

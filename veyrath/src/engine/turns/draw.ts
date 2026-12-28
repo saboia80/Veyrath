@@ -20,13 +20,18 @@ export function drawOne(state: GameState, owner: PlayerId): void {
     state.history.push('Jogador ' + (p.id + 1) + ' comprou uma carta.')
   }
 }
+export function discardForDrawError(state: GameState, cardId: string): string | undefined {
+  if (!state.pendingDraw) return 'Não há descarte obrigatório pendente.'
+  const owner = state.pendingResolution?.owner ?? state.active
+  if (!state.players[owner].hand.some(card => card.id === cardId)) return 'Escolha uma carta da sua mão.'
+}
 export function discardForDraw(state: GameState, cardId: string): string | undefined {
-  const purchased = state.pendingDraw
-  if (!purchased) return 'Não há descarte obrigatório pendente.'
+  const error = discardForDrawError(state, cardId)
+  if (error) return error
+  const purchased = state.pendingDraw!
   const owner = state.pendingResolution?.owner ?? state.active
   const player = state.players[owner]
   const index = player.hand.findIndex(card => card.id === cardId)
-  if (index < 0) return 'Escolha uma carta da sua mão.'
   const [discarded] = player.hand.splice(index, 1, purchased)
   moveToDestination(player, discarded, 'discard')
   state.pendingDraw = null

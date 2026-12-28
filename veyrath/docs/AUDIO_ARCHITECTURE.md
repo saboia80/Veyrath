@@ -1,4 +1,8 @@
-# Arquitetura do áudio — 0.8.4a
+# Arquitetura do áudio — 0.8.4b
+
+## Caminho ativo dos efeitos
+
+A raiz abre o contexto compartilhado, o controlador agenda as vozes e o cache decodifica o catálogo WAV sob demanda. Consulte o [registro oficial](SOUND_EFFECTS_REGISTRY.md) e a [medição](SOUND_EFFECTS_PERFORMANCE.md). A referência antiga a dois materiais sonoros foi substituída por um acionamento único e uma assinatura individual na revelação.
 
 O motor continua independente da plataforma. O resultado tipado de uma transação bem-sucedida é entregue à fila visual. A apresentação mapeia eventos e tempos das animações para sinais curtos de identificador, atraso e limite. As entradas canceladas usam a categoria pública e o tipo de comando para distinguir magia e ataque. Compra e seleção de suporte oculto não consultam a identidade privada. O histórico continua exclusivamente informativo.
 
@@ -8,7 +12,7 @@ O componente raiz mantém um controlador por aplicação. O controlador só cria
 
 As animações convencionais usam os tempos da fila na mesma solicitação de quadro que inicia os efeitos visuais. O Web Audio agenda os inícios em segundos relativos ao relógio do contexto. O ataque usa a preparação e a primeira colisão confirmada, e o retorno segue sua própria indicação. Os comandos válidos ainda produzem eventos sonoros se a apresentação visual estiver desligada. As ações rejeitadas produzem somente feedback de erro.
 
-Os quatro estados reais do componente de Convergência acionam dois materiais, uma fratura, uma assinatura de revelação e um pulso de materialização. A mesma lógica acompanha os tempos do modo reduzido e as quatro velocidades. A duração do transiente é limitada à janela da etapa, sem transposição global. A fila remove a invocação híbrida já apresentada. O modo cinematográfico desativado usa a invocação curta. Os ganhos de recursos subsequentes seguem os eventos remanescentes.
+A Convergência usa ativação, fratura, revelação com assinatura e materialização no plano completo. O modo reduzido encurta a sequência e o modo desligado preserva a ativação convencional.
 
 Cada grupo recebe um token. A limpeza invalida decodificações tardias e interrompe fontes pendentes. Pular encerra o grupo de etapa e desfaz o ganho temporário, sem reenviar o comando. Reinício, menu, aba oculta ou descarte invalidam a geração, encerram efeitos e removem referências. A perda de visibilidade suspende o contexto e pausa o fluxo musical. Ao voltar, o navegador pode exigir novo gesto.
 

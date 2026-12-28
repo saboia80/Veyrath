@@ -23,8 +23,8 @@ export function affinityRelation(attacker: FactionSet, defender: FactionSet): Af
 export function calculateAffinityDamage(attack: number, attacker: FactionSet, defender: FactionSet) {
   const relation = affinityRelation(attacker, defender)
   const percent = relation === 'advantage' ? AFFINITY_BONUS_PERCENT : 0
-  const damage = percent ? Math.round(attack * (100 + percent) / 100) : attack
-  return { relation, vulnerable: affinityRelation(defender, attacker) === 'advantage', attack, percent, bonus: damage - attack, damage }
+  const damage = percent ? Math.round(attack * (100 + percent) / 100) : Math.round(attack)
+  return { relation, vulnerable: affinityRelation(defender, attacker) === 'advantage', attack, percent, bonus: damage - Math.round(attack), damage }
 }
 
 export function factionProfile(faction: Faction) {

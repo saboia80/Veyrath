@@ -28,7 +28,7 @@ O build entrega sem alteração as 35 artes de cartas, seis molduras, background
 
 ## Auditoria de regras e limites
 
-Esta integração não alterou regras ou código de combate. A regra atualizada de dano de retorno está descrita em [afinidades](FACTION_AFFINITY.md): ATQ maior do defensor causa retorno pela diferença; ATQ igual causa retorno igual ao ATQ do defensor se ele sobreviver. Escudos absorvem antes da resistência. A resolução e a prévia são cobertas por `tests/affinity.test.ts`.
+Esta integração não alterou regras ou código de combate. Consulte [Combat System 2.0](RETURN_DAMAGE.md) para a regra vigente de retorno. A resolução e a prévia são cobertas por `tests/affinity.test.ts`.
 
 O diretório de trabalho não é um repositório Git, portanto não foi possível verificar o commit ou a versão de lançamento que introduziu o dano de retorno. Nenhuma versão exata é inferida nesta auditoria. Capturas automatizadas não equivalem a playtest manual; Playtest 012 não foi declarado como realizado.
 

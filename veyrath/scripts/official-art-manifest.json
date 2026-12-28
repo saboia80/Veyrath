@@ -13,14 +13,14 @@
       "sha256": "c2f87952e9fc4aeaa264ec00ee05a906261b68059a9714c6df1b2c31a6eb060e"
     },
     {
-      "path": "src/art/Backgrounds/Portal of the Great Fracture..webp",
-      "format": "WEBP",
-      "width": 1344,
-      "height": 756,
+      "path": "src/art/Backgrounds/Portal of the Great Fracture.mp4",
+      "format": "MP4",
+      "width": 1284,
+      "height": 720,
       "hasAlphaChannel": false,
       "hasTransparency": false,
-      "bytes": 133256,
-      "sha256": "54bdac5c51813f86c3535b65cff8ccd0303cb95e55a4f1a4a3a0c767c2e6c59b"
+      "bytes": 967075,
+      "sha256": "f569b0a96162b19e09b1cc09f7901a8d72f16a1a94b9964a8f6ece79b74e0fb8"
     },
     {
       "path": "src/art/Branding/VEYRATH.webp",
@@ -59,8 +59,8 @@
       "height": 1248,
       "hasAlphaChannel": true,
       "hasTransparency": true,
-      "bytes": 1698792,
-      "sha256": "43c50b67fde415b396ca5b44bacac2ca89424abd92b4b299feb1b1e2ee714541"
+      "bytes": 232548,
+      "sha256": "25d8efff7b18b24c34c25b1904402fe7106547aeb4dbc14d99bb1e4b02f80791"
     },
     {
       "path": "src/art/Convergence/Elytron, Serafim Mecânico.webp",
@@ -69,8 +69,8 @@
       "height": 1248,
       "hasAlphaChannel": true,
       "hasTransparency": true,
-      "bytes": 1685184,
-      "sha256": "a73a1f4e920ae8f0b23217a511eacae7daac7e044be945c20d1af036ad6006a7"
+      "bytes": 231986,
+      "sha256": "c25d0597520db7fdf3d23265e9000da77e10f96bd7d4047399d4ecb6ef35c926"
     },
     {
       "path": "src/art/Convergence/Morvath, Dragão Corrompido.webp",
@@ -79,8 +79,8 @@
       "height": 1248,
       "hasAlphaChannel": true,
       "hasTransparency": true,
-      "bytes": 1753942,
-      "sha256": "8e1e6a57c5c918a384819419c004101dd9c304db7ac2792adcb6d355185f6801"
+      "bytes": 224280,
+      "sha256": "45fb292a68dbf09df625f9af2578d68342230ea09ab54fe525bb4af8ea7dee1b"
     },
     {
       "path": "src/art/Convergence/Nexzhar, Inteligência Arcana.webp",
@@ -109,8 +109,8 @@
       "height": 1248,
       "hasAlphaChannel": true,
       "hasTransparency": true,
-      "bytes": 1726330,
-      "sha256": "0e85587b72caaf1f83f9d6ce7a3199a6ecb46d2e45b58462cf65b5961b8cc390"
+      "bytes": 231258,
+      "sha256": "fe8a46283006225211fc2a6294096543acc53f1808ef7bb84425d2a3e4f4bfb6"
     },
     {
       "path": "src/art/Convergence/Vaeltron, Titã Biomecânico.webp",
@@ -209,8 +209,8 @@
       "height": 1248,
       "hasAlphaChannel": true,
       "hasTransparency": true,
-      "bytes": 1744936,
-      "sha256": "271873909d7596569bebaebbf20a0ee4fea87c93a3a8bcebf501f49de0877c49"
+      "bytes": 229024,
+      "sha256": "0ae262fb08092e7f0c3874a67c37fbfec5ac4bcd182fdf470f235e981fbfebbf"
     },
     {
       "path": "src/art/creatures/Sylvara, Guardiã Ancestral.webp",

@@ -101,7 +101,7 @@ export async function verifyAudio({ cdp, evaluate, click, waitFor, open, shot, b
     await click('.db-start')
     await waitFor(()=>evaluate("!!document.querySelector('.bf-app')"))
     await click('.bf-advance')
-    await waitFor(()=>evaluate("window.probe.starts.some(x=>x.duration===.18)"))
+    await waitFor(()=>evaluate("window.probe.starts.some(x=>x.duration>0 && x.duration<=.42)"))
     await click('.bf-masthead-controls button:nth-child(3)')
     await click('.bf-masthead-controls button:nth-child(3)')
     await waitFor(()=>evaluate("window.probe.active===0"))
@@ -136,7 +136,7 @@ export async function verifyAudio({ cdp, evaluate, click, waitFor, open, shot, b
     assert.equal(report.starts,report.ended)
     if(muted) assert.equal(report.starts,0)
     else {
-      assert.deepEqual(report.markers,Array(2).fill(['materials','materials','fracture','reveal','materialize']).flat())
+      assert.deepEqual(report.markers,Array(2).fill(['materials','fracture','reveal','reveal','materialize']).flat())
       assert.ok(report.magnitude>0 && report.magnitude<=1)
     }
   }

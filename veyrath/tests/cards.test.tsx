@@ -1,13 +1,15 @@
 /// <reference types="node" />
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { alpha002 } from '../src/cards/alpha002'
+import { newCreatures } from '../src/cards/newCreatures'
 import { ConvergenceDialog } from '../src/components/ConvergenceDialog'
 import { alpha, definition } from '../src/cards/alpha'
 import { artworkSources, factionArtwork, officialArtByCard, officialFrameByFaction, assetRegistryErrors, officialCardFiles, officialFrameFiles, officialConvergenceFrame, officialConvergenceFrameFile, resolveAssetRegistry } from '../src/cards/artwork'
 import { CardBack, CardControl, CardFace } from '../src/components/cards/Card'
+import { subscribeCardPreviewDismiss } from '../src/components/cards/cardPreviewDismiss'
 import { CombatEstimate } from '../src/components/cards/AffinityInfo'
 import { previewCreatureAttack } from '../src/engine/combat/preview'
 import { ResonanceGuide } from '../src/components/ResonanceGuide'
@@ -125,12 +127,36 @@ describe('Veyrath Card Art Integration 0.3.2', () => {
   })
 })
 
+describe('Prévia da carta', () => {
+  it('compartilha listeners globais e os remove após a última prévia ativa', () => {
+    const target = new EventTarget()
+    const add = vi.spyOn(target, 'addEventListener')
+    const remove = vi.spyOn(target, 'removeEventListener')
+    const first = vi.fn()
+    const second = vi.fn()
+    const releaseFirst = subscribeCardPreviewDismiss(first, target)
+    const releaseSecond = subscribeCardPreviewDismiss(second, target)
+
+    expect(add).toHaveBeenCalledTimes(3)
+    target.dispatchEvent(new Event('scroll'))
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+    releaseFirst()
+    expect(remove).not.toHaveBeenCalled()
+    releaseSecond()
+    releaseSecond()
+    expect(remove).toHaveBeenCalledTimes(3)
+    target.dispatchEvent(new Event('scroll'))
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+  })
+})
 
 describe('Registro de artes oficiais', () => {
-  it('associa os 35 IDs a arquivos únicos e as cinco molduras a facções', () => {
+  it('associa os IDs a arquivos únicos e as cinco molduras a facções', () => {
     expect(assetRegistryErrors).toEqual([])
-    expect(Object.keys(officialArtByCard).sort()).toEqual([...alpha, ...alpha002].map(card => card.id).sort())
-    expect(new Set(Object.values(officialArtByCard)).size).toBe(35)
+    expect(Object.keys(officialArtByCard).sort()).toEqual([...alpha, ...alpha002, ...newCreatures].map(card => card.id).sort())
+    expect(new Set(Object.values(officialArtByCard)).size).toBe(alpha.length + alpha002.length + newCreatures.length)
     expect(Object.keys(officialFrameByFaction)).toHaveLength(5)
     expect(new Set(Object.values(officialFrameByFaction)).size).toBe(5)
     for (const card of alpha) {
@@ -194,7 +220,9 @@ describe('Informação de afinidade', () => {
     const attacker: Creature = { id:'attack', definitionId:'alpha-003', resistance:2600,maxResistance:2600,summonedTurn:1,attacked:false }
     for (const [id,relation,label] of [['alpha-009','advantage','Vantagem de facção'],['alpha-004','neutral','Combate neutro'],['alpha-010','disadvantage','Vulnerabilidade natural']]) {
       const defender: Creature = { id:'defender', definitionId:id, resistance:1000,maxResistance:1000,summonedTurn:1,attacked:false }
-      const preview = previewCreatureAttack(attacker,defender)
+      const game=createGame()
+      game.players[1].creatures[0]=defender
+      const preview = previewCreatureAttack(game,attacker,defender)
       const info = cardInformation(definition(id),{ creature:defender })
       info.combat=preview
       const badge=renderToStaticMarkup(<CardControl info={info} variant="field" onInspect={()=>{}}/>)
@@ -204,6 +232,83 @@ describe('Informação de afinidade', () => {
       expect(text).toContain('Efeitos ocultos podem alterar o resultado.')
       expect(text).toContain('Destruição estimada')
       expect(text).toContain(relation==='advantage' ? '+15%' : 'bônus +0')
+    }
+  })
+
+  it('mostra Choque de Forças e as perdas estimadas das duas criaturas sem revelar o suporte', () => {
+    const game = createGame()
+    const attacker: Creature = { id:'attack', definitionId:'alpha-003', resistance:1200, maxResistance:2600,
+      summonedTurn:1, attacked:false }
+    const defender: Creature = { ...attacker,id:'defender',resistance:1100 }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    game.players[1].support[0] = {id:'hidden',definitionId:'alpha-023',placedTurn:1,order:0}
+    const preview = previewCreatureAttack(game,attacker,defender)
+    const markup = renderToStaticMarkup(<CombatEstimate preview={preview}/>)
+    for (const text of ['Choque de Forças','Dano ofensivo 1200','Dano de Retorno 1200',
+      'RES da defensora: 1100 → 0','RES da atacante: 1200 → 0','Destruição mútua estimada']) {
+      expect(markup).toContain(text)
+    }
+    expect(markup).not.toContain(definition('alpha-023').name)
+    expect(markup).not.toContain('hidden')
+  })
+
+  it('explica superioridade, retorno integral e empate com os valores estimados pelo motor', () => {
+    const game = createGame(undefined, () => 0)
+    const attacker: Creature = { id:'attacker', definitionId:'alpha-004', resistance:2600, maxResistance:2600,
+      summonedTurn:1, attacked:false, modifiers:[{kind:'attack',amount:1700,expiresTurn:null,negative:false,removable:true}] }
+    const defender: Creature = { id:'defender', definitionId:'alpha-005', resistance:2200, maxResistance:2200,
+      summonedTurn:1, attacked:false, modifiers:[{kind:'attack',amount:1200,expiresTurn:null,negative:false,removable:true}] }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    let text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Prévia de combate · estimativa')
+    expect(text).toContain('ATQ 2200 × 2400')
+    expect(text).toContain('Seu ATQ é menor: a atacante pode receber 2400 de Dano de Retorno e ficar com 200 de RES.')
+    expect(text).toContain('Destruição estimada da defensora')
+    attacker.modifiers![0] = {kind:'attack',amount:1900,expiresTurn:null,negative:false,removable:true}
+    text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('ATQs iguais: cada criatura causa metade')
+    expect(text).toContain('RES da atacante: 2600 → 1400')
+    attacker.modifiers![0] = {kind:'attack',amount:2000,expiresTurn:null,negative:false,removable:true}
+    text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Seu ATQ é maior: a atacante não recebe Dano de Retorno.')
+  })
+
+  it('mostra afinidade, proteção e escudos públicos sem consultar armadilhas ou mutar a partida', () => {
+    const game = createGame(undefined, () => 0)
+    const attacker: Creature = { id:'attacker', definitionId:'alpha-003', resistance:2600,maxResistance:2600,
+      summonedTurn:1,attacked:false, modifiers:[{kind:'shield',amount:100,expiresTurn:null,negative:false,removable:true}] }
+    const defender: Creature = { id:'defender', definitionId:'alpha-007', resistance:1000,maxResistance:1000,
+      summonedTurn:1,attacked:false, modifiers:[{kind:'shield',amount:300,expiresTurn:null,negative:false,removable:true}] }
+    game.players[0].creatures[0] = attacker
+    game.players[1].creatures[0] = defender
+    game.players[1].creatures[1] = {id:'guard',definitionId:'alpha-011',resistance:1500,maxResistance:1500,summonedTurn:1,attacked:false}
+    game.players[1].support[0] = {id:'secret',definitionId:'alpha-023',placedTurn:1,order:0}
+    const before = JSON.stringify(game)
+    const text = renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)
+    expect(text).toContain('Vantagem de facção +15%')
+    expect(text).toContain('proteção da defensora 200 · escudo 300')
+    expect(text).toContain('escudo da atacante 100')
+    expect(text).toContain('Efeitos ocultos podem alterar o resultado.')
+    expect(text).not.toContain('Protocolo de Emergência')
+    expect(text).not.toContain('secret')
+    expect(JSON.stringify(game)).toBe(before)
+    game.players[1].support[0] = {id:'different-secret',definitionId:'alpha-021',placedTurn:1,order:0}
+    expect(renderToStaticMarkup(<CombatEstimate preview={previewCreatureAttack(game,attacker,defender)}/>)).toBe(text)
+  })
+
+  it('exibe as descrições oficiais atualizadas no catálogo e no Card Inspector', () => {
+    const expected = [
+      ['alpha-026', 'inclusive por Dano de Retorno'],
+      ['alpha-029', 'inclusive por Dano de Retorno'],
+      ['alpha-031', 'inclusive por Dano de Retorno'],
+      ['alpha-033', 'reduza esse dano em até 300 pontos'],
+    ] as const
+    for (const [id, text] of expected) {
+      const info = cardInformation(definition(id))
+      expect(info.description).toContain(text)
+      expect(renderToStaticMarkup(<CardInspector info={info} onClose={() => {}}/>)).toContain(text)
     }
   })
 })

@@ -35,7 +35,11 @@ export function ConvergenceCinematic({ plan, before, destination, arena, onFinis
 }) {
   const [index, setIndex] = useState(0)
   const audio = useAudio()
-  useLayoutEffect(() => audio?.begin('cinematic', [], true), [audio, plan])
+  useLayoutEffect(() => {
+    const release = audio?.begin('cinematic', [], true)
+    audio?.preload(plan.stages.flatMap((_, i) => stageSignals(plan, i).map(s => s.id)))
+    return release
+  }, [audio, plan])
   useEffect(() => onceCommitted(() => audio?.begin('stage', stageSignals(plan, index))), [audio, plan, index])
   const skip = useRef<HTMLButtonElement>(null)
   const { event, profile } = plan

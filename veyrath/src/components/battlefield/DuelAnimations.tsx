@@ -1,3 +1,4 @@
+import { comparisonLabels } from '../../engine/combat/damage'
 import { useAudio } from '../../audio/session'
 import { combatSignals } from '../../audio/events'
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
@@ -35,7 +36,7 @@ function label(event: DuelEvent) {
     case 'draw': return 'Jogador ' + (event.owner + 1) + ' recebeu uma carta'
     case 'summon': return (event.returned ? 'Ressurreição · ' : 'Invocação · ') + definition(event.card.definitionId).name
     case 'remove': return definition(event.card.definitionId).name + ' · ' + movements[event.reason]
-    case 'attack':
+    case 'attack': return event.comparison ? comparisonLabels[event.comparison] : ''
     case 'convergence': return ''
   }
 }
@@ -65,6 +66,7 @@ function renderCue(cue: Cue, index: number, before: Anchors, after: Anchors, red
       from = before.get('card-' + anchor) ?? before.get(anchor)
       to = typeof event.to === 'number' ? get(playerAnchor('core', event.to)) : get(fieldAnchor(event.to))
       if (!reduced) content = <CardFace info={cardInformation(definition(event.card.definitionId))} variant="field"/>
+      if (!indicators) caption = ''
       variant = event.survives ? 'attack' : 'attack-lost'
       break
     case 'summon': {

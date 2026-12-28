@@ -5,6 +5,8 @@
 }
 .masthead,.turnbar,.player-header,.hand-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .masthead { flex:none; padding-bottom:10px; border-bottom:1px solid #34344b; }
+.ai-thinking { align-self:center; margin:5px 0; padding:4px 10px; border:1px solid #57486d; border-radius:999px; color:#d9c8f4; background:#171323; font-size:11px; }
+.ai-thinking.stalled { border-color:#9c624f; color:#ffd0bd; }
 h1 { font-family:'Space Grotesk',system-ui,sans-serif; letter-spacing:.16em; font-size:clamp(24px,3.6vh,34px); color:#e8dcf7; }
 h1 span { color:#8c87a9; font-size:15px; letter-spacing:.05em; }
 h2 { font-size:18px; }
@@ -70,6 +72,8 @@ li { color:#a6b0cc; padding:7px 3px; border-bottom:1px solid #28324b; font-size:
 .overlay section { background:#161c32; border:1px solid #a494e2; border-radius:12px; padding:42px; text-align:center; }
 .overlay h2 { font-size:30px; margin:12px 0; }
 .overlay button { margin-top:20px; }
+.result-actions { display:grid; justify-items:center; gap:10px; margin-top:20px; }
+.result-actions button { margin-top:0; }
 .zone-dialog { width:min(820px,95vw); max-height:86dvh; display:flex; flex-direction:column; gap:12px; padding:20px !important; text-align:left !important; }
 .zone-dialog .zone-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .zone-dialog .zone-heading h2 { font-size:20px; margin:0; }

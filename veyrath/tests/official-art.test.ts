@@ -31,7 +31,7 @@ function fileMatches(record: AssetRecord, path = record.path) {
 }
 
 describe('Integração de arte oficial', () => {
-  it('fixa os 50 arquivos originais sem renomeá-los ou alterar seus bytes', () => {
+  it('fixa os 50 assets oficiais sem renomeá-los ou alterar seus bytes', () => {
     expect(manifest.schemaVersion).toBe(1)
     expect(manifest.originalAssetCount).toBe(50)
     expect(manifest.assets).toHaveLength(50)
@@ -42,7 +42,7 @@ describe('Integração de arte oficial', () => {
     }
     expect(manifest.assets.map(asset => asset.path)).toEqual(expect.arrayContaining([
       'src/art/Arenas/Sanctuary of the Great Fracture..webp',
-      'src/art/Backgrounds/Portal of the Great Fracture..webp',
+      'src/art/Backgrounds/Portal of the Great Fracture.mp4',
       'src/art/Branding/VEYRATH.webp',
       'src/art/Icons/Convergence..webp',
       'src/art/Icons/Essence..webp',

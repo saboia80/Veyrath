@@ -6,10 +6,11 @@ export function Brand({compact=false}:{compact?:boolean}){
 export function Panel({children,className=''}:{children:ReactNode;className?:string}){
   return <section className={'db-panel vx-panel '+className}>{children}</section>
 }
-export function Confirmation({title,children,onClose}:{title:string;children:ReactNode;onClose:()=>void}){
+export function Confirmation({title,children,onClose,restorePointerFocus=true}:{title:string;children:ReactNode;onClose:()=>void;restorePointerFocus?:boolean}){
   const dialog=useRef<HTMLElement>(null)
   useEffect(()=>{
     const previous=document.activeElement
+    const restoreFocus=restorePointerFocus || (previous instanceof HTMLElement && previous.matches(':focus-visible'))
     const area=dialog.current
     area?.querySelector('button')?.focus()
     function keydown(event:KeyboardEvent){
@@ -21,7 +22,7 @@ export function Confirmation({title,children,onClose}:{title:string;children:Rea
       }
     }
     area?.addEventListener('keydown',keydown)
-    return ()=>{area?.removeEventListener('keydown',keydown);if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()}
-  },[onClose])
+    return ()=>{area?.removeEventListener('keydown',keydown);if(restoreFocus&&previous instanceof HTMLElement&&previous.isConnected)previous.focus()}
+  },[onClose,restorePointerFocus])
   return <div className="vc-inspector-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}><section ref={dialog} className="db-panel db-leave vx-panel" role="dialog" aria-modal="true" aria-label={title}><h2>{title}</h2>{children}</section></div>
 }

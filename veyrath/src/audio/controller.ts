@@ -1,5 +1,5 @@
 import { DEFAULT_AUDIO, level, parseAudio, type AudioSettings } from './settings'
-import { effectAsset, type EffectId, type Track } from './registry'
+import { officialEffects, effectAsset, type EffectId, type Track } from './registry'
 import { BufferCache, Mixer, ramp, transient } from './mixer'
 import { MusicPlayer } from './music'
 import type { Signal } from './events'
@@ -8,6 +8,7 @@ export const MAX_VOICES = 10
 interface Voice {
   source: AudioBufferSourceNode
   gain: GainNode
+  key: string
   priority: number
   scope: string
   start: number
@@ -84,11 +85,13 @@ export class AudioController {
         this.mixer = new Mixer(context, this.settings)
         this.music = new MusicPlayer(this.mixer, undefined, () => this.report('blocked'))
         this.cache = new BufferCache(context)
+        this.preload()
         if (this.ducked) this.mixer.attenuate(true)
         context.onstatechange = () => {
           if (context !== this.context || this.hidden) return
           if (context.state === 'running') {
             this.report('ready')
+            this.preload()
             this.updateMusic()
           } else {
             this.clear()
@@ -107,6 +110,7 @@ export class AudioController {
       this.resuming = context.resume().then(() => {
         if (context !== this.context || this.hidden || context.state !== 'running') return
         this.report('ready')
+        this.preload()
         this.updateMusic()
       }).catch(() => { if (context === this.context) this.report('blocked') })
         .finally(() => { if (context === this.context) this.resuming = undefined })
@@ -120,9 +124,12 @@ export class AudioController {
     if (this.scene === 'battle' && next.battle !== this.settings.battle && next.battle !== 'auto') {
       this.chosen = this.previous = next.battle
     }
+    const resumeEffects = !this.settings.effectsEnabled || this.settings.muted || !this.settings.master
     this.settings = next
+    if (resumeEffects) this.preload()
     if (next.muted || !next.effectsEnabled || !next.master) {
       this.generation++
+      this.forget()
       this.last.clear()
       for (const voice of this.voices) this.stop(voice, false)
     }
@@ -135,10 +142,14 @@ export class AudioController {
       this.chosen = this.settings.battle === 'auto' ? (this.previous === '01' ? '02' : '01') : this.settings.battle
       this.previous = this.chosen
     }
-    if (scene === 'menu' || scene === 'ended' || this.scene === 'menu') this.clear()
+    if (scene === 'menu' || scene === 'ended' || restart || this.scene === 'menu') this.clear()
     this.scene = scene
     this.updateMusic()
-    if (scene === 'ended') this.play('ending')
+    if (scene === 'battle') this.preload(['resultReveal','ending','direct','return','shield','destruction'])
+    if (scene === 'ended') this.schedule([
+      { id:'resultReveal', delay:0, limit:1 },
+      { id:'ending', delay:1000, limit:2 },
+    ], 'outcome')
   }
   private drop(voice: Voice) {
     this.voices.delete(voice)
@@ -158,11 +169,14 @@ export class AudioController {
   }
   private cancel(scope: string) {
     this.groups.delete(scope)
+    this.forget(scope)
+    for (const key of this.last.keys()) if (key.startsWith(scope + ':')) this.last.delete(key)
     for (const voice of this.voices) if (voice.scope === scope) this.stop(voice, false)
   }
   clear() {
     this.generation++
     this.groups.clear()
+    this.forget()
     this.last.clear()
     for (const voice of this.voices) this.stop(voice, true)
     this.ducked = false
@@ -174,13 +188,15 @@ export class AudioController {
     const generation = this.generation
     const token = this.groups.get(scope)
     const base = mixer.context.currentTime
-    for (const { id, delay, limit } of signals) {
+    for (const { id, delay, limit, scale = 1 } of signals) {
       try {
         const asset = effectAsset(id)
         const channel = scope === 'stage' ? 'convergence' : asset.channel
         if (!level(this.settings, channel)) continue
         const start = base + delay / 1000
-        const key = scope + ':' + id
+        const url = globalThis.location ? asset.url : undefined
+        const key = scope + ':' + (url ?? id)
+        const mixGain = asset.gain * scale
         const last = this.last.get(key)
         if (last !== undefined && Math.abs(start - last) * 1000 < asset.cooldown) continue
         this.last.set(key, start)
@@ -188,6 +204,8 @@ export class AudioController {
           const ctx = mixer.context
           if (generation !== this.generation || this.groups.get(scope) !== token || ctx.state !== 'running' ||
               this.hidden || !level(this.settings, channel) || ctx.currentTime - start > .15) return
+          const matches = [...this.voices].filter(v => v.key === key)
+          if (asset.official && matches.length >= asset.official.maxInstances) this.stop(matches[0], true)
           if (this.voices.size >= MAX_VOICES) {
             const low = [...this.voices].sort((a,b) => a.priority - b.priority)[0]
             if (low.priority >= asset.priority) return
@@ -201,16 +219,18 @@ export class AudioController {
               this.generated.set(id, buffer)
             }
           }
+          const when = Math.max(ctx.currentTime, start)
+          const remaining = limit === undefined ? 4 : start + limit - when
+          const length = Math.min(buffer.duration, remaining, channel === 'ui' ? .42 : 4)
+          if (length <= .012) return
           const source = ctx.createBufferSource()
           const gain = ctx.createGain()
-          const when = Math.max(ctx.currentTime, start)
-          const length = Math.min(buffer.duration, limit ?? 1.2)
-          const voice = { source, gain, priority: asset.priority, scope, start: when }
+          const voice = { source, gain, key, priority: asset.priority, scope, start: when }
           try {
             source.buffer = buffer
             gain.gain.setValueAtTime(0, when)
-            gain.gain.linearRampToValueAtTime(asset.gain, when + Math.min(.008, length / 4))
-            gain.gain.setValueAtTime(asset.gain, when + length * .76)
+            gain.gain.linearRampToValueAtTime(mixGain, when + Math.min(.008, length / 4))
+            gain.gain.setValueAtTime(mixGain, when + length - Math.min(length * .24, .085))
             gain.gain.linearRampToValueAtTime(0, when + length)
             source.connect(gain)
             gain.connect(mixer.bus(channel))
@@ -219,9 +239,21 @@ export class AudioController {
             source.start(when, 0, length)
           } catch { this.drop(voice) }
         }
-        const pending = asset.url && this.cache?.load(asset.url)
-        if (pending) void pending.then(play, () => play()).catch(() => {})
-        else play()
+        const cache = this.cache
+        if (!url || !cache) { play(); continue }
+        const ready = cache.peek(url)
+        if (ready) { play(ready); continue }
+        const pending = cache.load(url)
+        if (!pending) { play(); continue }
+        // A late decode can warm the cache, but cannot double the transient.
+        const settle = (buffer?: AudioBuffer) => {
+          if (!this.deadlines.delete(timer)) return
+          clearTimeout(timer)
+          try { play(buffer) } catch { /* Isolate Web Audio failures. */ }
+        }
+        const timer = setTimeout(settle, Math.max(0, delay + Math.min(85, (limit ?? 1) * 200)))
+        this.deadlines.set(timer, scope)
+        void pending.then(settle, () => settle())
       } catch { /* A missing sound never aborts the presentation. */ }
     }
   }
@@ -231,6 +263,7 @@ export class AudioController {
     const token = ++this.serial
     this.groups.set(scope, token)
     if (duck) {
+      this.cancel('stage')
       this.ducked = true
       this.mixer?.attenuate(true)
     }
@@ -239,12 +272,30 @@ export class AudioController {
       if (this.groups.get(scope) !== token) return
       this.cancel(scope)
       if (duck) {
+        this.cancel('stage')
         this.ducked = false
         this.mixer?.attenuate(false)
       }
     }
   }
   private serial = 0
+  private readonly deadlines = new Map<ReturnType<typeof setTimeout>, string>()
+
+  preload(ids?: readonly EffectId[]) {
+    if (!this.cache || this.hidden || this.settings.muted || !this.settings.master || !this.settings.effectsEnabled) return
+    const assets = ids ? ids.map(id => effectAsset(id).official) :
+      Object.values(officialEffects).filter(asset => asset.loading === 'preload')
+    for (const asset of assets) {
+      if (asset?.url && level(this.settings,asset.channel)) void this.cache?.load(asset.url)?.catch(() => {})
+    }
+  }
+  private forget(scope?: string) {
+    for (const [timer,group] of this.deadlines) {
+      if (scope && group !== scope) continue
+      clearTimeout(timer)
+      this.deadlines.delete(timer)
+    }
+  }
   visibility(hidden: boolean) {
     this.hidden = hidden
     if (hidden) {

@@ -102,8 +102,10 @@ export function CreatureZone({ playerId, slot, state, children, instanceId }: {
   instanceId?: string
   children?: ReactNode
 }) {
-  return <div className="bf-creature-zone" data-duel-anchor={'field-' + playerId + '-' + slot} data-field-instance={instanceId} data-state={state} aria-label={`Zona de criatura ${slot + 1} do Jogador ${playerId + 1}${state === 'empty' ? ', vazia' : ''}`}>
+  const indicator = state === 'selected' ? 'Selecionada' : state === 'target' ? 'Alvo elegível' : state === 'ready' ? 'Pronta para atacar' : undefined
+  return <div className="bf-creature-zone" data-duel-anchor={'field-' + playerId + '-' + slot} data-field-instance={instanceId} data-state={state} aria-label={`Zona de criatura ${slot + 1} do Jogador ${playerId + 1}${state === 'empty' ? ', vazia' : indicator ? ', ' + indicator : ''}`}>
     {children ?? <><span className="bf-zone-rune" aria-hidden="true">◇</span><small>CRIATURA {String(slot + 1).padStart(2, '0')}</small><span className="bf-empty-label">Zona disponível</span></>}
+    {indicator && <span className="bf-zone-indicator" aria-hidden="true">{indicator}</span>}
   </div>
 }
 
@@ -118,12 +120,13 @@ export function SupportZone({ playerId, slot, occupied, children }: {
   </div>
 }
 
-export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence }: {
+export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence, convergenceDisabled = false }: {
   player: Player
   active: boolean
   onRuins: () => void
   onVoid: () => void
   onConvergence: () => void
+  convergenceDisabled?: boolean
 }) {
   return <div className="bf-auxiliary-zones" aria-label={`Zonas auxiliares do Jogador ${player.id + 1}`}>
     <span className="bf-deck-pile" data-duel-anchor={'deck-' + player.id} aria-label={`Baralho: ${player.deck.length} cartas`}>
@@ -132,7 +135,7 @@ export function AuxiliaryZones({ player, active, onRuins, onVoid, onConvergence 
     <button className="bf-zone-action bf-ruins" data-duel-anchor={'ruins-' + player.id} onClick={onRuins}><OfficialIcon name="ruins"/> RUÍNAS <b>{player.ruins.length}</b></button>
     <button className="bf-zone-action bf-void" data-duel-anchor={'void-' + player.id} onClick={onVoid}><OfficialIcon name="void"/> VAZIO <b>{player.void.length}</b></button>
     {active
-      ? <button className="bf-zone-action bf-convergence convergence-button" onClick={onConvergence}><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>{player.convergence.length}/{RULES.convergence}</b></button>
+      ? <button className="bf-zone-action bf-convergence convergence-button" disabled={convergenceDisabled} onClick={onConvergence}><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>{player.convergence.length}/{RULES.convergence}</b></button>
       : <span className="bf-zone-action bf-hidden-zone convergence-hidden" aria-label="Deck de Convergência adversário oculto"><OfficialIcon name="convergence"/> CONVERGÊNCIA <b>OCULTA</b></span>}
   </div>
 }
@@ -158,10 +161,10 @@ export function PhaseBar({ game, locked, pendingMessage, onAdvance, onEndTurn }:
     <div className="bf-turn-label" data-duel-anchor="phase"><small>TURNO {game.turn} · JOGADOR {game.active + 1}</small><strong>{game.phase}</strong></div>
     <nav aria-label="Fases do duelo"><ol>{PHASES.map((phase, index) =>
       <li key={phase} data-step={String(index + 1).padStart(2, '0')} className={game.phase === phase ? 'current' : ''} aria-current={game.phase === phase ? 'step' : undefined}>
-        <span className="bf-phase-number" data-step={String(index + 1).padStart(2, '0')} aria-hidden="true"/><span>{phase}</span>
+        <span className="bf-phase-number" data-step={String(index + 1)} aria-hidden="true"/><span>{phase}</span>
       </li>)}</ol></nav>
     <div className="bf-phase-actions">
-      <span className="bf-phase-status" role="status">{pendingMessage || 'Ações disponíveis conforme a fase.'}</span>
+      <span className="bf-phase-status" role="status" aria-live="polite">{pendingMessage}</span>
       <div className="controls"><button className="bf-advance" disabled={locked} onClick={onAdvance}>Avançar fase <span aria-hidden="true">→</span></button>
         <button disabled={locked} onClick={onEndTurn}>Encerrar turno</button></div>
     </div>
@@ -180,7 +183,7 @@ export function BattleHistory({ game, instruction, children }: {
         {open ? 'Recolher' : `Histórico · ${game.history.length}`}<span aria-hidden="true">{open ? '⌃' : '⌄'}</span>
       </button>
     </div>
-    <p className="bf-instruction">{instruction}</p>
+    {instruction && <p className="bf-instruction">{instruction}</p>}
     {children}
     <ol id="bf-history-events" className="bf-history-events" aria-label="Eventos anteriores da partida" hidden={!open}>
       {[...game.history].reverse().map((event, index) => <li key={game.history.length - index}>{event}</li>)}

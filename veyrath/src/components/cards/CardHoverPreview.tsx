@@ -12,8 +12,8 @@ export function CardHoverPreview({ info, position, children }: { info: CardInfor
       <strong>{info.definition.name}</strong>
       <small>{info.definition.convergence && (info.definition.id.toUpperCase() + " · Criatura de Convergência · ")}{factionLabel(info.definition)} · {info.definition.convergence ? info.definition.rarity + ' · ' + info.definition.convergence.modality + ' · ' + info.definition.convergence.essence + ' E + ' + info.definition.convergence.resonance + ' R' : 'Essência ' + info.cost + (info.cost !== info.originalCost ? ' (original ' + info.originalCost + ')' : '')}</small>
       {info.stats && <p className="vc-hover-stats">ATQ {info.stats.currentAttack} · RES {info.stats.resistance}/{info.stats.maxResistance}</p>}
-      <FactionAffinity info={info}/>
       {info.combat && <CombatEstimate preview={info.combat}/>}
+      <FactionAffinity info={info}/>
       <h4>{info.abilityName}</h4><p>{info.description}</p>
       {info.conditions.map(condition => <small key={condition}>{condition}</small>)}
       {info.additionalCosts.map(cost => <small key={cost}>Custo: {cost}</small>)}

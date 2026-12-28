@@ -10,15 +10,15 @@
 
 ## Regras e fórmula
 
-Dano proposto = arredondar(ATQ atual × 115/100) quando há vantagem natural. Nas demais relações o dano é o ATQ atual. Desvantagem, mesma facção e relações neutras não recebem penalidade. O bônus é aplicado somente ao ataque entre criaturas e não altera atributos nem custos. Se a criatura atacada tiver ATQ atual maior, a atacante recebe dano igual à diferença entre os ATQs; se os ATQs forem iguais, a defensora sobrevivente causa dano de retorno igual ao próprio ATQ. Escudos absorvem o retorno antes da resistência. Ataques diretos, dano de efeitos independentes, magias, armadilhas, habilidades, sacrifício, destruição direta e Vazio seguem as regras existentes.
+Compare os ATQs atuais com os modificadores antes da afinidade. ATQ superior causa o ataque inteiro sem retorno. ATQ inferior causa o ataque inteiro e recebe todo o ATQ da defensora. Em Choque de Forças, cada lado causa metade do próprio ATQ. A vantagem multiplica somente a base ofensiva por 1,15. Arredonde cada dano ao final e aplique proteções elegíveis e escudos. A morte da defensora não cancela o retorno. Escudos absorvem o retorno antes da resistência. Ataques diretos, dano de efeitos independentes, magias, armadilhas, habilidades, sacrifício, destruição direta e Vazio seguem as regras existentes.
 
 ## Resolução
 
 1. Validação de fase, atacante e alvo.
-2. Determinação do ataque atual e dano proposto por afinidade. A proposta é necessária para avaliar corretamente reduções das armadilhas na ordem preexistente.
+2. Comparação dos ATQs atuais. Em empate, use a metade exata como base antes de aplicar a afinidade. A proposta arredondada é apresentada às armadilhas.
 3. Gatilhos prévios e revalidação de cada reação. Se o atacante for destruído ou o ataque cancelado, a resolução termina.
-4. Registro da afinidade sobrevivente e das reduções; absorção por escudos, aplicação do dano e destruição. ATQ superior do defensor causa retorno pela diferença, mesmo se ele for destruído; ATQ igual causa retorno igual ao ATQ do defensor apenas se ele sobreviver ao dano aplicado.
-5. Ruptura transfere apenas o excedente da resistência após escudos e reduções. Habilidades e gatilhos posteriores, condições de vitória e prioridades permanecem conforme as regras do motor.
+4. Proteções de campo e escudo da defensora reduzem o golpe ofensivo. O retorno já calculado passa pelo escudo da atacante. Determine ambas as destruições antes de remover criaturas.
+5. Uma atacante com Ruptura ativa que destrua a defensora e sobreviva à troca pode transferir o excedente ao Núcleo. A destruição mútua suprime os gatilhos das duas criaturas. A ordem completa está em [Combat System 2.0](RETURN_DAMAGE.md).
 
 As armadilhas atuais de ataque não alteram o ATQ do atacante durante os gatilhos prévios. Uma futura reação com essa capacidade exigirá recalcular a proposta no momento apropriado sem duplicar o bônus ou alterar a prioridade das reduções.
 
@@ -32,9 +32,9 @@ As armadilhas atuais de ataque não alteram o ATQ do atacante durante os gatilho
 
 ## Arquitetura e interface
 
-`src/engine/rules/affinity.ts` contém a configuração tipada e funções puras de relação, perfil e dano. `src/engine/combat/preview.ts` compartilha a lógica entre combate e estimativas usando somente criaturas visíveis. O React exibe relação e dano nos alvos, estimativas detalhadas na prévia e histórico lateral, perfis na inspeção e na prévia. O guia é aberto pelo cabeçalho e não altera a partida. O resultado estimado pode mudar devido a reações ocultas; a prévia não acessa essas reações.
+`src/engine/rules/affinity.ts` contém a configuração tipada e funções puras de relação, perfil e dano. `src/engine/combat/damage.ts` compara os ATQs e calcula os dois danos. A prévia e a IA reutilizam o cálculo e estimam as perdas com os dados públicos. O React exibe relação e dano nos alvos, estimativas detalhadas na prévia e histórico lateral, perfis na inspeção e na prévia. O guia é aberto pelo cabeçalho e não altera a partida. O resultado estimado pode mudar devido a reações ocultas; a prévia não acessa essas reações.
 
-O módulo aceita uma facção ou uma lista. Se duas vantagens coincidirem, o bônus ocorre uma vez. Em uma hipotética relação mista, vantagem ofensiva prevalece para o cálculo; vulnerabilidades múltiplas de híbridos serão formalizadas em versão posterior. O catálogo atual permanece com uma facção por carta.
+O módulo aceita uma facção ou uma lista. Se duas vantagens coincidirem, o bônus ocorre uma vez. Em uma hipotética relação mista, vantagem ofensiva prevalece para o cálculo; vulnerabilidades múltiplas de híbridos serão formalizadas em versão posterior. Na versão 0.4.0, o catálogo ainda tinha uma facção por carta; o suporte a híbridos foi acrescentado em 0.6.0.
 
 ## Playtest 005
 
@@ -59,3 +59,9 @@ Capturas: [vantagem 1920×1080](screenshots/afinidade-1920x1080.png), [1600×900
 ## Afinidades híbridas — 0.6.0
 
 Cada híbrido tem duas facções. Existe vantagem quando qualquer facção atacante tem vantagem sobre qualquer facção defensora; o multiplicador ocorre apenas uma vez, inclusive quando duas relações são favoráveis. A vulnerabilidade simultânea é exibida na estimativa sem penalidade. Morvath (Primordial/Abissal) tem vantagem contra Tecnológica/Celestial e vulnerabilidade a Celestial/Arcana. 2400 ATQ × 1,15 = 2760; nenhum bônus de ataque direto.
+
+## Proteções de criaturas — 0.8.5d
+
+Seraphys reduz até 200 e Elytron até 300 do dano de um ataque inimigo contra outra criatura aliada. Cada instância pode proteger uma vez por turno global; fontes distintas podem proteger umas às outras e suas reduções se acumulam. Habilidades bloqueadas não protegem. A ordem estável do campo decide a sequência; fontes desnecessárias não consomem o limite.
+
+Na resolução real, as proteções são aplicadas depois das armadilhas e do cálculo de afinidade, antes dos escudos. A Ruptura considera o dano efetivo depois de proteções, reduções e escudos. Não se aplicam a ataques diretos, Dano de Retorno nem dano independente. A prévia usa apenas criaturas visíveis e não altera o estado; armadilhas ocultas ainda podem mudar o resultado.

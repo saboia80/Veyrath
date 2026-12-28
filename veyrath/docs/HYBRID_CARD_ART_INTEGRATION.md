@@ -6,18 +6,18 @@ Os dez arquivos da pasta src/art/Convergence, cuja capitalização é preservada
 
 | ID | Arquivo | Dimensões | ATQ/RES | Habilidade | Observação textual |
 |---|---|---|---|---|---|
-| alpha-026 | Morvath, Dragão Corrompido.webp | 831×1248 | 2400/2200 | Predação Corrompida | Gatilho por ataque; cura até 600, limite de RES omitido na arte |
+| alpha-026 | Morvath, Dragão Corrompido.webp | 831×1248 | 2400/2200 | Predação Corrompida | Registro histórico: gatilho por ataque; regra oficial 0.8.5d também inclui Dano de Retorno; limite de RES omitido na arte |
 | alpha-027 | Vaeltron, Titã Biomecânico.webp | 831×1248 | 2200/2800 | Carapaça Biomecânica | Renovação; escudo 500 substitui o anterior da mesma origem; coincide |
 | alpha-028 | Aelgor, Guardião da Criação.webp | 831×1248 | 1900/3000 | Essência da Criação | Encerramento; cura 300 de todos os aliados incluindo a si; limites individuais omitidos |
-| alpha-029 | Sylzhar, Dragão do Éter.webp | 831×1248 | 2300/2400 | Predação Etérea | Ruptura +1 Ressonância por destruição pelo ataque; máximo 10 omitido |
+| alpha-029 | Sylzhar, Dragão do Éter.webp | 831×1248 | 2300/2400 | Predação Etérea | Ruptura; regra oficial 0.8.5d também concede 1 Ressonância por eliminação em Dano de Retorno; máximo 10 omitido |
 | alpha-030 | Nhartron, Máquina Profana.webp | 831×1248 | 2600/2000 | Conversão Profana | Preparação, 1x/turno, sacrifica outra aliada por 2 E; capacidade omitida |
-| alpha-031 | Azrael, Divindade Caída.webp | 831×1248 | 2500/2300 | Redenção Sombria | cura 400 do Núcleo por destruição pelo ataque; teto 5000 omitido |
+| alpha-031 | Azrael, Divindade Caída.webp | 831×1248 | 2500/2300 | Redenção Sombria | Regra oficial 0.8.5d também cura 400 do Núcleo por eliminação em Dano de Retorno; teto 5000 omitido |
 | alpha-032 | Vhorzeth, Feiticeiro Proibido.webp | 831×1248 | 2400/2100 | Conhecimento Proibido | Preparação, 2 R, 1x/turno, magia instantânea e espaço na mão; coincide |
-| alpha-033 | Elytron, Serafim Mecânico.webp | 831×1248 | 2000/2800 | Barreira Celestial | redução 300 de ataque direto enquanto ativo; momento impresso contínuo, engine avalia evento direto; utilidade limitada |
+| alpha-033 | Elytron, Serafim Mecânico.webp | 831×1248 | 2000/2800 | Barreira Celestial | Texto impresso histórico: redução 300 de ataque direto; regra oficial 0.8.5d protege outra criatura aliada contra ataque inimigo |
 | alpha-034 | Nexzhar, Inteligência Arcana.webp | 832×1248 | 2200/2300 | Processamento Arcano | primeira magia própria bem-sucedida +1 E +1 R; capacidade e teto omitidos; arte 1x por turno, motor primeira resolução |
 | alpha-035 | Aethyra, Deusa da Ressonância.webp | 831×1248 | 2100/2600 | Harmonia Dimensional | Preparação, 2 R, 1x/turno, cura 600; motor exige Núcleo ferido e respeita máximo |
 
-Todas as imagens omitem custo de Fusão, custo mínimo dos materiais, identificadores Alpha e raridade explícita; exibem as duas facções e o tipo genérico Criatura. O Deck, Inspector e Hover apresentam as informações da engine. A expressão “Limite: Permanente” aparece em Morvath, Sylzhar, Aelgor e Azrael; Vaeltron qualifica a substituição e Elytron indica efeito ativo permanente. Esses textos significam gatilhos recorrentes condicionados e bloqueáveis. Morvath, Sylzhar e Azrael usam momento genérico “em combate”, mas o texto do efeito e o motor exigem destruição pelo próprio ataque. A tipografia varia entre serifada e sans-serif e a posição do título e painel de efeitos varia; os ornamentos superiores e inferiores permanecem visíveis. A arte de Nexzhar é um pixel mais larga. Nenhuma regra foi alterada.
+Este parágrafo registra o estado da integração 0.6.1. Naquela versão, Morvath, Sylzhar e Azrael exigiam destruição pelo próprio ataque; desde 0.8.5d, suas regras e descrições oficiais também incluem eliminações por Dano de Retorno. Todas as imagens omitem custo de Fusão, custo mínimo dos materiais, identificadores Alpha e raridade explícita; exibem as duas facções e o tipo genérico Criatura. O Deck, Inspector e Hover apresentam as informações da engine. A expressão “Limite: Permanente” aparece em Morvath, Sylzhar, Aelgor e Azrael; Vaeltron qualifica a substituição e Elytron indica efeito ativo permanente. Esses textos significam gatilhos recorrentes condicionados e bloqueáveis. A tipografia varia entre serifada e sans-serif e a posição do título e painel de efeitos varia; os ornamentos superiores e inferiores permanecem visíveis. A arte de Nexzhar é um pixel mais larga. Nenhuma regra foi alterada durante a integração 0.6.1.
 
 ## Renderização e performance
 
@@ -96,3 +96,7 @@ A suíte Chrome passou nas quatro resoluções solicitadas (1920×1080, 1600×90
 Em uma execução local do Chrome, a abertura inicial do Deck oficial até a confirmação das dez imagens decodificadas levou 89 ms; a reabertura levou 79 ms, com URLs idênticas e zero bytes transferidos novamente para essas artes. São medições do cenário local já aquecido, não uma estimativa para dispositivos ou conexões diferentes. A revisão de ciclo de vida confirmou a limpeza de timers e listeners existentes de hover ao desmontar cartas; não houve perfil de heap prolongado.
 
 Capturas: [Deck 1920×1080](screenshots/convergencia-selecao-1920x1080.png), [1600×900](screenshots/convergencia-selecao-1600x900.png), [1366×768](screenshots/convergencia-selecao-1366x768.png), [1280×720](screenshots/convergencia-selecao-1280x720.png), [campo após Fusão](screenshots/convergencia-campo-1366x768.png), [Inspector](screenshots/convergencia-inspetor-1920x1080.png), [Hover](screenshots/convergencia-hover-1366x768.png), [combate híbrido](screenshots/convergencia-afinidade-1366x768.png).
+
+## Divergências de texto — 0.8.5d
+
+As descrições oficiais de Morvath, Sylzhar e Azrael passaram a incluir eliminações por Dano de Retorno. A habilidade de Elytron passou a proteger outra criatura aliada contra ataques inimigos. As quatro artes Alpha 002 (Morvath, Sylzhar, Azrael e Elytron) não foram editadas e precisam de atualização. Somada à arte de Seraphys registrada em [auditoria de Alpha 001](CARD_ART_AUDIT.md), são cinco artes pendentes.

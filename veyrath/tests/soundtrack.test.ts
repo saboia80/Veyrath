@@ -49,7 +49,7 @@ function fakeMedia(stalledIndex?: number) {
   return { media, sources, mixer, gains, resolve, player: new MusicPlayer(mixer,resolve), ctx }
 }
 
-describe('OST oficial — 0.8.4a', () => {
+describe('OST oficial — 0.8.5a', () => {
   beforeEach(()=>vi.useFakeTimers())
   afterEach(()=>{vi.clearAllTimers();vi.useRealTimers();vi.unstubAllGlobals()})
 
@@ -170,6 +170,31 @@ describe('OST oficial — 0.8.4a', () => {
     expect(media[0].paused).toBe(false)
     expect(media[0].loop).toBe(true)
     expect(media[1].src).toBe('')
+    player.dispose()
+  })
+
+  it('sobrepõe o loop mesmo quando a atualização de tempo chega perto do fim',async()=>{
+    const {player,media}=fakeMedia()
+    player.select(menu)
+    await Promise.resolve()
+    media[0].currentTime=59.8
+    media[0].ontimeupdate?.()
+    expect(media).toHaveLength(2)
+    player.dispose()
+  })
+
+  it('preserva a cauda do tema ao retornar rapidamente do encerramento ao menu',async()=>{
+    const {player,media,sources}=fakeMedia()
+    player.select(first)
+    await Promise.resolve()
+    player.select(null)
+    player.select(menu)
+    await Promise.resolve()
+    expect(media).toHaveLength(2)
+    expect(media[0].pause).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1300)
+    expect(media[0].pause).toHaveBeenCalledOnce()
+    expect(sources[0].disconnect).toHaveBeenCalledOnce()
     player.dispose()
   })
 

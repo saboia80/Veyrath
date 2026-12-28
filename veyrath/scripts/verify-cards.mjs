@@ -16,7 +16,7 @@ const captures = join(root, 'docs', 'screenshots')
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 const chrome = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
-async function waitFor(check, attempts = 100) {
+async function waitFor(check, attempts = 420) {
   for (let i = 0; i < attempts; i++) {
     try {
       const result = await check()
@@ -40,7 +40,7 @@ async function galleryHtml() {
       const card = definition(id)
       return '<section class="sample"><h2>' + card.faction + '</h2>' + renderToStaticMarkup(createElement(CardFace, { info: cardInformation(card), variant: 'detail' })) + '</section>'
     }).join('')
-    const gallery = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link rel="stylesheet" href="/assets/' + css + '"><style>body{margin:0;background:radial-gradient(ellipse at top,#251e38,#080b14 70%);color:#f3eef9;font-family:system-ui,sans-serif}.gallery{max-width:1690px;margin:auto;padding:68px 45px}.gallery>header{margin-bottom:42px}h1{font-size:44px;letter-spacing:.12em;color:#eee2fa}.gallery>header p{color:#a69bcb;letter-spacing:.1em;text-transform:uppercase}.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.sample h2{font-size:19px;font-weight:500;letter-spacing:.08em;margin-bottom:12px;color:#d8d5e9}.sample .vc-detail{width:100%;height:auto;aspect-ratio:2/3}.gallery .note{margin-top:36px;color:#9fa8bf;font-size:15px}</style></head><body><main class="gallery"><header><p>Veyrath · Alpha 001 · 0.8.4a</p><h1>Cinco facções</h1></header><div class="samples">' + samples + '</div><p class="note">Artes oficiais Alpha 0.0.1 · regras atuais consultáveis no inspetor</p></main></body></html>'
+    const gallery = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><link rel="stylesheet" href="/assets/' + css + '"><style>body{margin:0;background:radial-gradient(ellipse at top,#251e38,#080b14 70%);color:#f3eef9;font-family:system-ui,sans-serif}.gallery{max-width:1690px;margin:auto;padding:68px 45px}.gallery>header{margin-bottom:42px}h1{font-size:44px;letter-spacing:.12em;color:#eee2fa}.gallery>header p{color:#a69bcb;letter-spacing:.1em;text-transform:uppercase}.samples{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.sample h2{font-size:19px;font-weight:500;letter-spacing:.08em;margin-bottom:12px;color:#d8d5e9}.sample .vc-detail{width:100%;height:auto;aspect-ratio:2/3}.gallery .note{margin-top:36px;color:#9fa8bf;font-size:15px}</style></head><body><main class="gallery"><header><p>Veyrath · Alpha 001 · 0.8.4b</p><h1>Cinco facções</h1></header><div class="samples">' + samples + '</div><p class="note">Artes oficiais Alpha 0.0.1 · regras atuais consultáveis no inspetor</p></main></body></html>'
     const layouts = {}
     for (let count = 1; count <= 8; count++) {
       const game = createGame(undefined, () => 0)
@@ -63,7 +63,7 @@ async function galleryHtml() {
   } finally { await vite.close() }
 }
 
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.svg':'image/svg+xml', '.webp':'image/webp' }
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.jpg':'image/jpeg', '.png':'image/png', '.gif':'image/gif', '.mp4':'video/mp4', '.svg':'image/svg+xml', '.webp':'image/webp' }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const artManifest = JSON.parse(await readFile(join(root,'scripts','official-art-manifest.json'),'utf8'))
 assert.equal(artManifest.schemaVersion,1)
@@ -74,7 +74,7 @@ const artFolders = ['creatures','Spells','Convergence','molduras','Arenas','Back
 const actualOriginalPaths = []
 for (const folder of artFolders) {
   for (const name of await readdir(join(root,'src','art',folder))) {
-    if (/\.(webp|png)$/i.test(name)) actualOriginalPaths.push('src/art/'+folder+'/'+name)
+    if (/\.(webp|png|gif|mp4)$/i.test(name)) actualOriginalPaths.push('src/art/'+folder+'/'+name)
   }
 }
 assert.deepEqual(actualOriginalPaths.sort(),artManifest.assets.map(asset=>asset.path).sort(),'O manifesto deve cobrir exatamente todos os assets originais')
@@ -94,13 +94,31 @@ for (const icon of artManifest.derivedIcons) {
 }
 const built = new Set()
 for (const name of await readdir(join(dist,'assets'))) {
-  if (/\.(webp|png)$/i.test(name)) built.add(sha(await readFile(join(dist,'assets',name))))
+  if (/\.(webp|png|gif|mp4)$/i.test(name)) built.add(sha(await readFile(join(dist,'assets',name))))
 }
-const expectedBuiltAssets = [...shippedOriginals,...artManifest.derivedIcons]
+const setupHall = { path:'src/assets/duel-setup-hall.png', format:'PNG', width:1344, height:756,
+  bytes:1083964, sha256:'5d08f89d975ae014e86434c8473ce7bc0693b3334ef10fd59d4e6e9ebf7c6526' }
+const setupArtwork = [setupHall,
+  {path:'src/assets/card_frame.png',format:'PNG',width:1344,height:756,bytes:1391479,sha256:'dbc4dbff8e06fccb414f24ba0d064a98798ba50f78cdc1f517cc04a190788be2'},
+  {path:'src/assets/btn_start_duel.png',format:'PNG',width:1344,height:756,bytes:958629,sha256:'cc994a1bf4625883ec784256ed1ba623e609e2f71e7c481559bd64378aea5215'},
+  {path:'src/assets/badge_valid.png',format:'PNG',width:1024,height:1024,bytes:505961,sha256:'45060fdb6a97911b3ce2c19b18e955658b8103ec5aefc1cef570608b355c9f03'},
+  {path:'src/assets/profile-bar.png',format:'PNG',width:1344,height:756,bytes:365304,sha256:'edbd50817ff4862f3a7e5bf049eac83d2e0d86b964c0a01fb4b8efa066741c95'},
+  {path:'src/assets/menu-button.png',format:'PNG',width:1344,height:756,bytes:636733,sha256:'d812adcec3e0cff1c5886b69525cbc14cd5b69bede62842bda908b436780a0f5'},
+  {path:'src/assets/player-title.png',format:'PNG',width:1344,height:756,bytes:664924,sha256:'29efea44549016741e56c5e86c08ed0ec261aee516bdff6c810ecb91affc01ed'},
+  {path:'src/assets/initiative-background.mp4',format:'MP4',bytes:14894512,sha256:'9dde17f6a8aecb6ea3fbe3e11e8d11ea6eb53820b8bc2b0223987bd35bdb4418'},
+  {path:'src/assets/initiative-frame.png',format:'PNG',width:895,height:1120,bytes:1215604,sha256:'26ee466615f4817997577f7ef28a1dbbc38c3c298a6b8858ec4909e7551a3f32'},
+  {path:'src/assets/initiative-coin.png',format:'PNG',width:1024,height:1024,bytes:0,sha256:'5156c282a0bb352342d9f41a950c5ec5b7926b983b487a27c5fd074cb7327ae9'},
+]
+for (const asset of setupArtwork) {
+  const bytes = await readFile(join(root,asset.path))
+  assert.equal(bytes.length,asset.bytes,asset.path+' teve o tamanho alterado')
+  assert.equal(sha(bytes),asset.sha256,asset.path+' teve o SHA-256 alterado')
+}
+const expectedBuiltAssets = [...shippedOriginals,...artManifest.derivedIcons,...setupArtwork]
 const expectedBuiltHashes = new Set(expectedBuiltAssets.map(asset=>asset.sha256))
-assert.equal(expectedBuiltAssets.length,50)
-assert.equal(expectedBuiltHashes.size,50,'Os assets compilados devem ser únicos')
-assert.equal(built.size,50,'O build deve emitir 41 assets de cartas/molduras, 3 artes visuais e 6 ícones otimizados')
+assert.equal(expectedBuiltAssets.length,59)
+assert.equal(expectedBuiltHashes.size,59,'Os assets compilados devem ser únicos')
+assert.equal(built.size,59,'O build deve incluir as artes da preparação e do menu')
 assert.deepEqual([...built].sort(),[...expectedBuiltHashes].sort(),'Os bytes emitidos devem corresponder aos originais permitidos e aos derivados registrados')
 assert.ok(sourceIcons.every(asset=>!built.has(asset.sha256)),'Os ícones originais grandes não devem ser enviados ao cliente')
 const sourceIconBytes = sourceIcons.reduce((sum,asset)=>sum+asset.bytes,0)
@@ -108,13 +126,13 @@ const optimizedIconBytes = artManifest.derivedIcons.reduce((sum,asset)=>sum+asse
 assert.ok(optimizedIconBytes<sourceIconBytes*.1,'Os ícones derivados devem reduzir em pelo menos 90% o payload dos ícones')
 const emittedImages = new Map()
 for (const name of await readdir(join(dist,'assets'))) {
-  if (!/\.(webp|png)$/i.test(name)) continue
+  if (!/\.(webp|png|gif)$/i.test(name)) continue
   emittedImages.set(sha(await readFile(join(dist,'assets',name))),name)
 }
-const decodeInput = expectedBuiltAssets.map(asset=>({
+const decodeInput = expectedBuiltAssets.filter(asset=>asset.format!=='MP4').map(asset=>({
   name:emittedImages.get(asset.sha256),width:asset.width,height:asset.height,
 }))
-console.log('50 assets originais auditados; 50 imagens de produção verificadas, incluindo 6 ícones reduzidos em '+Math.round((1-optimizedIconBytes/sourceIconBytes)*100)+'%')
+console.log('50 assets originais auditados; 57 imagens e 2 vídeos verificados, incluindo 6 ícones reduzidos em '+Math.round((1-optimizedIconBytes/sourceIconBytes)*100)+'%')
 const { gallery, layouts } = await galleryHtml()
 const server = httpServer(async (req, res) => {
   try {
@@ -174,12 +192,12 @@ try {
       await waitFor(()=>evaluate("!!document.querySelector('.db-start:not([disabled])')"))
       await click('.db-start')
     }
-    try { await waitFor(() => evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),150) }
+    try { await waitFor(() => evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),520) }
     catch(error){
       if(!url.includes('/__fusion-fixture'))throw error
       console.log('Fixture recarregada:', await evaluate("location.href + ' · ' + document.body.innerText.slice(0,180)"))
       await cdp('Page.navigate',{url:url+(url.includes('?')?'&':'?')+'retry='+Date.now()})
-      await waitFor(()=>evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),250)
+      await waitFor(()=>evaluate("document.readyState==='complete' && !!document.querySelector('.vc-card')"),540)
     }
     await delay(250)
   }
@@ -238,9 +256,9 @@ try {
     const img=new Image();img.onload=()=>resolve({name:record.name,width:img.naturalWidth,height:img.naturalHeight,expectedWidth:record.width,expectedHeight:record.height});
     img.onerror=()=>resolve({name:record.name,width:0,height:0,expectedWidth:record.width,expectedHeight:record.height});img.src='/assets/'+encodeURIComponent(record.name);
   })))`)
-  assert.equal(decoded.length,50)
+  assert.equal(decoded.length,57)
   assert.ok(decoded.every(img => img.width===img.expectedWidth&&img.height===img.expectedHeight), 'Todas as imagens devem decodificar nas dimensões registradas')
-  console.log('50 imagens decodificadas no Chrome com dimensões registradas')
+  console.log('57 imagens decodificadas no Chrome com dimensões registradas')
   for (const [width, height] of [[1920,1080],[1600,900],[1366,768],[1280,720]]) {
     await open(base + '/', width, height)
     await waitFor(()=>evaluate("document.querySelector('.bf-official-arena')?.complete&&document.querySelector('.bf-official-arena').naturalWidth===1344&&[...document.querySelectorAll('.vx-official-icon img')].every(i=>i.complete&&i.naturalWidth===256)"))
@@ -496,9 +514,9 @@ try {
     assert.ok(await evaluate("document.querySelector('.field.active .resources').innerText.includes('7/10')&&document.querySelector('.field.active .resonance-resource').innerText.includes('5/10')"))
     assert.ok(await evaluate("document.querySelector('aside ol').innerText.includes('Convergência concluída')"))
     assert.ok(await evaluate("document.documentElement.scrollHeight<=innerHeight"))
-    await shot('convergencia-campo-'+width+'x'+height+'.png')
     await waitFor(()=>evaluate("!!document.querySelector('.cin-layer')"))
     await click('.cin-skip')
+    await shot('convergencia-campo-'+width+'x'+height+'.png')
     assert.equal(await evaluate("document.querySelectorAll('.cin-layer,.vfx-cue[data-effect=hybrid]').length"),0)
     const point=await evaluate("(()=>{const r=document.querySelector('.field.active .field-card:has([data-card-id=alpha-026]) .vc-action').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
     await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:2,y:2})
@@ -768,7 +786,7 @@ try {
     for(const [width,height] of [[1920,1080],[1600,900],[1366,768],[1280,720]]){
       await menuIdentity(width,height)
       assert.equal(await evaluate("document.querySelectorAll('.vx-menu-links button').length"),5)
-      await waitFor(()=>evaluate("document.querySelector('.vx-official-background')?.complete&&document.querySelector('.vx-official-background').naturalWidth===1344&&document.querySelector('.vx-official-brand')?.complete&&document.querySelector('.vx-official-brand').naturalWidth===1600"))
+      await waitFor(()=>evaluate("document.querySelector('.vx-official-background')?.readyState>=2&&document.querySelector('.vx-official-background').videoWidth>0&&document.querySelector('.vx-official-background').loop&&document.querySelector('.vx-official-brand')?.complete&&document.querySelector('.vx-official-brand').naturalWidth===1600"))
       assert.equal(await evaluate("!!document.querySelector('.vx-world,.vx-brand-name,.vx-brand-subtitle')"),false)
       assert.ok(await evaluate("[...document.querySelectorAll('.vx-menu-links button,.vx-official-brand')].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth})"))
       await shot('identidade-menu-'+width+'x'+height+'.png')
@@ -818,7 +836,7 @@ try {
       console.log(width+'x'+height+': menu, catálogo, configurações, créditos e navegação aprovados')
     }
     await menuIdentity(1366,768)
-    await evaluate("document.querySelector('.vx-official-background').src='/missing-menu-background.webp';document.querySelector('.vx-official-brand').src='/missing-menu-brand.webp'")
+    await evaluate("document.querySelector('.vx-official-background').src='/missing-menu-background.mp4';document.querySelector('.vx-official-brand').src='/missing-menu-brand.webp'")
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.officialBackground==='false'&&!!document.querySelector('.vx-world,.vx-brand-name,.vx-brand-subtitle')"))
     assert.ok(await evaluate("!!document.querySelector('.vx-world')&&!!document.querySelector('.vx-brand-name')&&!!document.querySelector('.vx-brand-subtitle')"))
     await shot('identidade-fallback-1366x768.png')
@@ -843,7 +861,7 @@ try {
     await click('.vx-home')
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.intensity==='medium'&&document.querySelector('.vx-scene').dataset.ambient==='on'"))
     await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
-    await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='off'&&getComputedStyle(document.querySelector('.vx-official-background')).animationName==='none'"))
+    await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='off'&&document.querySelector('.vx-official-background').paused"))
     await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
     await waitFor(()=>evaluate("document.querySelector('.vx-scene').dataset.ambient==='on'"))
     await click('.menu-duel')

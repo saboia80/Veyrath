@@ -1,0 +1,7 @@
+# Mixagem dos WAV — 0.8.4b
+
+O registro guarda o [ganho de cada WAV](SOUND_EFFECTS_REGISTRY.md) como fator linear. A estimativa inicial divide um alvo por categoria pelo RMS estéreo e aplica dois tetos, 0,36 e 0,36 dividido pelo pico. Os alvos são 0,019 para interface, 0,043 para combate e Convergência, 0,031 para habilidades, 0,011 para recursos, 0,017 para facções e 0,040 para resultado. O impacto usa 0,058, o retorno 0,039, a camada global de revelação 0,021 e o anúncio do resultado 0,029. Escuta e calibração finais ficam para o proprietário.
+
+Cada fonte recebe ataque de até 8 ms e saída de até 85 ms, limitada a 24% da janela. Velocidades rápidas encurtam o trecho de reprodução com envelope no final e pitch constante. As assinaturas de facção entram 35 ou 40 ms após a camada genérica. A janela da UI tem limite de 420 ms. A redução temporária de música permanece em −6 dB com ataque de 120 ms e recuperação de 360 ms.
+
+O contexto, os cinco canais e os controles persistidos continuam os mesmos. O barramento de Combate recebe resultado, habilidades, facções e recursos. Os dois WAV de resultado representam eventos da mesa. Assim o usuário pode silenciar os efeitos e conservar a OST. O compressor compartilhado continua em −10 dB com razão 12:1. A prioridade 4 protege encerramentos e assinaturas, a 3 cobre ações, a 2 preserva camadas e interface e a 1 contém recursos. Ao atingir dez vozes, uma nova voz só substitui outra de prioridade inferior. O [registro por arquivo](SOUND_EFFECTS_REGISTRY.md) lista as exceções e limites.

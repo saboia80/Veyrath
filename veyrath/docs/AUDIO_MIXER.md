@@ -1,4 +1,8 @@
-# Mixer — 0.8.4
+# Mixer — 0.8.4b
+
+## Ganhos da 0.8.4b
+
+A tabela de [ganhos dos 60 efeitos](SOUND_EFFECTS_MIXING.md) precede os volumes dos canais. O arquivo de resultado é roteado para Combate.
 
 | Canal | Inicial | Conteúdo |
 |---|---:|---|

@@ -11,6 +11,7 @@ import { DEFAULT_VISUAL_SETTINGS, VISUAL_SETTINGS_KEY, readVisualSettings, saveV
 import { defaultFilters, filteredCards } from '../src/decks/catalog'
 import { initialDecks } from '../src/decks/presets'
 import { OFFICIAL_VISUAL_ART } from '../src/visual/artwork'
+import { CORE_ENGINE_VERSION } from '../src/version'
 class Memory implements VisualStorage {
   raw:string|null=null
   fail=false
@@ -21,9 +22,11 @@ describe('Identidade visual e navegação',()=>{
   it('menu usa o background e a marca oficiais sem duplicar o título ou subtítulo',()=>{
     const markup=renderToStaticMarkup(<MainMenu settings={DEFAULT_VISUAL_SETTINGS} onNavigate={()=>{}} backgroundUrl={OFFICIAL_VISUAL_ART.menu.background} brandUrl={OFFICIAL_VISUAL_ART.menu.brand}/>)
     expect(MENU_OPTIONS.map(x=>x.screen)).toEqual(['setup','library','catalog','settings','credits'])
-    for(const option of MENU_OPTIONS)expect(markup).toContain(option.label)
-    expect(markup).toContain('0.8.4a')
+    expect(markup).toContain('Duelo local');expect(markup).toContain('Contra a IA')
+    for(const option of MENU_OPTIONS.filter(item=>item.screen!=='setup'))expect(markup).toContain(option.label)
+    expect(markup).toContain(CORE_ENGINE_VERSION)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.background)
+    expect(markup).toMatch(/<video[^>]*\bautoPlay=""[^>]*\bloop=""[^>]*\bmuted=""[^>]*\bplaysInline=""/)
     expect(markup).toContain(OFFICIAL_VISUAL_ART.menu.brand)
     expect(markup.match(/class="vx-official-brand"/g)).toHaveLength(1)
     expect(markup).not.toContain('class="vx-brand-name"')
@@ -70,7 +73,7 @@ describe('Identidade visual e navegação',()=>{
     const inspector=renderToStaticMarkup(<CardInspector info={cardInformation(definition('alpha-026'))} onClose={()=>{}}/>)
     expect(inspector).toContain('Fusão Dimensional');expect(inspector).toContain('vc-official-image')
     const credits=renderToStaticMarkup(<Credits/>)
-    expect(credits).toContain('Core Engine 0.8.4a');expect(credits).toContain('Grande Fratura')
+    expect(credits).toContain('Core Engine '+CORE_ENGINE_VERSION);expect(credits).toContain('Grande Fratura')
   })
 })
 describe('Configurações',()=>{

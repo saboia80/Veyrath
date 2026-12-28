@@ -1,7 +1,7 @@
 {
   "name": "veyrath",
   "private": true,
-  "version": "0.8.4-alpha.1",
+  "version": "0.10.0b",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
+    "audit:sfx": "node scripts/audit-sfx.mjs",
+    "test:sfx": "node scripts/test-sfx.mjs",
+    "bench:sfx": "node scripts/test-sfx.mjs --long",
     "audit:ost": "node scripts/audit-soundtrack.mjs",
     "test:ost": "node scripts/test-soundtrack.mjs",
     "bench:ost": "node scripts/measure-soundtrack.mjs --soak",

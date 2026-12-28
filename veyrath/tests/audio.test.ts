@@ -3,7 +3,7 @@ import { AudioController, MAX_VOICES, sceneMusic } from '../src/audio/controller
 import { Mixer, BufferCache, transient } from '../src/audio/mixer'
 import { MusicPlayer } from '../src/audio/music'
 import { combatSignals, stageSignals } from '../src/audio/events'
-import { assetUrl, effectAsset, factions, hybrids, musicAsset, musicTracks, type EffectId, type Track } from '../src/audio/registry'
+import { officialEffects, assetUrl, effectAsset, factions, hybrids, musicAsset, musicTracks, type EffectId, type Track } from '../src/audio/registry'
 import { AUDIO_KEY, CHANNELS, DEFAULT_AUDIO, level, parseAudio, readAudio, saveAudio } from '../src/audio/settings'
 import { DEFAULT_DUEL_SETTINGS, DEFAULT_VISUAL_SETTINGS } from '../src/visual/settings'
 import { afterCinematic, planCinematic } from '../src/visual/cinematics'
@@ -173,6 +173,17 @@ describe('Inicialização, mixer e recursos', () => {
     expect(cache.size).toBe(0)
   })
 
+  it('inicia o preload seletivo durante a retomada, sem aguardar o contexto', async () => {
+    const {engine,api} = fakeContext('suspended')
+    api.resume.mockImplementation(() => new Promise<void>(() => {}))
+    const request = vi.fn(() => new Promise<Response>(() => {}))
+    vi.stubGlobal('fetch', request)
+    engine.unlock()
+    await gesture()
+    expect(request).toHaveBeenCalledTimes(6)
+    engine.dispose()
+  })
+
   it.each(['rede','decodificação'])('trata falha de %s e permite nova tentativa explícita', async failure => {
     const {context,api} = fakeContext()
     const cache = new BufferCache(context)
@@ -293,8 +304,10 @@ describe('Marcadores da Convergência', () => {
     for(const reduced of [true,false]){
       const plan = planCinematic([snapshot],DEFAULT_VISUAL_SETTINGS,{...DEFAULT_DUEL_SETTINGS,speed},reduced)!
       expect(plan.stages).toHaveLength(4)
-      expect(plan.stages.map((_,i)=>stageSignals(plan,i).map(s=>s.id))).toEqual([['Primordial','Abissal'],['fracture'],['alpha-026'],['materialize']])
-      for(const [i,stage] of plan.stages.entries())expect(stageSignals(plan,i)[0].limit).toBeCloseTo(stage.duration/1000)
+      expect(plan.stages.map((_,i)=>stageSignals(plan,i).map(s=>s.id))).toEqual(reduced
+        ? [['hybrid'],[],['alpha-026'],['materialize']]
+        : [['hybrid'],['fracture'],['reveal','alpha-026'],['materialize']])
+      for(const [i,stage] of plan.stages.entries())for (const cue of stageSignals(plan,i)) expect(cue.limit).toBeCloseTo(stage.duration/1000)
     }
   })
   it('mantém uma única invocação híbrida em modo desativado e os dez perfis registrados',()=>{
@@ -328,5 +341,140 @@ describe('Marcadores da Convergência', () => {
     expect(play).toHaveBeenCalledOnce()
     unmount()
     expect(release).toHaveBeenCalledOnce()
+  })
+})
+
+describe('Efeitos oficiais 0.8.5a', () => {
+  afterEach(()=>vi.unstubAllGlobals())
+  it('resolve os WAV locais com capitalização, duração e política completas',()=>{
+    const actual = import.meta.glob('../src/audio/sfx/**/*.wav')
+    const rows = Object.values(officialEffects)
+    expect(rows).toHaveLength(60)
+    expect(new Set(rows.map(s=>s.url)).size).toBe(60)
+    expect(rows.map(s=>'../'+s.file).sort()).toEqual(Object.keys(actual).sort())
+    for(const [id,entry] of Object.entries(officialEffects)){
+      const asset = effectAsset(id as EffectId)
+      expect(asset.url).toMatch(/\.wav/)
+      expect(entry.duration).toBeGreaterThan(0)
+      expect(entry.gain).toBeGreaterThan(0)
+      expect(entry.gain).toBeLessThanOrEqual(.36)
+      expect(entry.priority).toBeGreaterThanOrEqual(1)
+      expect(entry.channel).toBe(entry.category==='Convergence'?'convergence':entry.category==='UI'?'ui':'combat')
+      expect(effectAsset(entry.fallback).duration).toBeGreaterThan(0)
+    }
+    expect(Object.entries(officialEffects).filter(([,s])=>s.loading==='preload').map(([id])=>id).sort())
+      .toEqual(['cancel','card','click','confirm','impact','open'])
+  })
+
+  it('só aciona ruptura e quebra com confirmação do cálculo',()=>{
+    const hit = { kind:'hit', at:'field-0-0', amount:0, absorbed:200, mode:'resistance' } as const
+    expect(combatSignals([hit],[]).map(s=>s.id)).toEqual(['shield'])
+    expect(combatSignals([{...hit,shieldBroken:true}],[]).map(s=>s.id)).toEqual(['shieldBreak'])
+    const core={...hit,amount:210,absorbed:0,mode:'core'} as const
+    expect(combatSignals([core],[]).map(s=>s.id)).toEqual(['direct'])
+    expect(combatSignals([{...core,rupture:true}],[]).map(s=>s.id)).toEqual(['rupture'])
+    expect(combatSignals([{...core,rupture:true,amount:0}],[])).toEqual([])
+    expect(combatSignals([{...hit,mode:'return',amount:80}],[]).map(s=>s.id)).toEqual(['shield','return'])
+  })
+
+  it('associa um descarte à resolução confirmada e agrupa apenas deltas efetivos',()=>{
+    expect(combatSignals([{kind:'draw',owner:0}],[],'discard').map(s=>s.id)).toEqual(['discard','draw'])
+    const gain = {kind:'delta',stat:'RESSONÂNCIA',amount:1,at:'resonance-0'} as const
+    expect(combatSignals([gain,gain,{...gain,amount:0},{...gain,amount:-1}],[]).map(s=>s.id))
+      .toEqual(['resonanceIn','resonanceOut'])
+  })
+
+  it('ativa as duas camadas corretas nas cinco facções e evita duplicá-las em híbridos',()=>{
+    const tags = new Set<string>()
+    for(const n of [1,4,7,10,13,26]){
+      const definitionId='alpha-'+String(n).padStart(3,'0')
+      const card=creatureDefinition(definitionId)
+      const call=combatSignals([{kind:'summon',position:{owner:0,slot:1},card:{id:'x',definitionId},returned:false}],[])
+      const trigger=combatSignals([{kind:'effect',at:'field-0-1',category:'ability',label:'',sourceDefinitionId:definitionId}],[])
+      if(card.convergence){
+        expect(call.map(s=>s.id)).toEqual(['hybrid'])
+        expect(trigger.map(s=>s.id)).toEqual(['ability'])
+      }else{
+        tags.add(card.faction)
+        expect(call.map(s=>s.id)).toEqual(['summon',card.faction])
+        expect(trigger.map(s=>s.id)).toEqual(['ability','skill-'+card.faction])
+      }
+    }
+    expect(tags.size).toBe(5)
+  })
+
+  it('seleciona uma assinatura real para cada revelação do catálogo',()=>{
+    const seen = new Set<string>()
+    for(const id of Object.keys(hybrids)){
+      const event={...snapshot,card:{...snapshot.card,definitionId:id}}
+      const plan=planCinematic([event],DEFAULT_VISUAL_SETTINGS,DEFAULT_DUEL_SETTINGS,false)!
+      const signals=stageSignals(plan,2)
+      expect(signals.map(s=>s.id)).toEqual(['reveal',id])
+      const signature=effectAsset(signals[1].id)
+      expect(signature.channel).toBe('convergence')
+      expect(signature.url).toBeTruthy()
+      seen.add(signature.url!)
+      expect(stageSignals({...plan,reduced:true},2).map(s=>s.id)).toEqual([id])
+      expect(stageSignals({...plan,reduced:true},1)).toEqual([])
+    }
+    expect(seen.size).toBe(10)
+  })
+
+  it('limita o cache, descarta nós e aceita o WAV de destruição com mais de três segundos',async()=>{
+    const {api,context}=fakeContext()
+    const cache=new BufferCache(context)
+    vi.stubGlobal('fetch',async()=>new Response(new ArrayBuffer(40)))
+    api.decodeAudioData.mockResolvedValue({duration:3.704})
+    for(let n=0;n<29;n++)await cache.load('/'+n)
+    expect(cache.size).toBe(24)
+    expect(cache.peek('/0')).toBeUndefined()
+    expect(cache.peek('/28')?.duration).toBe(3.704)
+    cache.dispose()
+    expect(cache.peek('/28')).toBeUndefined()
+  })
+
+  it('carrega somente após desbloqueio, coalesce cliques e descarta respostas antigas',async()=>{
+    const {engine,sources}=fakeContext()
+    vi.stubGlobal('location',new URL('http://localhost/'))
+    const request=vi.fn(async()=>new Response(new ArrayBuffer(32)))
+    vi.stubGlobal('fetch',request)
+    engine.play('click')
+    expect(request).not.toHaveBeenCalled()
+    engine.unlock()
+    engine.play('click')
+    engine.play('click')
+    await vi.waitFor(()=>expect(sources).toHaveLength(1))
+    expect(request.mock.calls).toHaveLength(6)
+    engine.begin('stage',[{id:'fracture',delay:0}])()
+    await vi.waitFor(()=>expect(request).toHaveBeenCalledTimes(7))
+    expect(sources).toHaveLength(1)
+    engine.dispose()
+  })
+
+  it('usa o substituto uma vez em falha de mídia e cancela a leitura na desmontagem',async()=>{
+    const {engine,sources}=fakeContext()
+    vi.stubGlobal('location',new URL('http://localhost/'))
+    vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('offline')))
+    engine.unlock()
+    engine.play('click')
+    await vi.waitFor(()=>expect(sources).toHaveLength(1))
+    expect(engine.diagnostics().generated).toBe(1)
+    engine.dispose()
+    expect(engine.diagnostics()).toMatchObject({voices:0,cached:0,generated:0})
+  })
+
+  it('encerra uma vez na mesa compartilhada e cancela o segundo sinal ao sair',()=>{
+    const {engine,sources}=fakeContext()
+    engine.unlock()
+    engine.changeScene('battle')
+    engine.changeScene('ended')
+    engine.changeScene('ended')
+    expect(sources).toHaveLength(2)
+    expect(sources[0].start).toHaveBeenCalledWith(0,0,expect.any(Number))
+    expect(sources[1].start).toHaveBeenCalledWith(1,0,expect.any(Number))
+    engine.changeScene('menu')
+    expect(sources[1].stop).toHaveBeenCalledOnce()
+    expect(engine.diagnostics().voices).toBe(0)
+    engine.dispose()
   })
 })

@@ -1,33 +1,48 @@
 import { delta, emit, fieldAnchor, playerAnchor, type DuelEvent } from '../events'
 import { factionLabel } from '../../cards/factions'
-import { definition } from '../../cards/alpha'
+import { creatureDefinition, definition } from '../../cards/alpha'
 import type { Command, GameState } from '../../types/game'
 import { rewardResonance } from '../resources/resonance'
 import { other } from '../rules/outcome'
 import { abilitiesBlocked, changeCore, currentAttack, damageCreature, locateCreature, placeCreature, removeCreature } from '../effects/creatures'
 import { resolveTraps } from '../effects/traps'
-import { processAbilityEvents, resolveDirectAttackAbilities } from '../effects/abilities'
+import { processAbilityEvents, resolveCreatureAttackProtections, resolveDirectAttackAbilities } from '../effects/abilities'
 import type { TriggerEvent } from '../effects/resolution'
-import { calculateReturnDamage, creatureAttackDamage } from './preview'
-export function summon(state: GameState, command: Extract<Command, { type: 'summon' }>): string | undefined {
+import { creatureAttackDamage } from './preview'
+import { comparisonLabels } from './damage'
+
+export function summonError(state: GameState, command: Extract<Command, { type: 'summon' }>): string | undefined {
   if (state.phase !== 'Preparação') return 'Invoque durante a Preparação.'
   const p = state.players[state.active]
-  const index = p.hand.findIndex(c => c.id === command.cardId)
-  if (index < 0) return 'Carta indisponível na mão.'
-  const instance = p.hand[index]
+  const instance = p.hand.find(c => c.id === command.cardId)
+  if (!instance) return 'Carta indisponível na mão.'
   const card = definition(instance.definitionId)
   if (card.kind !== 'creature') return 'Esta carta não é uma criatura.'
   if (card.convergence) return 'Criatura híbrida exige Fusão Dimensional.'
+  if (card.cost === undefined) return 'Criatura híbrida exige Fusão Dimensional.'
   const slot = command.slot ?? p.creatures.indexOf(null)
   if (!Number.isInteger(slot) || slot < 0 || slot >= p.creatures.length || p.creatures[slot] !== null) return 'Espaço de criatura indisponível.'
   if (p.essence < card.cost) return 'Essência insuficiente.'
-  p.essence -= card.cost
-  delta(state, playerAnchor('essence', p.id), -card.cost, 'ESSÊNCIA')
+}
+
+export function summon(state: GameState, command: Extract<Command, { type: 'summon' }>): string | undefined {
+  const error = summonError(state, command)
+  if (error) return error
+  const p = state.players[state.active]
+  const index = p.hand.findIndex(c => c.id === command.cardId)
+  const instance = p.hand[index]
+  const card = creatureDefinition(instance.definitionId)
+  const cost = card.cost
+  if (cost === undefined) return 'Criatura híbrida exige Fusão Dimensional.'
+  const slot = command.slot ?? p.creatures.indexOf(null)
+  p.essence -= cost
+  delta(state, playerAnchor('essence', p.id), -cost, 'ESSÊNCIA')
   p.hand.splice(index, 1)
   placeCreature(state, p.id, instance, slot)
   processAbilityEvents(state)
 }
-export function attack(state: GameState, command: Extract<Command, { type: 'attack' }>): string | undefined {
+
+export function attackError(state: GameState, command: Extract<Command, { type: 'attack' }>): string | undefined {
   if (state.phase !== 'Combate') return 'Ataque durante o Combate.'
   if (state.turn === 1) return 'O primeiro jogador não pode atacar neste turno.'
   const p = state.players[state.active]
@@ -35,19 +50,29 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   const attacker = p.creatures.find(c => c?.id === command.attackerId)
   if (!attacker) return 'Atacante inválido.'
   if (attacker.attacked || attacker.summonedTurn === state.turn) return 'Criatura ainda não pode atacar.'
-  const card = definition(attacker.definitionId)
-  if (card.kind !== 'creature') return 'Atacante inválido.'
+  if (definition(attacker.definitionId).kind !== 'creature') return 'Atacante inválido.'
   const target = command.target
   if (target.type === 'core' && enemy.creatures.some(Boolean)) return 'O Núcleo está protegido por criaturas.'
   const defender = target.type === 'creature' ? locateCreature(state, target.id) : undefined
   if (target.type === 'creature' && defender?.player.id !== enemy.id) return 'Alvo inválido.'
+}
+
+export function attack(state: GameState, command: Extract<Command, { type: 'attack' }>): string | undefined {
+  const error = attackError(state, command)
+  if (error) return error
+  const p = state.players[state.active]
+  const enemy = state.players[other(state.active)]
+  const attacker = p.creatures.find(c => c?.id === command.attackerId)!
+  const card = creatureDefinition(attacker.definitionId)
+  const target = command.target
+  const defender = target.type === 'creature' ? locateCreature(state, target.id) : undefined
   // Pre-attack traps reduce the proposed damage; no damage is committed until they resolve.
-  const affinity = defender ? creatureAttackDamage(attacker, defender.creature) : undefined
+  const affinity = defender ? creatureAttackDamage(attacker, defender.creature, state) : undefined
   attacker.attacked = true
   const event: TriggerEvent = {
     type: target.type === 'core' ? 'coreAttacked' : 'creatureAttacked',
     actor: p.id, attackerId: attacker.id, defenderId: target.type === 'creature' ? target.id : undefined,
-    damage: affinity?.damage ?? currentAttack(attacker), cancelled: false,
+    damage: affinity?.damage ?? currentAttack(attacker, state), cancelled: false,
   }
   state.history.push(card.name + ' declarou um ataque.')
   resolveTraps(state, event)
@@ -68,19 +93,19 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
     attackEvent.survives = !!locateCreature(state, attacker.id)
     return
   }
-  if (!defender || !locateCreature(state, target.id)) return
-  if (affinity?.relation === 'advantage' && defender) {
+  if (!defender || !affinity || !locateCreature(state, target.id)) return
+  attackEvent.comparison = affinity.comparison
+  state.history.push(comparisonLabels[affinity.comparison] + ': ATQ ' + affinity.attackerAttack + ' × ' +
+    affinity.defenderAttack + ' · ofensivo ' + affinity.damage + ' · retorno ' + affinity.returnDamage + ' antes de proteções e escudos.')
+  if (affinity.relation === 'advantage') {
     state.history.push('Vantagem ' + factionLabel(card) + ' sobre ' + factionLabel(definition(defender.creature.definitionId)) +
-      '. ATQ ' + affinity.attack + ' · bônus +' + affinity.bonus + ' · dano antes das reduções ' + affinity.damage + '.')
+      '. ATQ ' + affinity.attackerAttack + ' · bônus +' + affinity.bonus + ' · dano antes das reduções ' + affinity.damage + '.')
   }
-  if (affinity && event.damage < affinity.damage) {
-    state.history.push('Reduções de ataque: ' + affinity.damage + ' → ' + event.damage + '.')
-  }
+  resolveCreatureAttackProtections(state, enemy.id, event)
+  if (event.damage < affinity.damage) state.history.push('Reduções de ataque: ' + affinity.damage + ' → ' + event.damage + '.')
   emit(state, attackEvent)
-  const attackerAttack = currentAttack(attacker)
-  const defenderAttack = currentAttack(defender.creature)
+  const { returnDamage } = affinity
   const { destroyed, excess } = damageCreature(state, target.id, event.damage, { deferRemoval: true })
-  const returnDamage = calculateReturnDamage(attackerAttack, defenderAttack, !destroyed)
   const attackerDestroyed = returnDamage > 0 && damageCreature(state, attacker.id, returnDamage, {
     deferRemoval: true, returnFrom: fieldAnchor({ owner: enemy.id, slot: defender.slot }),
   }).destroyed
@@ -91,9 +116,11 @@ export function attack(state: GameState, command: Extract<Command, { type: 'atta
   if (destroyed) rewardResonance(state, p.id, 'combatKill')
   if (attackerDestroyed) rewardResonance(state, enemy.id, 'combatKill')
   if (destroyed && !mutual && card.rupture && !abilitiesBlocked(attacker) && excess > 0) {
-    changeCore(state, enemy.id, -excess)
+    changeCore(state, enemy.id, -excess, 'rupture')
     state.history.push('Ruptura causou ' + excess + ' de dano ao Núcleo.')
   }
+  if (!attackerDestroyed && locateCreature(state, attacker.id)) state.abilityEvents.push({kind:'combatSurvived',owner:p.id,sourceId:attacker.id})
+  if (!destroyed && locateCreature(state, defender.creature.id)) state.abilityEvents.push({kind:'combatSurvived',owner:enemy.id,sourceId:defender.creature.id})
   processAbilityEvents(state)
   attackEvent.survives = !!locateCreature(state, attacker.id)
 }

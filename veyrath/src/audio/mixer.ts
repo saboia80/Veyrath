@@ -78,22 +78,24 @@ export function transient(context: AudioContext, asset: EffectAsset): AudioBuffe
 
 export class BufferCache {
   private readonly loaded = new Map<string, Promise<AudioBuffer>>()
+  private readonly ready = new Map<string, AudioBuffer>()
   private readonly pending = new Map<string, AbortController>()
   private readonly failed = new Set<string>()
   private disposed = false
   private readonly context: AudioContext
   constructor(context: AudioContext) { this.context = context }
   get size() { return this.loaded.size }
+  peek(url: string) { return this.ready.get(url) }
   load(url: string) {
     const existing = this.loaded.get(url)
     if (existing) return existing
     if (this.failed.has(url) || this.disposed || this.pending.size >= 6) return
     if (this.loaded.size >= 24) {
       const oldest = [...this.loaded.keys()].find(key => !this.pending.has(key))
-      if (oldest) this.loaded.delete(oldest)
+      if (oldest) { this.loaded.delete(oldest); this.ready.delete(oldest) }
     }
     const abort = new AbortController()
-    const timeout = setTimeout(() => abort.abort(), 2300)
+    const timeout = setTimeout(() => abort.abort(), 10000)
     abort.signal.onabort = () => clearTimeout(timeout)
     this.pending.set(url, abort)
     const request = Promise.resolve().then(async () => {
@@ -102,7 +104,9 @@ export class BufferCache {
       const bytes = await response.arrayBuffer()
       if (bytes.byteLength > 3_000_000 || this.disposed) throw new Error('Efeito fora do limite')
       const decoded = await this.context.decodeAudioData(bytes)
-      if (decoded.duration > 3) throw new Error('Efeito longo demais')
+      if (!Number.isFinite(decoded.duration) || decoded.duration <= 0 || decoded.duration > 4) throw new Error('Efeito longo demais')
+      if (this.disposed || abort.signal.aborted) throw new Error('Efeito cancelado')
+      this.ready.set(url, decoded)
       return decoded
     }).catch(error => {
       this.loaded.delete(url)
@@ -116,6 +120,7 @@ export class BufferCache {
   dispose() {
     this.disposed = true
     for (const abort of this.pending.values()) abort.abort()
+    this.ready.clear()
     this.loaded.clear()
     this.pending.clear()
     this.failed.clear()

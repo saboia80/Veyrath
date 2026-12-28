@@ -1,0 +1,9 @@
+# Análise de IA — estabilização 0.9.0f
+
+O [benchmark](AI_BENCHMARK.md) não mostrou hierarquia crescente de vitórias: Guardião venceu 23/30, Arconte 14/30 e Soberano 14/30. Em Guardião × Arconte e Guardião × Soberano, Guardião venceu 8/10 e 7/10 respectivamente. Esta amostra pequena indica uma diferença a investigar, não prova que os perfis avançados sejam inferiores em geral. Nenhum peso foi alterado para forçar uma hierarquia.
+
+As 22 partidas por Esgotamento são vitórias oficiais do motor, não ciclos nem interrupções. Ações ilegais e falhas de execução não ocorreram. Os limites de 60 turnos, 80 ações por turno e 2.400 ações por partida não foram atingidos. A média de turnos e a ausência de interrupções não sustentam uma falha objetiva de passividade ou ausência de progresso nesta rodada.
+
+O registro agregado não mede recursos desperdiçados, ataques desfavoráveis, vitórias ignoradas nem a qualidade individual de cada Convergência. O total de Convergências variou muito por confronto, inclusive zero em Arconte × Soberano, mas não estabelece sozinho a causa. Uma investigação de estratégia mais ampla deve usar partidas comentadas e mais seeds/decks, com aprovação do proprietário antes de ajustes extensos. O benchmark não alterou cartas, custos, atributos, regras ou pesos.
+
+As verificações focadas anteriores cobrem privacidade de cartas ocultas, escolha entre ações legais, escolhas obrigatórias, reavaliação após estado inesperado e limites do planejador. O controlador mantém o intervalo normal de 650 ms, cancela timers em reinício e saída, e foi coberto pela suíte de regressão. A checagem curta no Brave confirmou menu, seleção de Soberano, Sorteio Dimensional, duelo com IA atuando, reinício, retorno ao menu, modo local e manutenção dos níveis de áudio (Geral 80, Música 20, Interface 65, Combate 20, Convergência 85). DevTools mostrou uma mensagem informativa do React e nenhum erro de console durante o percurso.

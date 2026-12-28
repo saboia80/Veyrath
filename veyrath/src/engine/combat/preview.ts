@@ -1,36 +1,34 @@
 import { cardFactions } from '../../cards/factions'
 import { creatureDefinition } from '../../cards/alpha'
 import type { Creature } from '../../types/game'
-import { currentAttack, currentShield } from '../effects/creatures'
-import { calculateAffinityDamage } from '../rules/affinity'
+import { abilitiesBlocked, currentAttack, currentShield, locateCreature } from '../effects/creatures'
+import { attackTargetBonus, calculateCreatureCombatDamage, estimateCombatLosses } from './damage'
+import { previewCreatureAttackProtection } from '../effects/abilities'
+import type { GameState } from '../../types/game'
 
-export function creatureAttackDamage(attacker: Creature, defender: Creature) {
-  return calculateAffinityDamage(currentAttack(attacker), cardFactions(creatureDefinition(attacker.definitionId)),
-    cardFactions(creatureDefinition(defender.definitionId)))
-}
-
-export function calculateReturnDamage(attackerAttack: number, defenderAttack: number, defenderSurvives: boolean): number {
-  if (defenderAttack > attackerAttack) return defenderAttack - attackerAttack
-  if (defenderAttack === attackerAttack && defenderSurvives) return defenderAttack
-  return 0
+export function creatureAttackDamage(attacker: Creature, defender: Creature, state?: GameState) {
+  return calculateCreatureCombatDamage(
+    currentAttack(attacker, state) + attackTargetBonus(creatureDefinition(attacker.definitionId), abilitiesBlocked(attacker), {shield:currentShield(defender),resistance:defender.resistance,maxResistance:defender.maxResistance}), currentAttack(defender, state),
+    cardFactions(creatureDefinition(attacker.definitionId)),
+    cardFactions(creatureDefinition(defender.definitionId)),
+  )
 }
 
 // Only visible creature attributes are needed. Hidden reactions are resolved by combat.
-export function previewCreatureAttack(attacker: Creature, defender: Creature) {
-  const affinity = creatureAttackDamage(attacker, defender)
+export function previewCreatureAttack(state: GameState, attacker: Creature, defender: Creature) {
+  const affinity = creatureAttackDamage(attacker, defender, state)
+  const defenderLocation = locateCreature(state, defender.id)
+  const protection = defenderLocation
+    ? previewCreatureAttackProtection(state, defenderLocation.player.id, defender.id, affinity.damage) : 0
   const shield = currentShield(defender)
-  const effectiveDamage = Math.max(0, affinity.damage - shield)
-  const resistance = defender.resistance
-  const remainingResistance = Math.max(0, resistance - effectiveDamage)
-  const counterDamage = calculateReturnDamage(currentAttack(attacker), currentAttack(defender), remainingResistance > 0)
   const attackerShield = currentShield(attacker)
-  const attackerEffectiveDamage = Math.max(0, counterDamage - attackerShield)
-  const attackerResistance = attacker.resistance
-  const attackerRemainingResistance = Math.max(0, attackerResistance - attackerEffectiveDamage)
+  const losses = estimateCombatLosses(affinity,
+    { resistance: attacker.resistance, shield: attackerShield },
+    { resistance: defender.resistance, shield }, protection)
   return {
-    ...affinity, shield, effectiveDamage, resistance, remainingResistance, destroyed: remainingResistance === 0,
-    counterDamage, attackerShield, attackerEffectiveDamage, attackerResistance, attackerRemainingResistance,
-    attackerDestroyed: attackerRemainingResistance === 0,
+    ...affinity, ...losses, protection, shield, attackerShield,
+    resistance: defender.resistance,
+    counterDamage: affinity.returnDamage, attackerResistance: attacker.resistance,
   }
 }
 export type CombatPreview = ReturnType<typeof previewCreatureAttack>

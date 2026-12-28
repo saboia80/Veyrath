@@ -118,7 +118,7 @@ export class MusicPlayer {
     stream.media.ontimeupdate = () => {
       if (this.paused || this.current !== stream || this.outgoing || !stream.playing) return
       const left = stream.media.duration - stream.media.currentTime
-      if (left > .28 && left <= asset.overlap && stream.media.duration > asset.overlap * 2) this.open(stream.id, true)
+      if (left > .08 && left <= asset.overlap && stream.media.duration > asset.overlap * 2) this.open(stream.id, true)
     }
   }
 
@@ -139,7 +139,6 @@ export class MusicPlayer {
       source.connect(gain)
       gain.connect(this.mixer.bus('music'))
       const stream: Stream = { id, media, source, gain, released: false, playing: false, attempt: 0 }
-      if (this.outgoing) this.release(this.outgoing)
       if (this.current) {
         const previous = this.current
         if (previous.media.paused) this.release(previous)
@@ -193,7 +192,7 @@ export class MusicPlayer {
       ramp(restored.gain.gain, this.resolve(restored.id).gain, this.mixer.context.currentTime, .6)
       return
     }
-    if (this.outgoing) this.release(this.outgoing)
+    if (this.outgoing && this.current) this.release(this.outgoing)
     if (this.current && (this.paused || this.current.media.paused)) this.release(this.current)
     if (this.paused) return
     if (id && this.resolve(id)?.url) this.open(id)

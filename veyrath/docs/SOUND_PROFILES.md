@@ -1,4 +1,8 @@
-# Perfis sonoros — 0.8.4
+# Perfis sonoros — 0.8.4b
+
+## Perfis em uso
+
+Os WAV oficiais têm precedência. Os texturizadores locais da 0.8.4 continuam disponíveis para falha, ausência ou atraso de leitura. Veja as [cinco facções e dez assinaturas](SOUND_EFFECTS_EVENT_MAPPING.md).
 
 As assinaturas provisórias usam um transiente não melódico com varredura curta, ruído filtrado, ataque e decaimento. A semente pertence ao som e independe do embaralhamento do jogo. A reprodução usa os IDs públicos do catálogo.
 
@@ -13,7 +17,7 @@ As assinaturas provisórias usam um transiente não melódico com varredura curt
 
 ## Alpha 002
 
-Na primeira etapa as duas facções se manifestam simultaneamente. Na terceira, o ID da carta seleciona uma assinatura breve com frequência central própria. Os nomes oficiais da coleção prevalecem sobre variantes textuais do briefing. O registro em `src/audio/registry.ts` controla o timbre e o caminho de substituição.
+Os pares de afinidade permanecem na apresentação visual. A etapa de materiais toca o WAV de ativação.
 
 | ID | Identidade | Direção |
 | --- | --- | --- |
@@ -28,4 +32,4 @@ Na primeira etapa as duas facções se manifestam simultaneamente. Na terceira, 
 | alpha-034 | Nexzhar | Digitalização de cristal |
 | alpha-035 | Aethyra | Ondas de expansão dimensional |
 
-Os efeitos ainda são provisórios. O inventário de arquivos definitivos e seus direitos será preenchido pelo proprietário durante a produção.
+A procedência declarada está no [inventário](SOUND_EFFECTS_LICENSE.md).

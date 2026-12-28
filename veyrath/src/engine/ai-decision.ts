@@ -202,6 +202,7 @@ function genericEffectValue(effect: Effect): number {
       return 30
     case 'reduceDamage':
     case 'reduceCombatAttack':
+    case 'removeShield':
       return effect.amount * 0.04
     case 'dimension':
       return 16
@@ -382,6 +383,8 @@ function evaluateEffects(
       case 'reduceDamage':
       case 'reduceCombatAttack':
         return total + effect.amount / 100 * 2 * profile.survivalMultiplier
+      case 'removeShield':
+        return total + (target && targetLocation?.owner !== actor ? Math.min(effect.amount,target.shield) / 100 * 2 * profile.threatMultiplier : 0)
       case 'dimension':
         return total + (own.essence < own.capacity ? 18 : 5)
       case 'cancel':

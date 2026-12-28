@@ -4,7 +4,7 @@ import { definition } from '../../cards/alpha'
 import type { Command, GameState, PlayerId, SetTrap, TrapDefinition } from '../../types/game'
 import { rewardResonance } from '../resources/resonance'
 import { other } from '../rules/outcome'
-import { locateCreature } from './creatures'
+import { currentShield, locateCreature } from './creatures'
 import { applyEffect, type TriggerEvent } from './resolution'
 import { abilityTargets, processAbilityEvents, type Reaction } from './abilities'
 export function setTrap(state: GameState, command: Extract<Command, { type: 'setTrap' }>): string | undefined {
@@ -37,7 +37,7 @@ export function setTrapError(state: GameState, command: Extract<Command, { type:
 function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDefinition, event: TriggerEvent): boolean {
   if (trap.placedTurn >= state.turn || event.cancelled || card.trigger !== event.type || (event.type === 'creatureSacrificed' ? owner !== event.actor : owner !== other(event.actor))) return false
   if (event.type === 'creatureSacrificed') return true
-  if (event.type === 'spellActivated') return true
+  if (event.type === 'spellActivated') return !card.spellTargetFaction || !!event.spellTargetIds?.some(id => { const target = locateCreature(state,id); return !!target && target.player.id === owner && hasFaction(definition(target.creature.definitionId),card.spellTargetFaction!) })
   if (event.type === 'creatureDestroyed') {
     if (event.returnedDamage && !card.triggerOnReturn) return false
     if (card.victimFaction && (!event.destroyedDefinitionId || !hasFaction(definition(event.destroyedDefinitionId),card.victimFaction))) return false
@@ -49,6 +49,7 @@ function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDe
   if (event.type === 'creatureDestroyed') return true
   const defender = locateCreature(state, event.defenderId)
   if (!defender || defender.player.id !== owner) return false
+  if (card.defenderHasShield && currentShield(defender.creature) <= 0) return false
   return !card.effects.some(effect => effect.kind === 'reduceDamage') || event.damage > 0
 }
 export function trapReactions(state: GameState, event: TriggerEvent): Reaction[] {

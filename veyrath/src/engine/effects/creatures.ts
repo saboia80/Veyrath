@@ -21,6 +21,7 @@ export function currentAttack(creature: Creature, state?: GameState): number {
   if (location) {
     const { player } = location
     const continuous = !abilitiesBlocked(creature) && card.ability.continuous
+    if (continuous && continuous.kind === 'coreLead' && player.core > state!.players[player.id === 0 ? 1 : 0].core) bonus += continuous.amount
     if (continuous && continuous.kind === 'allyFaction' && player.creatures.some(c => c && c.id !== creature.id && hasFaction(creatureDefinition(c.definitionId), continuous.faction))) bonus += continuous.amount
     if (continuous && continuous.kind === 'ruinsCreatures' && player.ruins.filter(c => definition(c.definitionId).kind === 'creature').length >= continuous.minimum) bonus += continuous.amount
     for (const ally of player.creatures) {

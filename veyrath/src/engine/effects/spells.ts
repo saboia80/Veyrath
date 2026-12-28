@@ -48,7 +48,7 @@ export function castSpell(state: GameState, command: Extract<Command, { type: 'c
   p.spellsActivated++
   p.hand.splice(index, 1)
   state.history.push('Jogador ' + (p.id + 1) + ' ativou ' + card.name + ' por ' + cost + ' de Essência.')
-  const event: TriggerEvent = { type: 'spellActivated', actor: p.id, damage: 0, cancelled: false }
+  const event: TriggerEvent = { type: 'spellActivated', actor: p.id, spellTargetIds: [command.targetId, command.secondaryTargetId].filter((id): id is string => !!id), damage: 0, cancelled: false }
   resolveTraps(state, event)
   if (event.cancelled) {
     p.ruins.push(source)

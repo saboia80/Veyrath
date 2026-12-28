@@ -141,7 +141,8 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
     const definition = card && catalog[card.definitionId]
     const slot = action.slot ?? firstEmpty(ownCreatures)
     if (definition?.kind !== 'creature' || definition.convergence || definition.cost > essence || slot < 0 || ownCreatures[slot]) return null
-    ownCreatures[slot] = { ...card!, attack: definition.attack, resistance: definition.resistance,
+    const leadBonus = definition.ability.continuous?.kind === 'coreLead' && player.core > opponent.core ? definition.ability.continuous.amount : 0
+    ownCreatures[slot] = { ...card!, attack: definition.attack + leadBonus, resistance: definition.resistance,
       maxResistance: definition.resistance, shield: 0, summonedTurn: observation.turn, attacked: false, modifiers: [] }
     essence -= definition.cost
     hand = hand.filter(candidate => candidate.id !== card!.id)
@@ -190,6 +191,16 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
       if (losses.destroyed && !losses.mutual && attackerDefinition.rupture) enemyCore = Math.max(0, enemyCore - losses.excess)
     }
   } else return null
+  if (enemyCore !== opponent.core) {
+    for (const [creatures, beforeLead, afterLead] of [[ownCreatures, player.core > opponent.core, player.core > enemyCore], [enemyCreatures, opponent.core > player.core, enemyCore > player.core]] as const) {
+      if (beforeLead === afterLead) continue
+      for (let i = 0; i < creatures.length; i++) {
+        const creature = creatures[i]; const definition = creature && catalog[creature.definitionId]
+        if (!creature || definition?.kind !== 'creature' || definition.ability.continuous?.kind !== 'coreLead' || creature.modifiers.some(m => m.kind === 'abilityBlock' && (m.expiresTurn === null || m.expiresTurn > observation.turn))) continue
+        creatures[i] = {...creature,attack:Math.max(0,creature.attack + (afterLead ? definition.ability.continuous.amount : -definition.ability.continuous.amount))}
+      }
+    }
+  }
   players[observer] = { ...player, creatures: ownCreatures, essence, resonance, handCount: hand.length,
     spellsActivated: player.spellsActivated + (action.type === 'cast' ? 1 : 0) }
   players[other(observer)] = { ...opponent, creatures: enemyCreatures, core: enemyCore }

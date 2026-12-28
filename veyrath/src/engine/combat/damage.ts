@@ -77,5 +77,5 @@ export function estimateCombatLosses(
 export function attackTargetBonus(card: CreatureDefinition, blocked: boolean, target: { shield: number; resistance: number; maxResistance: number }): number {
   const bonus = card.ability.combatBonus
   if (blocked || !bonus) return 0
-  return (bonus.condition === 'shielded' ? target.shield > 0 : target.resistance < target.maxResistance) ? bonus.amount : 0
+  return (bonus.condition === 'creature' || (bonus.condition === 'shielded' ? target.shield > 0 : target.resistance < target.maxResistance)) ? bonus.amount : 0
 }

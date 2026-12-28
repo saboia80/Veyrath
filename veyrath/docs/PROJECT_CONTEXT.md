@@ -1,8 +1,12 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Cartas Celestiais produzidas
+
+As 17 criaturas e seis magias Celestiais até Círculo de Cura foram integradas com as respectivas artes. Por confirmação do criador, Grifo da Luz Dourada cura o próprio Grifo sobrevivente após eliminar uma criatura em combate. Falcão aplica seu bônus somente ao atacar criaturas; Cavaleira acompanha a comparação dos Núcleos, inclusive na observação da IA. As proteções reutilizam a ordem, os limites e o acúmulo existentes. As artes das magias chamam de “Cemitério” a zona que o jogo denomina Ruínas; mantém-se o destino vigente das magias. Custos 7 a 9 são alcançáveis, com limite de 10 Essências. Cartas a partir de Julgamento Radiante não fazem parte desta etapa; playtest manual pendente.
+
 ## Cartas Tecnológicas
 
-As 17 criaturas Tecnológicas e as magias Reparo Rápido e Barreira Portátil foram integradas com as artes fornecidas. Impulso de Sistema permanece pendente por falta de arte identificável. Por decisão do criador, Drone Sentinela, Operador de Campo V-2, Guardião de Circuitos, Titã de Aço K-12 e Hyperion seguem os limites por jogador impressos nas artes. Escudos condicionais, proteção limitada à facção e escolhas da Renovação utilizam o motor; bônus de escudo ativo são considerados na prévia e na observação da IA. Custos de 7 a 9 são alcançáveis sob o limite existente de 10 Essências. As artes originais e os dados salvos foram preservados; playtest manual pendente.
+As 17 criaturas Tecnológicas e as magias Reparo Rápido, Barreira Portátil, Impulso de Sistema, Reciclagem de Componentes, Descarga Eletromagnética, Protocolo de Reparo, Bloqueio de Frequência e Reativação de Emergência foram integradas com as artes fornecidas, assim como as armadilhas Campo de Contenção, Blindagem Reativa, Sobrecarga de Defesa e Protocolo Antirrastreio. Impulso recebeu a arte antes ausente. Antirrastreio só anula magia adversária que escolhe criatura Tecnológica aliada em campo, preservando o custo pago; Sobrecarga exige escudo na defensora; Descarga remove escudo sem causar dano. Por decisão do criador, Drone Sentinela, Operador de Campo V-2, Guardião de Circuitos, Titã de Aço K-12 e Hyperion seguem os limites por jogador impressos nas artes. Escudos condicionais, proteção limitada à facção e escolhas da Renovação utilizam o motor; bônus de escudo ativo são considerados na prévia e na observação da IA. Custos de 7 a 9 são alcançáveis sob o limite existente de 10 Essências. As artes originais e os dados salvos foram preservados; playtest manual pendente.
 
 ## Integração das cartas Abissais
 

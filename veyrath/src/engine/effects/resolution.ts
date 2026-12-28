@@ -14,6 +14,7 @@ export interface TriggerEvent {
   actor: PlayerId
   attackerId?: string
   defenderId?: string
+  spellTargetIds?: readonly string[]
   destroyedDefinitionId?: string
   returnedDamage?: boolean
   damage: number
@@ -122,6 +123,20 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
       const c = located.creature
       const at = fieldAnchor({ owner: located.player.id, slot: located.slot })
       switch (effect.kind) {
+        case 'removeShield': {
+          let remaining = effect.amount
+          const before = currentShield(c)
+          for (const modifier of c.modifiers ?? []) {
+            if (modifier.kind !== 'shield' || remaining <= 0) continue
+            const removed = Math.min(remaining, modifier.amount)
+            modifier.amount -= removed
+            remaining -= removed
+          }
+          if (c.modifiers) c.modifiers = c.modifiers.filter(modifier => modifier.kind !== 'shield' || modifier.amount > 0)
+          delta(state, at, currentShield(c) - before, 'ESCUDO')
+          state.history.push('Escudo de ' + definition(c.definitionId).name + ' reduzido em ' + (before - currentShield(c)) + '.')
+          break
+        }
         case 'damageCreature': {
           const before = c.resistance
           damageCreature(state, c.id, effect.amount, context.event && context.event.type !== 'spellActivated' ? {} : undefined)

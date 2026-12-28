@@ -23,8 +23,8 @@ export interface AbilityDefinition {
   secondEnemyTarget?: true
   protectSelf?: true
   protectFaction?: Faction
-  combatBonus?: { condition: 'shielded' | 'damaged'; amount: number }
-  continuous?: { kind: 'allyFaction'; faction: Faction; amount: number } | { kind: 'ruinsCreatures'; minimum: number; amount: number } | { kind: 'allyAura'; faction: Faction; amount: number } | { kind: 'selfShield'; amount: number }
+  combatBonus?: { condition: 'shielded' | 'damaged' | 'creature'; amount: number }
+  continuous?: { kind: 'allyFaction'; faction: Faction; amount: number } | { kind: 'ruinsCreatures'; minimum: number; amount: number } | { kind: 'allyAura'; faction: Faction; amount: number } | { kind: 'selfShield'; amount: number } | { kind: 'coreLead'; amount: number }
   requiresDamagedCore?: true
 }
 interface ModifierBase { expiresTurn: number | null; negative: boolean; removable: boolean; sourceId?: string }
@@ -45,6 +45,7 @@ export type Effect =
   | { kind: 'cancel' }
   | { kind: 'reduceDamage'; amount: number }
   | { kind: 'reduceCombatAttack'; amount: number }
+  | { kind: 'removeShield'; target: CreatureTarget; amount: number }
   | { kind: 'dimension' }
 interface CardIdentity { id: string; name: string; faction: Faction }
 interface BaseDefinition extends CardIdentity { cost: number; convergence?: never; factions?: never }
@@ -70,7 +71,7 @@ export interface SpellDefinition extends BaseDefinition {
   description: string; effects: readonly Effect[]
 }
 export interface TrapDefinition extends BaseDefinition {
-  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]; victimFaction?: Faction; triggerOnReturn?: true; choiceAbility?: AbilityDefinition
+  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]; victimFaction?: Faction; triggerOnReturn?: true; choiceAbility?: AbilityDefinition; defenderHasShield?: true; spellTargetFaction?: Faction
 }
 export type CardDefinition = CreatureDefinition | SpellDefinition | TrapDefinition
 export interface CardInstance { id: string; definitionId: string }

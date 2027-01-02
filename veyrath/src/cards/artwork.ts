@@ -13,6 +13,16 @@ export const factionArtwork: Record<Faction, string> = {
 
 // Exact source paths, bound to stable IDs independently of display names.
 export const officialCardFiles = {
+  'art-161':'Convergence/Aurenor, Dragão do Jardim Solar.webp',
+  'art-162':'Convergence/Sylmora, Guardiã das Runas Vivas.webp',
+  'art-163':'Convergence/Varkron, Devorador de Circuitos.webp',
+  'art-164':'Convergence/Morzyra, Senhora do Éter Sombrio.webp',
+  'art-165':'Convergence/Caeltron, Guardião da Aurora Mecânica.webp',
+  'art-156':'Convergence/Thornyx, Predador da Fratura.webp',
+  'art-157':'Convergence/Arvex, Colosso da Mata de Ferro.webp',
+  'art-158':'Convergence/Noctyra, Oráculo do Eclipse.webp',
+  'art-159':'Convergence/Zyphron, Dragão do Circuito Arcano.webp',
+  'art-160':'Convergence/Elythra, Arquiteta das Estrelas.webp',
   'art-151':'Convergence/Verdiel, Guardião do Jardim Celeste.webp',
   'art-152':'Convergence/Myrath, Dragão das Raízes Arcanas.webp',
   'art-153':'Convergence/Kharvox, Máquina do Abismo.webp',

@@ -14,7 +14,7 @@ describe('Deck Builder — interface',()=>{
     for(const url of Object.values(officialArtByCard))expect(markup).toContain(url)
     expect(markup).toContain('0/20');expect(markup).toContain('0/10')
     expect(markup).toContain('Pesquisar cartas');expect(markup).toContain('Não definida')
-    expect(markup).toContain('Deck principal precisa de 20 cartas.')
+    expect(markup).toContain('Deck principal precisa de 35 cartas.')
   })
   it('biblioteca permite inspecionar e duplicar presets e bloqueia duelo inválido',()=>{
     const decks=[...initialDecks(),newDeck('Rascunho')]
@@ -45,7 +45,7 @@ describe('Deck Builder — interface',()=>{
   it('reutiliza o selo somente para decks válidos na preparação e no construtor',()=>{
     const valid=initialDecks()[0],invalid=newDeck('Inválido')
     const setup=renderToStaticMarkup(<DuelSetup decks={[valid,invalid]} preferred={invalid.id} onStart={()=>{}}/>)
-    expect(setup).toContain('Rascunho / inválido')
+    expect(setup).toContain('Rascunho · faltam 35 cartas')
     expect(setup.match(/db-valid-badge/g)).toHaveLength(1)
     const builder=renderToStaticMarkup(<DeckBuilder deck={valid} onChange={()=>{}} onInspect={()=>{}}/>)
     expect(builder).toContain('db-valid-badge')

@@ -366,7 +366,7 @@ function evaluateEffects(
             100 * HEAL_PER100 * profile.survivalMultiplier
         }, 0)
       }
-      case 'shieldAllies': return total + own.creatures.reduce((sum, creature) => { const card = creature && catalog[creature.definitionId]; return creature && card && (!effect.excludeSource || creature.id !== sourceId) && hasFaction(card,effect.faction) ? sum + effect.amount / 50 * profile.survivalMultiplier : sum }, 0)
+      case 'shieldAllies': return total + own.creatures.reduce((sum, creature) => { const card = creature && catalog[creature.definitionId]; return creature && card && (!effect.excludeSource || creature.id !== sourceId) && (hasFaction(card,effect.faction) || (!!effect.additionalFaction && hasFaction(card,effect.additionalFaction))) ? sum + effect.amount / 50 * profile.survivalMultiplier : sum }, 0)
       case 'gainEssence':
         return total + Math.min(effect.amount, Math.max(0, own.capacity - own.essence)) * 11
       case 'gainResonance':

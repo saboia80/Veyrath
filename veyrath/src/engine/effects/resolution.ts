@@ -61,7 +61,7 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
       }
       return
     case 'shieldAllies':
-      for (const c of owner.creatures) if (c && (!effect.excludeSource || c.id !== context.source.id) && hasFaction(creatureDefinition(c.definitionId), effect.faction)) applyEffect(state, {kind:'shield',target:'chosen',amount:effect.amount,duration:null,negative:false,removable:true}, {...context,targetId:c.id})
+      for (const c of owner.creatures) if (c && (!effect.excludeSource || c.id !== context.source.id) && (hasFaction(creatureDefinition(c.definitionId), effect.faction) || (effect.additionalFaction && hasFaction(creatureDefinition(c.definitionId), effect.additionalFaction)))) applyEffect(state, {kind:'shield',target:'chosen',amount:effect.amount,duration:null,negative:false,removable:true}, {...context,targetId:c.id})
       return
     case 'resurrect': {
       const slot = owner.creatures.indexOf(null)

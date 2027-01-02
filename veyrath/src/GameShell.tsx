@@ -83,7 +83,7 @@ export default function GameShell({storage = window.localStorage, profileMenu,on
       saveDecks(storage,next);setDecks(next);setMessage('Salvo.');return true
     }catch(error){setMessage('Falha ao salvar: '+String(error));return false}
   }
-  function openEditor(deck:SavedDeck,isNew=false){setDraft(copyDeck(deck));setOriginal(isNew?'':JSON.stringify(deck));setMessage('');setScreen('editor')}
+  function openEditor(deck:SavedDeck,isNew=false){const copy=copyDeck(deck);if(copy.preset&&!deckValidation(copy).valid)delete copy.preset;setDraft(copy);setOriginal(isNew?'':JSON.stringify(deck));setMessage('');setScreen('editor')}
   function save(){
     if(!draft||draft.preset)return false
     if(!draft.name.trim()){setMessage('Informe um nome.');return false}

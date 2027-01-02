@@ -10,7 +10,7 @@ export function listIssues(deck: readonly string[], zone: DeckZone, allowDraft =
   const max = zone === 'main' ? ALPHA_FORMAT.mainSize : ALPHA_FORMAT.convergenceSize
   const copies = zone === 'main' ? ALPHA_FORMAT.mainCopies : ALPHA_FORMAT.convergenceCopies
   if (deck.length > max) issues.push({zone,code:'size',message:'Limite de '+max+' cartas excedido.'})
-  if (zone === 'main' && !allowDraft && deck.length < max) issues.push({zone,code:'incomplete',message:'Deck principal precisa de '+max+' cartas.'})
+  if (zone === 'main' && !allowDraft && deck.length < max) issues.push({zone,code:'incomplete',message:'Deck principal precisa de '+max+' cartas. Faltam '+(max-deck.length)+'.'})
   const counts = new Map<string,number>()
   for (const id of deck) {
     const card = Object.hasOwn(catalog,id) ? catalog[id] : undefined

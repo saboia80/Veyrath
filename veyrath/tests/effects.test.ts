@@ -59,7 +59,7 @@ describe('Core Engine 0.2 — magias e efeitos', () => {
     expect(alpha.filter(c => c.kind === 'trap')).toHaveLength(5)
     for (const id of Object.values(ids)) expect(experimentalDecks.flat()).toContain(id)
     for (const deck of experimentalDecks) {
-      expect(deck).toHaveLength(20)
+      expect(deck).toHaveLength(35)
       for (const id of new Set(deck)) expect(deck.filter(c => c === id).length).toBeLessThanOrEqual(3)
     }
   })

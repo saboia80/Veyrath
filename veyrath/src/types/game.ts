@@ -38,7 +38,7 @@ export type Effect =
   | { kind: 'modifyAttack' | 'shield'; target: CreatureTarget; amount: number; duration: number | null; negative: boolean; removable: boolean; replace?: boolean; onlyFaction?: Faction; healOnCombatKill?: number; shieldedAmount?: number; perOtherAllies?: { faction: Faction; amount: number; max: number }; perRuinsCreatures?: { amount: number; max: number }; perResonance?: { amount: number; max: number } }
   | { kind: 'sacrifice' | 'cleanse' | 'banish' | 'blockAbilities'; target: CreatureTarget; duration?: 0 }
   | { kind: 'healAllies'; faction?: Faction; amount: number; excludeSource: boolean }
-  | { kind: 'shieldAllies'; faction: Faction; amount: number; excludeSource: boolean }
+  | { kind: 'shieldAllies'; faction: Faction; additionalFaction?: Faction; amount: number; excludeSource: boolean }
   | { kind: 'gainEssence' | 'gainResonance'; amount: number }
   | { kind: 'resurrect' }
   | { kind: 'recoverInstantSpell' | 'recoverSpell' | 'recoverCreature' }

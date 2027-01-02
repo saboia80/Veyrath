@@ -62,8 +62,8 @@ describe('Core Engine 0.1', () => {
   it('distribui cinco cartas por jogador com instâncias únicas', () => {
     const s = fresh()
     const all = s.players.flatMap(p => [...p.hand, ...p.deck])
-    expect(s.players.map(p => [p.hand.length, p.deck.length])).toEqual([[5, 15], [5, 15]])
-    expect(new Set(all.map(c => c.id)).size).toBe(40)
+    expect(s.players.map(p => [p.hand.length, p.deck.length])).toEqual([[5, 30], [5, 30]])
+    expect(new Set(all.map(c => c.id)).size).toBe(70)
   })
   it('embaralha de modo determinístico e preserva entrada', () => {
     const list = [1, 2, 3, 4, 5]

@@ -67,6 +67,7 @@ function reaction(state: GameState, owner: PlayerId, creature: Creature, trigger
   return { owner, order: creature.order ?? creature.summonedTurn, resolve: () => {
     const current = deceased ? creature : locateCreature(state, creature.id)?.creature
     if (!current || abilitiesBlocked(current) || limitReached(state, owner, current, ability)) return
+    if (!canSpendResonance(state, owner, ability.resonanceCost ?? 0)) return
     if (ability.target) {
       if (!abilityTargets(state, owner, ability, current.id).length) {
         state.history.push(ability.name + ': sem alvos válidos.')
@@ -203,6 +204,7 @@ export function abilityTargetChoiceError(state: GameState, targetId?: string): s
   const ability = pending.reactionAbility ?? creatureDefinition(current.definitionId).ability
   if (ability.id !== pending.abilityId) return 'Habilidade inválida.'
   if (targetId === undefined && ability.requiredTarget) return 'Escolha um alvo para a habilidade.'
+  if (targetId !== undefined && !canSpendResonance(state, pending.owner, ability.resonanceCost ?? 0)) return 'Ressonância insuficiente.'
   if (targetId !== undefined && !abilityTargets(state, pending.owner, ability, pending.sourceId).some(c => c.id === targetId)) return 'Alvo inválido para a habilidade.'
 }
 export function chooseAbilityTarget(state: GameState, targetId?: string): string | undefined {

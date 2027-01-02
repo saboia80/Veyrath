@@ -1,10 +1,34 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Avaliação inicial do formato de 35 cartas
+
+O benchmark existente usa o motor atual e os presets de 35 cartas, mas fixa listas espelhadas; um teste opt-in temporário ampliou a observação para cinco decks temáticos válidos e cartas recentes. Em 20 duelos reproduzíveis entre IAs Guardião, todos terminaram por Dominação, com 22 Convergências, média de 21,75 turnos e nenhuma decisão ilegal, falha de execução ou interrupção. Os decks Abissal e Arcano obtiveram respectivamente 7/8 e 0/8 vitórias nesta amostra; o resultado não comprova balanceamento entre facções. Composição completa, seeds, métricas, limitações e playtest proposto constam em [BALANCE_INITIAL.md](BALANCE_INITIAL.md). Nenhuma carta, regra, peso de IA ou dado salvo foi alterado.
+
+## Coleção e formato de 35 cartas
+
+O catálogo tem 200 definições únicas: 100 criaturas convencionais, 45 magias, 25 armadilhas e 30 Convergências. Cada uma das cinco facções tem 20 criaturas convencionais, nove magias e cinco armadilhas; cada um dos dez pares de facções possui três Convergências. As híbridas são contadas separadamente para evitar duplicidade. Todas as definições possuem arte oficial associada e não foram encontrados arquivos sem associação nas pastas auditadas. Colheita de Almas está integrada com arte: recupera uma criatura Abissal de custo até 4 das Ruínas e restaura 400 pontos do Núcleo. Esta auditoria não revalidou todos os efeitos em duelo.
+
+O deck principal exige exatamente 35 cartas, com mão inicial de cinco por jogador; limites de cópias e Convergência permanecem os mesmos. Os dois decks padrão antigos de 20 cartas são substituídos na leitura pelos predefinidos de 35, e duplicatas dos predefinidos anteriores são ocultadas. Decks personalizados antigos permanecem intactos e editáveis como rascunhos, com indicação de quantas cartas faltam. A leitura não grava os dados; a lista atualizada é persistida quando o jogador salva uma alteração.
+
+Testes focados cobriram tamanhos 34/35/36, limites de cópias, armazenamento, perfis, IA, tutorial, motor, descarte e esgotamento. No navegador, uma cópia de deck antigo foi completada manualmente até 35, salva e conferida após recarga; a cópia temporária foi removida.
+
+## Últimas cinco Convergências
+
+Aurenor, Sylmora, Varkron, Morzyra e Caeltron foram integrados com suas artes, receitas de duas criaturas convencionais aliadas das facções indicadas e custo original mínimo 3, pagando 3 Essências e 2 Ressonâncias. Aurenor cura outra aliada escolhida e o Núcleo; por decisão do criador, sem outra aliada a habilidade inteira não ocorre. Sylmora concede escudo a outra aliada mediante Ressonância; Varkron oferece dano opcional a inimiga; Morzyra concede ATQ temporário mediante Ressonância; Caeltron recebe escudo e depois cura o Núcleo. As artes coincidem com as definições solicitadas.
+
+Testes automatizados cobriram receitas, pagamento, Ruínas, restrição de ataque, efeitos, alvos, limite e bloqueio das habilidades manuais, expiração, Deck Builder e privacidade contra IA. As cinco entradas e artes foram conferidas no catálogo do navegador; invocações desta leva no navegador permanecem pendentes de playtest.
+
+## Convergências da Fratura
+
+Thornyx, Arvex, Noctyra, Zyphron e Elythra foram integrados com as artes correspondentes, cujos textos conferem com as regras solicitadas. Usam a receita existente de duas criaturas convencionais aliadas das facções indicadas, cada uma com custo original mínimo 3, 3 Essências e 2 Ressonâncias; os materiais seguem às Ruínas. Thornyx sacrifica outra aliada para receber ATQ temporário; Arvex protege outras aliadas Primordiais ou Tecnológicas, concedendo escudo uma única vez a cada híbrida elegível; Noctyra cura o Núcleo mediante Ressonância; Zyphron pode pagar Ressonância após a invocação para causar dano a uma inimiga; Elythra concede ATQ temporário a outra aliada mediante Ressonância. A IA avalia as duas facções de Arvex. A escolha opcional de Zyphron só aparece com alvo e Ressonância disponíveis.
+
+Testes focados cobrem as receitas, recursos, materiais, efeitos, limites e privacidade da Convergência adversária. No navegador, as cinco invocações e seus efeitos principais foram verificados; Arvex concedeu 300 de escudo uma só vez a uma aliada híbrida e Zyphron pôde dispensar o efeito sem custo ou dano.
+
 ## Convergências do jardim e firmamento
 
 Verdiel, Myrath, Kharvox, Nyzareth e Solvex foram integrados com as artes correspondentes, sem divergências mecânicas identificadas. Usam receitas de duas criaturas convencionais aliadas das facções indicadas, cada uma com custo original mínimo 3, pagando 3 Essências e 2 Ressonâncias e enviando os materiais às Ruínas. Verdiel cura outras aliadas ao entrar; Myrath cura uma aliada mediante Ressonância; Kharvox ganha ATQ permanente ao destruir e sobreviver; Nyzareth causa dano mediante Ressonância; Solvex concede escudo a outra aliada escolhida, se houver alvo. A seleção obrigatória de Solvex segue o texto da arte; as habilidades manuais opcionais mantêm seus limites por turno.
 
-Testes focados verificaram receitas, recursos, materiais, efeitos, bloqueio das habilidades manuais e de Kharvox, destruição mútua de Kharvox, Deck Builder e sigilo da Convergência adversária. O catálogo e o carregamento das cinco artes foram conferidos no navegador; as invocações desta leva ainda precisam de playtest manual no navegador.
+Testes focados verificaram receitas, recursos, materiais, efeitos, bloqueio das habilidades manuais e de Kharvox, destruição mútua de Kharvox, Deck Builder e sigilo da Convergência adversária. No navegador, cenários controlados confirmaram a cura coletiva de Verdiel, a cura e limite de Myrath, o ATQ permanente de Kharvox, o dano e limite de Nyzareth e o escudo escolhido de Solvex. A exclusão de Verdiel da própria cura não foi distinguível visualmente por entrar com RES máxima.
 
 ## Cinco novas Convergências
 
@@ -26,7 +50,7 @@ Foram integradas as 15 cartas Abissais com artes identificadas, incluindo Zarvet
 
 ## Novas cartas Primordiais e Abissais
 
-As 43 cartas solicitadas com artes estão no catálogo e no motor, incluindo as três já cadastradas anteriormente. O arquivo `Javali Rochadura.webp` contém a carta Javali Rochabruta. As artes originais foram preservadas e o baralho principal permanece com 20 cartas. O motor suporta bônus contínuos consultados pela prévia e pela IA, bônus condicionais de ataque, proteção própria, efeitos de combate, alvos nas Ruínas, sacrifício com escolha e escolhas de cura de armadilha. Seiva Renovadora, Garras da Floresta, Casca Ancestral e Névoa Vital podem ser ativadas na Preparação ou no Combate, por confirmação do criador; Pacto da Mata Viva só sacrifica após possível anulação. O limite de Essência permanece 10. O catálogo e o inspetor foram verificados no navegador; a coleção ainda necessita de playtest manual.
+As 43 cartas solicitadas com artes estão no catálogo e no motor, incluindo as três já cadastradas anteriormente. O arquivo `Javali Rochadura.webp` contém a carta Javali Rochabruta. As artes originais foram preservadas e, naquela etapa, o baralho principal tinha 20 cartas. O motor suporta bônus contínuos consultados pela prévia e pela IA, bônus condicionais de ataque, proteção própria, efeitos de combate, alvos nas Ruínas, sacrifício com escolha e escolhas de cura de armadilha. Seiva Renovadora, Garras da Floresta, Casca Ancestral e Névoa Vital podem ser ativadas na Preparação ou no Combate, por confirmação do criador; Pacto da Mata Viva só sacrifica após possível anulação. O limite de Essência permanece 10. O catálogo e o inspetor foram verificados no navegador; a coleção ainda necessita de playtest manual.
 
 ## Duelo guiado 0.1
 
@@ -163,7 +187,7 @@ As dez artes oficiais completas da Convergência estão registradas por ID em sr
 
 ## Deck Builder — 0.7.0
 
-Menu, Meus Decks, editor de catálogo, filtros, estatísticas, persistência local, JSON e seleção dos dois jogadores. Deck principal de exatamente 20 cartas para duelo (até três cópias), Convergência de zero a dez (uma cópia). Rascunhos podem ser salvos. Consulte [Deck Builder](DECK_BUILDER.md), [formato Alpha](DECK_FORMAT_ALPHA.md) e [persistência](DECK_STORAGE.md).
+Menu, Meus Decks, editor de catálogo, filtros, estatísticas, persistência local, JSON e seleção dos dois jogadores. Deck principal de exatamente 35 cartas para duelo (até três cópias), Convergência de zero a dez (uma cópia). Rascunhos podem ser salvos. Consulte [Deck Builder](DECK_BUILDER.md), [formato Alpha](DECK_FORMAT_ALPHA.md) e [persistência](DECK_STORAGE.md).
 
 ## Trilha oficial e roadmap — 0.8.4a
 

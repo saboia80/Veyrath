@@ -1,0 +1,785 @@
+{
+  "specs": [
+    {
+      "name": "Primordial",
+      "cards": [
+        "Tharok, Presa Selvagem",
+        "Sylvara, Guardiã Ancestral",
+        "Vaelthar, Dragão das Origens",
+        "Broto Vigia",
+        "Coruja da Mata Antiga",
+        "Cervo da Aurora Verde",
+        "Druida de Verdan",
+        "Renascimento Selvagem",
+        "Seiva Renovadora",
+        "Fúria da Floresta"
+      ],
+      "ally": [
+        "Seraphys, Guardião da Luz",
+        "Aelion, Mensageiro Astral"
+      ],
+      "hybrids": [
+        "Aelgor, Guardião da Criação",
+        "Verdiel, Guardião do Jardim Celeste",
+        "Aurenor, Dragão do Jardim Solar"
+      ]
+    },
+    {
+      "name": "Abissal",
+      "cards": [
+        "Vornek, Devorador de Almas",
+        "Malzeth, Ceifador do Vazio",
+        "Nharvok, Soberano da Ruína",
+        "Rastejante do Véu",
+        "Devorador de Ecos",
+        "Fera do Véu Partido",
+        "Cavaleiro do Luto",
+        "Pacto da Escuridão",
+        "Colheita de Almas",
+        "Último Suspiro"
+      ],
+      "ally": [
+        "Nyxara, Tecelã Dimensional",
+        "Zyren, Aprendiz do Éter"
+      ],
+      "hybrids": [
+        "Vhorzeth, Feiticeiro Proibido",
+        "Nyzareth, Feiticeira do Véu Proibido",
+        "Morzyra, Senhora do Éter Sombrio"
+      ]
+    },
+    {
+      "name": "Tecnológica",
+      "cards": [
+        "KRX-01, Unidade Exploradora",
+        "Vektor-7, Sentinela Neural",
+        "Omega Kryon, Titã Mecânico",
+        "Drone Sentinela",
+        "Operador de Campo V-2",
+        "Guardião de Circuitos",
+        "Titã de Aço K-12",
+        "Barreira Portátil",
+        "Protocolo de Reparo",
+        "Blindagem Reativa"
+      ],
+      "ally": [
+        "Seraphys, Guardião da Luz",
+        "Aelion, Mensageiro Astral"
+      ],
+      "hybrids": [
+        "Elytron, Serafim Mecânico",
+        "Solvex, Sentinela do Firmamento",
+        "Caeltron, Guardião da Aurora Mecânica"
+      ]
+    },
+    {
+      "name": "Celestial",
+      "cards": [
+        "Aelion, Mensageiro Astral",
+        "Seraphys, Guardião da Luz",
+        "Elyzhar, Juiz Celestial",
+        "Mensageiro do Alvorecer",
+        "Sentinela de Luz",
+        "Cavaleira da Alvorada",
+        "Sacerdotisa do Horizonte",
+        "Círculo de Cura",
+        "Luz Revigorante",
+        "Asas da Salvação"
+      ],
+      "ally": [
+        "Sylvara, Guardiã Ancestral",
+        "Tharok, Presa Selvagem"
+      ],
+      "hybrids": [
+        "Aelgor, Guardião da Criação",
+        "Verdiel, Guardião do Jardim Celeste",
+        "Aurenor, Dragão do Jardim Solar"
+      ]
+    },
+    {
+      "name": "Arcana",
+      "cards": [
+        "Zyren, Aprendiz do Éter",
+        "Nyxara, Tecelã Dimensional",
+        "Zhaevor, Arquimago do Caos",
+        "Aprendiz das Runas",
+        "Escriba Dimensional",
+        "Maga das Correntes Astrais",
+        "Oráculo da Fratura",
+        "Fluxo Dimensional",
+        "Pulso Arcano",
+        "Selo da Anulação"
+      ],
+      "ally": [
+        "Malzeth, Ceifador do Vazio",
+        "Vornek, Devorador de Almas"
+      ],
+      "hybrids": [
+        "Vhorzeth, Feiticeiro Proibido",
+        "Nyzareth, Feiticeira do Véu Proibido",
+        "Morzyra, Senhora do Éter Sombrio"
+      ]
+    }
+  ],
+  "games": [
+    {
+      "seed": 20270111,
+      "seats": [
+        "Primordial",
+        "Abissal"
+      ],
+      "first": 1,
+      "turns": 19,
+      "actions": 164,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 2,
+        "Rastejante do Véu (custo 1)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 3,
+        "Cavaleiro do Luto (custo 4)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 1,
+        "Druida de Verdan (custo 4)": 2,
+        "Nharvok, Soberano da Ruína (custo 7)": 1,
+        "Vaelthar, Dragão das Origens (custo 7)": 1,
+        "Broto Vigia (custo 1)": 1,
+        "Cervo da Aurora Verde (custo 3)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 1,
+        "Morzyra, Senhora do Éter Sombrio": 1
+      }
+    },
+    {
+      "seed": 20270112,
+      "seats": [
+        "Abissal",
+        "Primordial"
+      ],
+      "first": 1,
+      "turns": 22,
+      "actions": 183,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Aelion, Mensageiro Astral (custo 1)": 2,
+        "Rastejante do Véu (custo 1)": 2,
+        "Broto Vigia (custo 1)": 1,
+        "Devorador de Ecos (custo 2)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 1,
+        "Druida de Verdan (custo 4)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 1,
+        "Fera do Véu Partido (custo 3)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 2,
+        "Nyxara, Tecelã Dimensional (custo 3)": 1,
+        "Nharvok, Soberano da Ruína (custo 7)": 1,
+        "Cervo da Aurora Verde (custo 3)": 1,
+        "Zyren, Aprendiz do Éter (custo 1)": 1
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1,
+        "Nyzareth, Feiticeira do Véu Proibido": 1
+      }
+    },
+    {
+      "seed": 20270121,
+      "seats": [
+        "Primordial",
+        "Tecnológica"
+      ],
+      "first": 0,
+      "turns": 19,
+      "actions": 154,
+      "outcome": "Dominação",
+      "winner": "Primordial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Operador de Campo V-2 (custo 2)": 2,
+        "Cervo da Aurora Verde (custo 3)": 3,
+        "Guardião de Circuitos (custo 3)": 1,
+        "Druida de Verdan (custo 4)": 1,
+        "Titã de Aço K-12 (custo 5)": 3,
+        "Broto Vigia (custo 1)": 1,
+        "Vaelthar, Dragão das Origens (custo 7)": 2,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 2,
+        "Drone Sentinela (custo 1)": 1,
+        "Coruja da Mata Antiga (custo 2)": 1
+      },
+      "convergences": {
+        "Caeltron, Guardião da Aurora Mecânica": 1
+      }
+    },
+    {
+      "seed": 20270122,
+      "seats": [
+        "Tecnológica",
+        "Primordial"
+      ],
+      "first": 0,
+      "turns": 22,
+      "actions": 186,
+      "outcome": "Dominação",
+      "winner": "Primordial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Drone Sentinela (custo 1)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 2,
+        "KRX-01, Unidade Exploradora (custo 1)": 3,
+        "Aelion, Mensageiro Astral (custo 1)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Titã de Aço K-12 (custo 5)": 1,
+        "Druida de Verdan (custo 4)": 3,
+        "Omega Kryon, Titã Mecânico (custo 7)": 1,
+        "Vaelthar, Dragão das Origens (custo 7)": 3,
+        "Vektor-7, Sentinela Neural (custo 3)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 2,
+        "Cervo da Aurora Verde (custo 3)": 1,
+        "Coruja da Mata Antiga (custo 2)": 1
+      },
+      "convergences": {
+        "Caeltron, Guardião da Aurora Mecânica": 1,
+        "Aurenor, Dragão do Jardim Solar": 1
+      }
+    },
+    {
+      "seed": 20270131,
+      "seats": [
+        "Primordial",
+        "Celestial"
+      ],
+      "first": 1,
+      "turns": 19,
+      "actions": 160,
+      "outcome": "Dominação",
+      "winner": "Celestial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Mensageiro do Alvorecer (custo 1)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 2,
+        "Sentinela de Luz (custo 2)": 2,
+        "Broto Vigia (custo 1)": 1,
+        "Coruja da Mata Antiga (custo 2)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 3,
+        "Cervo da Aurora Verde (custo 3)": 1,
+        "Cavaleira da Alvorada (custo 3)": 2,
+        "Sacerdotisa do Horizonte (custo 4)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 3
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1,
+        "Verdiel, Guardião do Jardim Celeste": 1
+      }
+    },
+    {
+      "seed": 20270132,
+      "seats": [
+        "Celestial",
+        "Primordial"
+      ],
+      "first": 1,
+      "turns": 25,
+      "actions": 207,
+      "outcome": "Dominação",
+      "winner": "Primordial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Mensageiro do Alvorecer (custo 1)": 3,
+        "Coruja da Mata Antiga (custo 2)": 3,
+        "Sentinela de Luz (custo 2)": 3,
+        "Sylvara, Guardiã Ancestral (custo 3)": 2,
+        "Druida de Verdan (custo 4)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 2,
+        "Broto Vigia (custo 1)": 2,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Elyzhar, Juiz Celestial (custo 7)": 1,
+        "Cavaleira da Alvorada (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 2,
+        "Vaelthar, Dragão das Origens (custo 7)": 1,
+        "Cervo da Aurora Verde (custo 3)": 1
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1
+      }
+    },
+    {
+      "seed": 20270141,
+      "seats": [
+        "Primordial",
+        "Arcana"
+      ],
+      "first": 0,
+      "turns": 21,
+      "actions": 184,
+      "outcome": "Dominação",
+      "winner": "Primordial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Broto Vigia (custo 1)": 2,
+        "Aprendiz das Runas (custo 1)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 2,
+        "Maga das Correntes Astrais (custo 3)": 2,
+        "Druida de Verdan (custo 4)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 3,
+        "Cervo da Aurora Verde (custo 3)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Oráculo da Fratura (custo 5)": 1,
+        "Vaelthar, Dragão das Origens (custo 7)": 1,
+        "Zhaevor, Arquimago do Caos (custo 7)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 1,
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 1,
+        "Coruja da Mata Antiga (custo 2)": 1,
+        "Escriba Dimensional (custo 2)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 1
+      }
+    },
+    {
+      "seed": 20270142,
+      "seats": [
+        "Arcana",
+        "Primordial"
+      ],
+      "first": 0,
+      "turns": 28,
+      "actions": 231,
+      "outcome": "Dominação",
+      "winner": "Primordial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Aprendiz das Runas (custo 1)": 2,
+        "Tharok, Presa Selvagem (custo 1)": 3,
+        "Escriba Dimensional (custo 2)": 2,
+        "Broto Vigia (custo 1)": 2,
+        "Maga das Correntes Astrais (custo 3)": 2,
+        "Coruja da Mata Antiga (custo 2)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 2,
+        "Druida de Verdan (custo 4)": 2,
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 2,
+        "Cervo da Aurora Verde (custo 3)": 2,
+        "Zhaevor, Arquimago do Caos (custo 7)": 3,
+        "Vaelthar, Dragão das Origens (custo 7)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Vornek, Devorador de Almas (custo 1)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 1
+      }
+    },
+    {
+      "seed": 20271121,
+      "seats": [
+        "Abissal",
+        "Tecnológica"
+      ],
+      "first": 1,
+      "turns": 26,
+      "actions": 221,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Drone Sentinela (custo 1)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 1,
+        "Devorador de Ecos (custo 2)": 1,
+        "Guardião de Circuitos (custo 3)": 2,
+        "Nyxara, Tecelã Dimensional (custo 3)": 2,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "KRX-01, Unidade Exploradora (custo 1)": 2,
+        "Cavaleiro do Luto (custo 4)": 3,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Titã de Aço K-12 (custo 5)": 3,
+        "Omega Kryon, Titã Mecânico (custo 7)": 1,
+        "Nharvok, Soberano da Ruína (custo 7)": 2
+      },
+      "convergences": {}
+    },
+    {
+      "seed": 20271122,
+      "seats": [
+        "Tecnológica",
+        "Abissal"
+      ],
+      "first": 1,
+      "turns": 17,
+      "actions": 141,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Rastejante do Véu (custo 1)": 2,
+        "Operador de Campo V-2 (custo 2)": 1,
+        "Fera do Véu Partido (custo 3)": 2,
+        "Vektor-7, Sentinela Neural (custo 3)": 2,
+        "Cavaleiro do Luto (custo 4)": 2,
+        "Guardião de Circuitos (custo 3)": 1,
+        "Devorador de Ecos (custo 2)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "Nharvok, Soberano da Ruína (custo 7)": 1,
+        "Omega Kryon, Titã Mecânico (custo 7)": 2
+      },
+      "convergences": {}
+    },
+    {
+      "seed": 20271131,
+      "seats": [
+        "Abissal",
+        "Celestial"
+      ],
+      "first": 0,
+      "turns": 21,
+      "actions": 173,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Devorador de Ecos (custo 2)": 1,
+        "Sentinela de Luz (custo 2)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 3,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Cavaleira da Alvorada (custo 3)": 2,
+        "Cavaleiro do Luto (custo 4)": 1,
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 1,
+        "Mensageiro do Alvorecer (custo 1)": 2,
+        "Nharvok, Soberano da Ruína (custo 7)": 1,
+        "Elyzhar, Juiz Celestial (custo 7)": 2,
+        "Nyxara, Tecelã Dimensional (custo 3)": 1,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 1
+      }
+    },
+    {
+      "seed": 20271132,
+      "seats": [
+        "Celestial",
+        "Abissal"
+      ],
+      "first": 0,
+      "turns": 19,
+      "actions": 161,
+      "outcome": "Dominação",
+      "winner": "Celestial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Mensageiro do Alvorecer (custo 1)": 1,
+        "Rastejante do Véu (custo 1)": 3,
+        "Sentinela de Luz (custo 2)": 1,
+        "Devorador de Ecos (custo 2)": 2,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Fera do Véu Partido (custo 3)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 2,
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Cavaleira da Alvorada (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 2,
+        "Cavaleiro do Luto (custo 4)": 1,
+        "Elyzhar, Juiz Celestial (custo 7)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 1
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1
+      }
+    },
+    {
+      "seed": 20271141,
+      "seats": [
+        "Abissal",
+        "Arcana"
+      ],
+      "first": 1,
+      "turns": 26,
+      "actions": 227,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Aprendiz das Runas (custo 1)": 3,
+        "Zyren, Aprendiz do Éter (custo 1)": 3,
+        "Devorador de Ecos (custo 2)": 3,
+        "Maga das Correntes Astrais (custo 3)": 1,
+        "Fera do Véu Partido (custo 3)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 2,
+        "Nyxara, Tecelã Dimensional (custo 3)": 4,
+        "Rastejante do Véu (custo 1)": 2,
+        "Zhaevor, Arquimago do Caos (custo 7)": 3,
+        "Nharvok, Soberano da Ruína (custo 7)": 1,
+        "Oráculo da Fratura (custo 5)": 1,
+        "Escriba Dimensional (custo 2)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 2,
+        "Morzyra, Senhora do Éter Sombrio": 1
+      }
+    },
+    {
+      "seed": 20271142,
+      "seats": [
+        "Arcana",
+        "Abissal"
+      ],
+      "first": 1,
+      "turns": 19,
+      "actions": 164,
+      "outcome": "Dominação",
+      "winner": "Abissal",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Rastejante do Véu (custo 1)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 2,
+        "Aprendiz das Runas (custo 1)": 3,
+        "Nyxara, Tecelã Dimensional (custo 3)": 2,
+        "Maga das Correntes Astrais (custo 3)": 2,
+        "Cavaleiro do Luto (custo 4)": 2,
+        "Malzeth, Ceifador do Vazio (custo 3)": 1,
+        "Zyren, Aprendiz do Éter (custo 1)": 2,
+        "Nharvok, Soberano da Ruína (custo 7)": 2,
+        "Zhaevor, Arquimago do Caos (custo 7)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 2
+      }
+    },
+    {
+      "seed": 20272131,
+      "seats": [
+        "Tecnológica",
+        "Celestial"
+      ],
+      "first": 1,
+      "turns": 25,
+      "actions": 206,
+      "outcome": "Dominação",
+      "winner": "Celestial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Mensageiro do Alvorecer (custo 1)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 5,
+        "Operador de Campo V-2 (custo 2)": 3,
+        "Cavaleira da Alvorada (custo 3)": 2,
+        "Guardião de Circuitos (custo 3)": 2,
+        "Drone Sentinela (custo 1)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 2,
+        "Titã de Aço K-12 (custo 5)": 2,
+        "KRX-01, Unidade Exploradora (custo 1)": 1,
+        "Elyzhar, Juiz Celestial (custo 7)": 3,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Sacerdotisa do Horizonte (custo 4)": 1,
+        "Vektor-7, Sentinela Neural (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 1
+      },
+      "convergences": {}
+    },
+    {
+      "seed": 20272132,
+      "seats": [
+        "Celestial",
+        "Tecnológica"
+      ],
+      "first": 1,
+      "turns": 25,
+      "actions": 215,
+      "outcome": "Dominação",
+      "winner": "Tecnológica",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "KRX-01, Unidade Exploradora (custo 1)": 2,
+        "Mensageiro do Alvorecer (custo 1)": 2,
+        "Operador de Campo V-2 (custo 2)": 3,
+        "Sentinela de Luz (custo 2)": 3,
+        "Vektor-7, Sentinela Neural (custo 3)": 2,
+        "Cavaleira da Alvorada (custo 3)": 2,
+        "Seraphys, Guardião da Luz (custo 3)": 2,
+        "Guardião de Circuitos (custo 3)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 4,
+        "Omega Kryon, Titã Mecânico (custo 7)": 2,
+        "Elyzhar, Juiz Celestial (custo 7)": 1,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1
+      }
+    },
+    {
+      "seed": 20272141,
+      "seats": [
+        "Tecnológica",
+        "Arcana"
+      ],
+      "first": 0,
+      "turns": 19,
+      "actions": 156,
+      "outcome": "Dominação",
+      "winner": "Tecnológica",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "KRX-01, Unidade Exploradora (custo 1)": 1,
+        "Drone Sentinela (custo 1)": 1,
+        "Escriba Dimensional (custo 2)": 2,
+        "Maga das Correntes Astrais (custo 3)": 2,
+        "Titã de Aço K-12 (custo 5)": 3,
+        "Oráculo da Fratura (custo 5)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 2,
+        "Omega Kryon, Titã Mecânico (custo 7)": 1,
+        "Zhaevor, Arquimago do Caos (custo 7)": 2,
+        "Operador de Campo V-2 (custo 2)": 1,
+        "Zyren, Aprendiz do Éter (custo 1)": 1,
+        "Aprendiz das Runas (custo 1)": 1
+      },
+      "convergences": {}
+    },
+    {
+      "seed": 20272142,
+      "seats": [
+        "Arcana",
+        "Tecnológica"
+      ],
+      "first": 0,
+      "turns": 20,
+      "actions": 169,
+      "outcome": "Dominação",
+      "winner": "Tecnológica",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Zyren, Aprendiz do Éter (custo 1)": 2,
+        "KRX-01, Unidade Exploradora (custo 1)": 1,
+        "Aprendiz das Runas (custo 1)": 2,
+        "Maga das Correntes Astrais (custo 3)": 2,
+        "Vektor-7, Sentinela Neural (custo 3)": 2,
+        "Oráculo da Fratura (custo 5)": 2,
+        "Titã de Aço K-12 (custo 5)": 3,
+        "Malzeth, Ceifador do Vazio (custo 3)": 1,
+        "Aelion, Mensageiro Astral (custo 1)": 1,
+        "Zhaevor, Arquimago do Caos (custo 7)": 1,
+        "Omega Kryon, Titã Mecânico (custo 7)": 2,
+        "Guardião de Circuitos (custo 3)": 1,
+        "Nyxara, Tecelã Dimensional (custo 3)": 1
+      },
+      "convergences": {
+        "Nyzareth, Feiticeira do Véu Proibido": 1
+      }
+    },
+    {
+      "seed": 20273141,
+      "seats": [
+        "Celestial",
+        "Arcana"
+      ],
+      "first": 1,
+      "turns": 16,
+      "actions": 136,
+      "outcome": "Dominação",
+      "winner": "Celestial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Zyren, Aprendiz do Éter (custo 1)": 2,
+        "Mensageiro do Alvorecer (custo 1)": 1,
+        "Escriba Dimensional (custo 2)": 3,
+        "Sentinela de Luz (custo 2)": 1,
+        "Maga das Correntes Astrais (custo 3)": 1,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Cavaleira da Alvorada (custo 3)": 1,
+        "Aprendiz das Runas (custo 1)": 3,
+        "Sacerdotisa do Horizonte (custo 4)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 1,
+        "Elyzhar, Juiz Celestial (custo 7)": 1,
+        "Malzeth, Ceifador do Vazio (custo 3)": 1
+      },
+      "convergences": {}
+    },
+    {
+      "seed": 20273142,
+      "seats": [
+        "Arcana",
+        "Celestial"
+      ],
+      "first": 1,
+      "turns": 27,
+      "actions": 237,
+      "outcome": "Dominação",
+      "winner": "Celestial",
+      "reason": "",
+      "illegal": 0,
+      "fail": 0,
+      "summons": {
+        "Aelion, Mensageiro Astral (custo 1)": 2,
+        "Vornek, Devorador de Almas (custo 1)": 2,
+        "Sentinela de Luz (custo 2)": 2,
+        "Escriba Dimensional (custo 2)": 1,
+        "Seraphys, Guardião da Luz (custo 3)": 3,
+        "Maga das Correntes Astrais (custo 3)": 1,
+        "Malzeth, Ceifador do Vazio (custo 3)": 2,
+        "Aprendiz das Runas (custo 1)": 3,
+        "Nyxara, Tecelã Dimensional (custo 3)": 3,
+        "Elyzhar, Juiz Celestial (custo 7)": 2,
+        "Oráculo da Fratura (custo 5)": 3,
+        "Sylvara, Guardiã Ancestral (custo 3)": 1,
+        "Zhaevor, Arquimago do Caos (custo 7)": 2,
+        "Mensageiro do Alvorecer (custo 1)": 2,
+        "Cavaleira da Alvorada (custo 3)": 1,
+        "Tharok, Presa Selvagem (custo 1)": 1,
+        "Sacerdotisa do Horizonte (custo 4)": 1
+      },
+      "convergences": {
+        "Aurenor, Dragão do Jardim Solar": 1
+      }
+    }
+  ]
+}

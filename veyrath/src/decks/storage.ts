@@ -12,7 +12,19 @@ export function readDecks(storage:DeckStorage):{decks:SavedDeck[];error?:string;
     if(!data||data.schema!==1||!Array.isArray(data.decks)||Object.keys(data).some(k=>!['schema','decks'].includes(k)))throw new Error('Schema desconhecido ou dados corrompidos.')
     const decks:SavedDeck[]=data.decks.map((deck:unknown)=>parseDeck(deck,true))
     if(new Set(decks.map(d=>d.id)).size!==decks.length)throw new Error('Identificadores duplicados.')
-    return {decks}
+    const defaults=initialDecks('2026-01-01T00:00:00.000Z')
+    const migrated=decks.flatMap(deck=>{
+      const index=defaults.findIndex((_,i)=>deck.id==='preset-alpha-'+(i+1))
+      if(deck.preset && index>=0 && deck.main.length===20)
+        return [{...defaults[index],createdAt:deck.createdAt,updatedAt:deck.updatedAt}]
+      const extraIndex=defaults.findIndex((_,i)=>deck.id==='preset-alpha-35-'+(i+1))
+      if(deck.preset && extraIndex>=0){
+        if(decks.some(existing=>existing.preset && existing.id===defaults[extraIndex].id))return []
+        return [{...deck,name:defaults[extraIndex].name}]
+      }
+      return [deck]
+    })
+    return {decks:migrated}
   }catch(error){return {decks:initialDecks(),error:'Falha na leitura dos decks. Os dados originais foram preservados. '+String(error)}}
 }
 export function saveDecks(storage:DeckStorage,decks:SavedDeck[]):void {

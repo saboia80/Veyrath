@@ -24,7 +24,7 @@ A preparação do duelo exibe os dois decks, valida cada seleção e permite o m
 
 1. Criar deck vazio, salvar rascunho, recarregar e editar.
 2. Testar pesquisa, filtros combinados, raridades e limites de cópias.
-3. Montar 20 cartas e dez Convergências, conferir estatísticas e receita incompleta.
+3. Montar 35 cartas e até dez Convergências, conferir estatísticas e receita incompleta.
 4. Renomear, destacar carta, duplicar, exportar, importar e excluir.
 5. Cancelar alterações e confirmar o último estado salvo.
 6. Bloquear duelo inválido, iniciar dois decks personalizados e mesmo deck para ambos.

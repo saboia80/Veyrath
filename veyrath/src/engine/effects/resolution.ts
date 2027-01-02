@@ -81,11 +81,12 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
       if (index >= 0) { const [instance] = owner.ruins.splice(index,1); owner.hand.push(instance); state.history.push(definition(instance.definitionId).name + ' retornou das Ruínas à mão.') }
       return
     }
+    case 'recoverSpell':
     case 'recoverInstantSpell': {
       if (owner.hand.length >= RULES.handLimit) return
       const index = owner.ruins.findIndex(c => {
         const card = definition(c.definitionId)
-        return c.id === context.targetId && card.kind === 'spell' && !card.dimensional
+        return c.id === context.targetId && card.kind === 'spell' && (effect.kind === 'recoverSpell' || !card.dimensional)
       })
       if (index >= 0) {
         const [instance] = owner.ruins.splice(index, 1)
@@ -139,7 +140,8 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         }
         case 'damageCreature': {
           const before = c.resistance
-          damageCreature(state, c.id, effect.amount, context.event && context.event.type !== 'spellActivated' ? {} : undefined)
+          const amount = effect.resonanceBonus && owner.resonance >= effect.resonanceBonus.minimum ? effect.resonanceBonus.amount : effect.amount
+          damageCreature(state, c.id, amount, context.event && context.event.type !== 'spellActivated' ? {} : undefined)
           if (context.event?.type === 'creatureDestroyed') {
             state.history.push(definition(c.definitionId).name + ' · RES ' + before + ' → ' + c.resistance + '.')
           }
@@ -164,7 +166,7 @@ export function applyEffect(state: GameState, effect: Effect, context: Context):
         case 'modifyAttack':
         case 'shield': {
           if (effect.onlyFaction && !hasFaction(creatureDefinition(c.definitionId), effect.onlyFaction)) break
-          const amount = effect.perRuinsCreatures ? Math.min(effect.perRuinsCreatures.max, owner.ruins.filter(card => definition(card.definitionId).kind === 'creature').length * effect.perRuinsCreatures.amount) : effect.perOtherAllies ? Math.min(effect.perOtherAllies.max, owner.creatures.filter(ally => ally && ally.id !== context.source.id && hasFaction(creatureDefinition(ally.definitionId),effect.perOtherAllies!.faction)).length * effect.perOtherAllies.amount) : effect.shieldedAmount !== undefined && currentShield(c) > 0 ? effect.shieldedAmount : effect.amount
+          const amount = effect.perResonance ? Math.min(effect.perResonance.max, owner.resonance * effect.perResonance.amount) : effect.perRuinsCreatures ? Math.min(effect.perRuinsCreatures.max, owner.ruins.filter(card => definition(card.definitionId).kind === 'creature').length * effect.perRuinsCreatures.amount) : effect.perOtherAllies ? Math.min(effect.perOtherAllies.max, owner.creatures.filter(ally => ally && ally.id !== context.source.id && hasFaction(creatureDefinition(ally.definitionId),effect.perOtherAllies!.faction)).length * effect.perOtherAllies.amount) : effect.shieldedAmount !== undefined && currentShield(c) > 0 ? effect.shieldedAmount : effect.amount
           if (amount === 0) break
           const kind = effect.kind === 'modifyAttack' ? 'attack' : 'shield'
           const measure = kind === 'attack' ? currentAttack : currentShield
@@ -200,6 +202,9 @@ export function resumeResolution(state: GameState): void {
   if (state.exhausted === null) rewardResonance(state, resolution.owner, 'spellResolved')
   if (state.exhausted === null && ++state.players[resolution.owner].spellsResolved === 1) {
     state.abilityEvents.push({ kind: 'firstSpellResolved', owner: resolution.owner })
+  }
+  if (state.exhausted === null) {
+    state.abilityEvents.push({ kind: 'spellResolved', owner: resolution.owner })
     processAbilityEvents(state)
   }
 }

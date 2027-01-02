@@ -41,6 +41,8 @@ function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDe
   if (event.type === 'creatureDestroyed') {
     if (event.returnedDamage && !card.triggerOnReturn) return false
     if (card.victimFaction && (!event.destroyedDefinitionId || !hasFaction(definition(event.destroyedDefinitionId),card.victimFaction))) return false
+    if (card.independentOfKiller) return true
+    if (!locateCreature(state, event.attackerId)) return false
     if (card.choiceAbility) return true
   }
   const attacker = locateCreature(state, event.attackerId)
@@ -49,6 +51,7 @@ function eligible(state: GameState, owner: PlayerId, trap: SetTrap, card: TrapDe
   if (event.type === 'creatureDestroyed') return true
   const defender = locateCreature(state, event.defenderId)
   if (!defender || defender.player.id !== owner) return false
+  if (card.defenderFaction && !hasFaction(definition(defender.creature.definitionId), card.defenderFaction)) return false
   if (card.defenderHasShield && currentShield(defender.creature) <= 0) return false
   return !card.effects.some(effect => effect.kind === 'reduceDamage') || event.damage > 0
 }

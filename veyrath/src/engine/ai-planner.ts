@@ -119,6 +119,8 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
     const card = cardInHand(input, action.cardId)
     const definition = card && catalog[card.definitionId]
     if (definition?.kind !== 'spell' || observedSpellCost(input, definition) > essence) return null
+    // A resolução pode gerar Ressonância e alterar bônus contínuos.
+    if (ownCreatures.some(creature => creature && catalog[creature.definitionId]?.kind === 'creature' && (catalog[creature.definitionId] as import('../types/game').CreatureDefinition).ability.continuous?.kind === 'resonance')) return null
     // Only deterministic, visible effects are projected. Draws and hidden reactions are unknown.
     if (definition.effects.some(effect => !['modifyAttack', 'shield', 'healCreature'].includes(effect.kind))) return null
     const slot = ownCreatures.findIndex(creature => creature?.id === action.targetId)
@@ -142,7 +144,8 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
     const slot = action.slot ?? firstEmpty(ownCreatures)
     if (definition?.kind !== 'creature' || definition.convergence || definition.cost > essence || slot < 0 || ownCreatures[slot]) return null
     const leadBonus = definition.ability.continuous?.kind === 'coreLead' && player.core > opponent.core ? definition.ability.continuous.amount : 0
-    ownCreatures[slot] = { ...card!, attack: definition.attack + leadBonus, resistance: definition.resistance,
+    const resonanceBonus = definition.ability.continuous?.kind === 'resonance' && resonance >= definition.ability.continuous.minimum ? definition.ability.continuous.amount : 0
+    ownCreatures[slot] = { ...card!, attack: definition.attack + leadBonus + resonanceBonus, resistance: definition.resistance,
       maxResistance: definition.resistance, shield: 0, summonedTurn: observation.turn, attacked: false, modifiers: [] }
     essence -= definition.cost
     hand = hand.filter(candidate => candidate.id !== card!.id)
@@ -191,6 +194,14 @@ function project(input: AiInput, action: LegalAction): AiInput | null {
       if (losses.destroyed && !losses.mutual && attackerDefinition.rupture) enemyCore = Math.max(0, enemyCore - losses.excess)
     }
   } else return null
+  if (resonance !== player.resonance) {
+    for (let i = 0; i < ownCreatures.length; i++) {
+      const creature = ownCreatures[i]; const definition = creature && catalog[creature.definitionId]
+      if (!creature || definition?.kind !== 'creature' || definition.ability.continuous?.kind !== 'resonance' || creature.modifiers.some(m => m.kind === 'abilityBlock' && (m.expiresTurn === null || m.expiresTurn > observation.turn))) continue
+      const bonus = definition.ability.continuous
+      ownCreatures[i] = { ...creature, attack: Math.max(0, creature.attack + (resonance >= bonus.minimum ? bonus.amount : 0) - (player.resonance >= bonus.minimum ? bonus.amount : 0)) }
+    }
+  }
   if (enemyCore !== opponent.core) {
     for (const [creatures, beforeLead, afterLead] of [[ownCreatures, player.core > opponent.core, player.core > enemyCore], [enemyCreatures, opponent.core > player.core, enemyCore > player.core]] as const) {
       if (beforeLead === afterLead) continue

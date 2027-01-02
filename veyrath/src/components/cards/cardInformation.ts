@@ -31,6 +31,7 @@ const abilityTiming = {
   combatDestroyed: 'Destruição em combate',
   combatKill: 'Ao destruir uma inimiga em combate',
   firstSpellResolved: 'Primeira magia resolvida com sucesso',
+  spellResolved: 'Magia própria resolvida com sucesso',
   directAttack: 'Ataque direto contra o próprio Núcleo',
   creatureAttacked: 'Ataque contra outra criatura aliada',
   activated: 'Preparação própria · ativação manual',
@@ -94,6 +95,7 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
   }
   const ability = card.ability
   const conditions = [ability.protectSelf ? 'Dano de ataque inimigo contra esta criatura' : ability.trigger === 'sacrifice' && ability.target?.kind === 'allyFactionOther' ? 'Quando esta criatura for sacrificada' : abilityTiming[ability.trigger]]
+  for (const extra of ability.additionalTriggers ?? []) conditions.push(abilityTiming[extra.trigger])
   if (ability.target?.kind === 'ruins') conditions.push('Alvo: criatura própria nas Ruínas, custo até ' + ability.target.maxCost + ', espaço livre')
   if (ability.target?.kind === 'enemy') conditions.push('Alvo: criatura inimiga' + (ability.target.maxResistance === undefined ? '' : ' com até ' + ability.target.maxResistance + ' RES atual'))
   if (ability.target?.kind === 'ally') conditions.push('Alvo: criatura aliada em campo')
@@ -103,6 +105,7 @@ export function cardInformation(card: CardDefinition, context: CardContext = {})
   if (ability.secondEnemyTarget) conditions.push('Segundo alvo: criatura inimiga')
   if (ability.target?.kind === 'creatureRuinsToHand') conditions.push('Alvo: criatura ' + ability.target.faction + ' nas Ruínas, com espaço na mão')
   if (ability.target?.kind === 'instantSpellRuins') conditions.push('Alvo: magia instantânea própria nas Ruínas, espaço na mão')
+  if (ability.target?.kind === 'spellRuinsToHand') conditions.push('Alvo: magia ' + ability.target.faction + ' própria nas Ruínas, espaço na mão')
   if (ability.requiresDamagedCore) conditions.push('Núcleo Vital com vida a recuperar')
   if (card.convergence) conditions.unshift('Fusão · ' + card.convergence.factions.join(' + ') + ' · materiais convencionais de custo original ≥ ' + card.convergence.minOriginalCost,
     card.convergence.essence + ' Essências + ' + card.convergence.resonance + ' Ressonâncias')

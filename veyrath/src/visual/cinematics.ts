@@ -26,6 +26,9 @@ export const convergenceProfiles = {
 } as const satisfies Record<string, CinematicProfile>
 
 export type CinematicStage = 'materials' | 'fracture' | 'reveal' | 'materialize'
+const reusedConvergenceProfiles: Readonly<Record<string, keyof typeof convergenceProfiles>> = {
+  'art-146':'alpha-026', 'art-147':'alpha-027', 'art-148':'alpha-031', 'art-149':'alpha-034', 'art-150':'alpha-035',
+}
 export interface CinematicPlan {
   event: ConvergenceEvent
   profile: CinematicProfile
@@ -40,7 +43,8 @@ export function planCinematic(events: readonly DuelEvent[], settings: VisualSett
   if (!duel.enabled || settings.cinematic === 'off') return
   const event = events.find(e => e.kind === 'convergence')
   if (!event) return
-  const profile = (convergenceProfiles as Readonly<Record<string, CinematicProfile>>)[event.card.definitionId]
+  const id = event.card.definitionId
+  const profile = (convergenceProfiles as Readonly<Record<string, CinematicProfile>>)[id] ?? convergenceProfiles[reusedConvergenceProfiles[id]]
   if (!profile) return
   const reduced = motionReduced || settings.cinematic === 'reduced'
   const duration = (reduced ? 1200 : profile.duration) / duel.speed

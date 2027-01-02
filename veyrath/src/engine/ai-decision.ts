@@ -188,6 +188,7 @@ function genericEffectValue(effect: Effect): number {
     case 'cleanse':
     case 'recoverCreature':
     case 'recoverInstantSpell':
+    case 'recoverSpell':
       return 18
     case 'banish':
     case 'blockAbilities':
@@ -307,7 +308,8 @@ function evaluateEffects(
       }
       case 'damageCreature': {
         if (!target || targetLocation?.owner === actor) return total
-        const damage = Math.min(target.resistance, Math.max(0, effect.amount - target.shield))
+        const amount = effect.resonanceBonus && own.resonance >= effect.resonanceBonus.minimum ? effect.resonanceBonus.amount : effect.amount
+        const damage = Math.min(target.resistance, Math.max(0, amount - target.shield))
         const killed = target.resistance > 0 && damage >= target.resistance
         return total + (creatureDamageScore(damage, weights) +
           (killed ? weights.creatureDestroyed + cardValue(target.definitionId) * 0.25 : 0)) * profile.threatMultiplier
@@ -374,6 +376,7 @@ function evaluateEffects(
       case 'recoverCreature':
         return total + (targetCard && catalog[targetCard.definitionId]?.kind === 'creature' ? cardValue(targetCard.definitionId) * 0.5 : 0)
       case 'recoverInstantSpell':
+      case 'recoverSpell':
         return total + (targetCard && catalog[targetCard.definitionId]?.kind === 'spell' ? cardValue(targetCard.definitionId) * 0.5 : 0)
       case 'draw': {
         const available = Math.min(effect.count, own.deckCount)
@@ -413,6 +416,7 @@ function possibleAbilityTargets(input: AiInput, ability: AbilityDefinition, sour
     return ownPlayer(input).creatures.flatMap(creature => creature && (target.kind === 'ally' || creature.id !== sourceId) ? [creature.id] : [])
   }
   if (target.kind === 'creatureRuinsToHand') return ownPlayer(input).ruins.flatMap(card => { const def = catalog[card.definitionId]; return def?.kind === 'creature' && !def.convergence && hasFaction(def,target.faction) && (target.maxCost === undefined || def.cost <= target.maxCost) && (target.exactCost === undefined || def.cost === target.exactCost) ? [card.id] : [] })
+  if (target.kind === 'spellRuinsToHand') return ownPlayer(input).ruins.flatMap(card => { const def = catalog[card.definitionId]; return def?.kind === 'spell' && def.faction === target.faction ? [card.id] : [] })
   if (target.kind === 'ruins') {
     return ownPlayer(input).ruins.flatMap(card => {
       const definition = catalog[card.definitionId]

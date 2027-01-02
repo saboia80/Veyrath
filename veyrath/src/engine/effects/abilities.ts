@@ -42,11 +42,11 @@ export function abilityTargets(state: GameState, owner: PlayerId, ability: Abili
     if (state.players[owner].hand.length >= RULES.handLimit) return []
     return state.players[owner].ruins.filter(instance => { const card = definition(instance.definitionId); return card.kind === 'creature' && !card.convergence && hasFaction(card, target.faction) && (target.maxCost === undefined || card.cost <= target.maxCost) && (target.exactCost === undefined || card.cost === target.exactCost) })
   }
-  if (target.kind === 'instantSpellRuins') {
+  if (target.kind === 'instantSpellRuins' || target.kind === 'spellRuinsToHand') {
     if (state.players[owner].hand.length >= RULES.handLimit) return []
     return state.players[owner].ruins.filter(instance => {
       const card = definition(instance.definitionId)
-      return card.kind === 'spell' && !card.dimensional
+      return card.kind === 'spell' && (target.kind === 'instantSpellRuins' ? !card.dimensional : card.faction === target.faction)
     })
   }
   return state.players[other(owner)].creatures.filter((c): c is Creature => !!c &&
@@ -62,8 +62,8 @@ function perform(state: GameState, owner: PlayerId, creature: Creature, ability:
   for (const effect of ability.effects) applyEffect(state, effect, { owner, source: creature, targetId, secondaryTargetId, event, abilityId: ability.id })
 }
 function reaction(state: GameState, owner: PlayerId, creature: Creature, trigger: AbilityDefinition['trigger'], deceased = false, event?: TriggerEvent): Reaction | undefined {
-  const ability = creatureDefinition(creature.definitionId).ability
-  if (ability.trigger !== trigger) return undefined
+  const ability = abilityForTrigger(creature, trigger)
+  if (!ability) return undefined
   return { owner, order: creature.order ?? creature.summonedTurn, resolve: () => {
     const current = deceased ? creature : locateCreature(state, creature.id)?.creature
     if (!current || abilitiesBlocked(current) || limitReached(state, owner, current, ability)) return
@@ -79,11 +79,17 @@ function reaction(state: GameState, owner: PlayerId, creature: Creature, trigger
     perform(state, owner, current, ability, undefined, event)
   } }
 }
+function abilityForTrigger(creature: Creature, trigger: AbilityDefinition['trigger']): AbilityDefinition | undefined {
+  const ability = creatureDefinition(creature.definitionId).ability
+  if (ability.trigger === trigger) return ability
+  const extra = ability.additionalTriggers?.find(item => item.trigger === trigger)
+  return extra ? { ...ability, trigger: extra.trigger, effects: extra.effects, target: undefined, requiredTarget: undefined } : undefined
+}
 function fieldAbilitySources(state: GameState, owner: PlayerId, trigger: AbilityDefinition['trigger'], excludeId?: string): FieldAbilitySource[] {
   return state.players[owner].creatures.flatMap(creature => {
     if (!creature || creature.id === excludeId) return []
-    const ability = creatureDefinition(creature.definitionId).ability
-    return ability.trigger === trigger ? [{ owner, order: creature.order ?? creature.summonedTurn, creature, ability }] : []
+    const ability = abilityForTrigger(creature, trigger)
+    return ability ? [{ owner, order: creature.order ?? creature.summonedTurn, creature, ability }] : []
   })
 }
 function fieldReactions(state: GameState, owner: PlayerId, trigger: AbilityDefinition['trigger'], excludeId?: string, event?: TriggerEvent): Reaction[] {
@@ -111,9 +117,9 @@ function eventReactions(state: GameState, event: AbilityEvent): Reaction[] {
       if (killer && killer.player.id !== event.owner) {
         const result = !event.suppressCreature && reaction(state, killer.player.id, killer.creature, 'combatKill')
         if (result) reactions.push(result)
-        reactions.push(...trapReactions(state, { type: 'creatureDestroyed', actor: killer.player.id,
-          attackerId: killer.creature.id, defenderId: event.creature.id, destroyedDefinitionId:event.creature.definitionId, returnedDamage:event.returnedDamage, damage: 0, cancelled: false }))
       }
+      if (!killer || killer.player.id !== event.owner) reactions.push(...trapReactions(state, { type: 'creatureDestroyed', actor: other(event.owner),
+        attackerId: event.killerId, defenderId: event.creature.id, destroyedDefinitionId:event.creature.definitionId, returnedDamage:event.returnedDamage, damage: 0, cancelled: false }))
       return reactions
     }
     default: return fieldReactions(state, event.owner, event.kind)

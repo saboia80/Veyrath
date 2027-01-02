@@ -8,14 +8,15 @@ export type Phase = 'Renovação' | 'Compra' | 'Preparação' | 'Convergência' 
 export type CreatureTarget = 'chosen' | 'secondary' | 'attacker' | 'defender' | 'self'
 export type CoreTarget = 'owner' | 'opponent'
 export type Trigger = 'spellActivated' | 'creatureAttacked' | 'coreAttacked' | 'creatureDestroyed' | 'creatureSacrificed'
-export type AbilityTrigger = 'continuous' | 'allyCombatDeath' | 'combatSurvived' | 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'directAttack' | 'creatureAttacked' | 'activated'
-export type AbilityTarget = { kind: 'enemy'; maxResistance?: number } | { kind: 'ruins'; maxCost: number } | { kind: 'allyOther' } | { kind: 'ally' } | { kind: 'allyFaction'; faction: Faction } | { kind: 'allyFactionOther'; faction: Faction } | { kind: 'instantSpellRuins' } | { kind: 'creatureRuinsToHand'; faction: Faction; maxCost?: number; exactCost?: number }
+export type AbilityTrigger = 'continuous' | 'allyCombatDeath' | 'combatSurvived' | 'summoned' | 'renewal' | 'turnEnd' | 'sacrifice' | 'combatDestroyed' | 'combatKill' | 'firstSpellResolved' | 'spellResolved' | 'directAttack' | 'creatureAttacked' | 'activated'
+export type AbilityTarget = { kind: 'enemy'; maxResistance?: number } | { kind: 'ruins'; maxCost: number } | { kind: 'allyOther' } | { kind: 'ally' } | { kind: 'allyFaction'; faction: Faction } | { kind: 'allyFactionOther'; faction: Faction } | { kind: 'instantSpellRuins' } | { kind: 'spellRuinsToHand'; faction: Faction } | { kind: 'creatureRuinsToHand'; faction: Faction; maxCost?: number; exactCost?: number }
 export interface AbilityDefinition {
   id: string
   name: string
   description: string
   trigger: AbilityTrigger
   effects: readonly Effect[]
+  additionalTriggers?: readonly { trigger: 'renewal'; effects: readonly Effect[] }[]
   target?: AbilityTarget
   limit?: { count: number; scope: 'player' | 'instance' }
   resonanceCost?: number
@@ -24,7 +25,7 @@ export interface AbilityDefinition {
   protectSelf?: true
   protectFaction?: Faction
   combatBonus?: { condition: 'shielded' | 'damaged' | 'creature'; amount: number }
-  continuous?: { kind: 'allyFaction'; faction: Faction; amount: number } | { kind: 'ruinsCreatures'; minimum: number; amount: number } | { kind: 'allyAura'; faction: Faction; amount: number } | { kind: 'selfShield'; amount: number } | { kind: 'coreLead'; amount: number }
+  continuous?: { kind: 'allyFaction'; faction: Faction; amount: number } | { kind: 'ruinsCreatures' | 'resonance'; minimum: number; amount: number } | { kind: 'allyAura'; faction: Faction; amount: number } | { kind: 'selfShield'; amount: number } | { kind: 'coreLead'; amount: number }
   requiresDamagedCore?: true
 }
 interface ModifierBase { expiresTurn: number | null; negative: boolean; removable: boolean; sourceId?: string }
@@ -32,15 +33,15 @@ export type Modifier =
   | (ModifierBase & { kind: 'attack' | 'shield'; amount: number; healOnCombatKill?: number })
   | (ModifierBase & { kind: 'abilityBlock' })
 export type Effect =
-  | { kind: 'damageCreature' | 'healCreature'; target: CreatureTarget; amount: number }
+  | { kind: 'damageCreature' | 'healCreature'; target: CreatureTarget; amount: number; resonanceBonus?: { minimum: number; amount: number } }
   | { kind: 'damageCore' | 'healCore'; target: CoreTarget; amount: number }
-  | { kind: 'modifyAttack' | 'shield'; target: CreatureTarget; amount: number; duration: number | null; negative: boolean; removable: boolean; replace?: boolean; onlyFaction?: Faction; healOnCombatKill?: number; shieldedAmount?: number; perOtherAllies?: { faction: Faction; amount: number; max: number }; perRuinsCreatures?: { amount: number; max: number } }
+  | { kind: 'modifyAttack' | 'shield'; target: CreatureTarget; amount: number; duration: number | null; negative: boolean; removable: boolean; replace?: boolean; onlyFaction?: Faction; healOnCombatKill?: number; shieldedAmount?: number; perOtherAllies?: { faction: Faction; amount: number; max: number }; perRuinsCreatures?: { amount: number; max: number }; perResonance?: { amount: number; max: number } }
   | { kind: 'sacrifice' | 'cleanse' | 'banish' | 'blockAbilities'; target: CreatureTarget; duration?: 0 }
   | { kind: 'healAllies'; faction?: Faction; amount: number; excludeSource: boolean }
   | { kind: 'shieldAllies'; faction: Faction; amount: number; excludeSource: boolean }
   | { kind: 'gainEssence' | 'gainResonance'; amount: number }
   | { kind: 'resurrect' }
-  | { kind: 'recoverInstantSpell' | 'recoverCreature' }
+  | { kind: 'recoverInstantSpell' | 'recoverSpell' | 'recoverCreature' }
   | { kind: 'draw'; count: number }
   | { kind: 'cancel' }
   | { kind: 'reduceDamage'; amount: number }
@@ -71,7 +72,7 @@ export interface SpellDefinition extends BaseDefinition {
   description: string; effects: readonly Effect[]
 }
 export interface TrapDefinition extends BaseDefinition {
-  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]; victimFaction?: Faction; triggerOnReturn?: true; choiceAbility?: AbilityDefinition; defenderHasShield?: true; spellTargetFaction?: Faction
+  kind: 'trap'; trigger: Trigger; description: string; effects: readonly Effect[]; victimFaction?: Faction; triggerOnReturn?: true; independentOfKiller?: true; choiceAbility?: AbilityDefinition; defenderHasShield?: true; defenderFaction?: Faction; spellTargetFaction?: Faction
 }
 export type CardDefinition = CreatureDefinition | SpellDefinition | TrapDefinition
 export interface CardInstance { id: string; definitionId: string }
@@ -119,7 +120,7 @@ export type AbilityEvent =
   | { kind: 'sacrifice'; owner: PlayerId; sourceId: string; sourceCreature?: Creature }
   | { kind: 'combatDeath'; owner: PlayerId; creature: Creature; killerId?: string; suppressCreature?: boolean; returnedDamage?: boolean }
   | { kind: 'trapChoice'; owner: PlayerId; source: Creature; ability: AbilityDefinition }
-  | { kind: 'renewal' | 'turnEnd' | 'firstSpellResolved'; owner: PlayerId }
+  | { kind: 'renewal' | 'turnEnd' | 'firstSpellResolved' | 'spellResolved'; owner: PlayerId }
 export interface GameState {
   players: [Player, Player]
   active: PlayerId

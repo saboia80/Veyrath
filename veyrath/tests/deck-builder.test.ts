@@ -89,7 +89,7 @@ describe('Pesquisa, estatística e duelo',()=>{
     expect(filteredCards(d,{...defaultFilters,query:'dragao'}).map(c=>c.id)).toContain('alpha-026')
     expect(filteredCards(d,{...defaultFilters,query:'predacao corrompida'}).map(c=>c.id)).toEqual(['alpha-026'])
     const filtered=filteredCards(d,{...defaultFilters,type:'convergence',factions:['Primordial'],rarity:'Épica',sort:'id'})
-    expect(filtered.map(c=>c.id)).toEqual(['alpha-026','alpha-027','alpha-028','alpha-029'])
+    expect(filtered.map(c=>c.id)).toEqual(['alpha-026','alpha-027','alpha-028','alpha-029','art-146','art-147','art-151','art-152'])
   })
   it('curva, médias e facções consideram cópias; híbridos são separados',()=>{
     const d={...newDeck('D'),main:['alpha-002','alpha-002','alpha-005','alpha-016'],convergence:['alpha-026']}

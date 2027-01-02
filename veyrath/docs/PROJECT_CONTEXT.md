@@ -1,8 +1,20 @@
 # Contexto do projeto — Core Engine 0.10.0b
 
+## Convergências do jardim e firmamento
+
+Verdiel, Myrath, Kharvox, Nyzareth e Solvex foram integrados com as artes correspondentes, sem divergências mecânicas identificadas. Usam receitas de duas criaturas convencionais aliadas das facções indicadas, cada uma com custo original mínimo 3, pagando 3 Essências e 2 Ressonâncias e enviando os materiais às Ruínas. Verdiel cura outras aliadas ao entrar; Myrath cura uma aliada mediante Ressonância; Kharvox ganha ATQ permanente ao destruir e sobreviver; Nyzareth causa dano mediante Ressonância; Solvex concede escudo a outra aliada escolhida, se houver alvo. A seleção obrigatória de Solvex segue o texto da arte; as habilidades manuais opcionais mantêm seus limites por turno.
+
+Testes focados verificaram receitas, recursos, materiais, efeitos, bloqueio das habilidades manuais e de Kharvox, destruição mútua de Kharvox, Deck Builder e sigilo da Convergência adversária. O catálogo e o carregamento das cinco artes foram conferidos no navegador; as invocações desta leva ainda precisam de playtest manual no navegador.
+
+## Cinco novas Convergências
+
+Thalvyr, Kryvora, Lumivor, Velystron e Aelyra estão no catálogo e Deck Builder com suas artes originais e efeitos. Utilizam a receita vigente: duas criaturas convencionais das facções exigidas, custo original mínimo 3, pagamento de 3 Essências e 2 Ressonâncias e envio dos materiais às Ruínas. Kryvora recebe escudo na Convergência e cura na Renovação própria; Aelyra oferece escolha opcional e seu bônus de ATQ expira no Encerramento. O Deck de Convergência continua limitado a dez cartas e os decks padrão anteriores não foram alterados. As cinematográficas reutilizam os perfis correspondentes às facções, e o áudio usa o recurso genérico existente.
+
+Em duelos locais no navegador, as cinco invocações foram realizadas pela interface e seus efeitos principais foram observados: Thalvyr sacrificou uma aliada e recuperou RES; Kryvora recebeu 500 de escudo e recuperou 300 RES na Renovação após sofrer dano; Velystron gastou 1 Ressonância para conceder 500 de escudo e ficou marcado como usado no turno; Aelyra concedeu 400 ATQ e 400 de escudo, com o ATQ expirando no Encerramento e o escudo permanecendo. Lumivor destruiu uma criatura inimiga e sobreviveu: com o Núcleo danificado, sua habilidade aumentou a vida de 4.100 para 4.600, confirmando a recuperação de 500 pontos. Os baralhos temporários usados nesses testes foram removidos. Essas verificações cobrem os cenários descritos, não todas as interações possíveis.
+
 ## Cartas Celestiais produzidas
 
-As 17 criaturas e seis magias Celestiais até Círculo de Cura foram integradas com as respectivas artes. Por confirmação do criador, Grifo da Luz Dourada cura o próprio Grifo sobrevivente após eliminar uma criatura em combate. Falcão aplica seu bônus somente ao atacar criaturas; Cavaleira acompanha a comparação dos Núcleos, inclusive na observação da IA. As proteções reutilizam a ordem, os limites e o acúmulo existentes. As artes das magias chamam de “Cemitério” a zona que o jogo denomina Ruínas; mantém-se o destino vigente das magias. Custos 7 a 9 são alcançáveis, com limite de 10 Essências. Cartas a partir de Julgamento Radiante não fazem parte desta etapa; playtest manual pendente.
+As 17 criaturas, oito magias e quatro armadilhas Celestiais produzidas foram integradas com as respectivas artes. Julgamento Radiante, Retorno à Alvorada, Luz Protetora, Asas da Salvação, Resposta do Firmamento e Muralha do Alvorecer usam os fluxos existentes de dano, invocação, escudo, cura e armadilhas. Resposta reage à destruição Celestial em combate mesmo em destruição mútua, inclusive por Dano de Retorno, conforme a preservação documentada das reações externas; a cura respeita o limite do Núcleo. Armadilhas anteriores que exigem inimiga sobrevivente mantêm essa condição. Por confirmação do criador, Grifo da Luz Dourada cura o próprio Grifo sobrevivente após eliminar uma criatura em combate. Falcão aplica seu bônus somente ao atacar criaturas; Cavaleira acompanha a comparação dos Núcleos, inclusive na observação da IA. As proteções reutilizam a ordem, os limites e o acúmulo existentes. As artes das magias chamam de “Cemitério” a zona que o jogo denomina Ruínas; mantém-se o destino vigente das magias. Custos 7 a 9 são alcançáveis, com limite de 10 Essências. Playtest manual pendente.
 
 ## Cartas Tecnológicas
 
@@ -174,3 +186,7 @@ A preparação contra IA compartilha o salão e os painéis do duelo local, com 
 
 
 Recompensas locais de Essence: perfil ativo (Jogador 1) recebe 100/50 contra IA e 125/62 no duelo local por vitória/derrota; empates e tutorial não pagam. Identificador de partida evita crédito duplicado. O criador testou e aprovou os créditos de vitória e derrota nos dois modos.
+
+## Cartas Arcanas
+
+As 29 novas cartas Arcanas (art-111 a art-139) usam as artes originais e os fluxos existentes de efeitos, escolhas e armadilhas. Os bônus contínuos acompanham a Ressonância e o bloqueio de habilidades; Quimera do Éter ativa uma vez por instância por turno global após magia própria resolvida. Oráculo da Fratura pode recuperar qualquer magia Arcana própria das Ruínas, inclusive uma dimensional existente. Embora as oito artes novas de magia indiquem “Magia Dimensional”, por decisão do criador elas funcionam como magias comuns: resolvem e vão às Ruínas, podendo receber o desconto aplicável.

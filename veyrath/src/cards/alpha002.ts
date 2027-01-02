@@ -2,7 +2,7 @@ import type { AbilityDefinition, Faction, HybridCreatureDefinition } from '../ty
 import { fusionRecipe } from '../engine/convergence/recipes'
 
 const manual = { trigger: 'activated', limit: { count: 1, scope: 'instance' } } as const
-function hybrid(id: string, name: string, factions: readonly [Faction, Faction], attack: number, resistance: number,
+export function hybrid(id: string, name: string, factions: readonly [Faction, Faction], attack: number, resistance: number,
   ability: AbilityDefinition, rupture?: true): HybridCreatureDefinition {
   return { id, name, kind: 'creature', faction: factions[0], factions, rarity: 'Épica', attack, resistance, ability, rupture,
     convergence: fusionRecipe(factions), provisionalArtwork: 'dimensional:' + id }
